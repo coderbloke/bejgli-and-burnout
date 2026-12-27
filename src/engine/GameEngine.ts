@@ -2,7 +2,7 @@ import { BURNOUT_COPY, pickLine, VICTORY_COPY, WAVE_START_BANNERS } from '../dat
 import { DILEMMA_CARDS } from '../data/dilemmas';
 import { ENEMY_DEFS } from '../data/enemies';
 import { MIRACLE_DEFS, MIRACLE_ORDER } from '../data/miracles';
-import { LOGICAL_HEIGHT, LOGICAL_WIDTH, PAD_RADIUS, STAGE_1 } from '../data/stages';
+import { LOGICAL_HEIGHT, LOGICAL_WIDTH, PAD_RADIUS, STAGE_1, STAGES } from '../data/stages';
 import { getTowerStats, TOWER_DEFS } from '../data/towers';
 import { WALKER_DEFS } from '../data/walkers';
 import { loadInitialLanguage, loc, saveLanguage, t } from '../i18n/translations';
@@ -23,6 +23,7 @@ import type {
   Point,
   Projectile,
   PulseRing,
+  SelectedUnitSnapshot,
   StageDef,
   TowerInstance,
   TowerLevelStats,
@@ -55,6 +56,48 @@ const PEP_TALK_COOLDOWN = 4.0;
 const DILEMMA_WAVES = new Set([2, 4, 6, 8, 10, 12, 14]);
 const RAINBOW_COLORS = ['#ffe066', '#ff8fa3', '#74c0fc', '#8ce99a', '#e599f7'];
 
+const UNLOCKED_KEY = 'bejgli_unlocked_stage';
+const CLEARED_KEY = 'bejgli_cleared_stages';
+
+function loadUnlockedStage(): number {
+  try {
+    const val = Number(window.localStorage.getItem(UNLOCKED_KEY));
+    if (Number.isFinite(val) && val >= 1) return Math.min(STAGES.length, Math.floor(val));
+  } catch {
+    // ignore storage errors
+  }
+  return 1;
+}
+
+function saveUnlockedStage(num: number): void {
+  try {
+    window.localStorage.setItem(UNLOCKED_KEY, String(num));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function loadClearedStages(): string[] {
+  try {
+    const raw = window.localStorage.getItem(CLEARED_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed.filter((x) => typeof x === 'string');
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return [];
+}
+
+function saveClearedStages(ids: string[]): void {
+  try {
+    window.localStorage.setItem(CLEARED_KEY, JSON.stringify(ids));
+  } catch {
+    // ignore storage errors
+  }
+}
+
 function dist(a: Point, b: Point): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
@@ -80,6 +123,10 @@ function makeArcPoints(from: Point, to: Point, segments = 5): Point[] {
 
 export class GameEngine {
   stage: StageDef = STAGE_1;
+  unlockedStageNumber: number = loadUnlockedStage();
+  clearedStageIds: string[] = loadClearedStages();
+  reviewerUnlockAll = false;
+
   phase: GamePhase = 'title';
   language: Language = loadInitialLanguage();
   comedyMode: ComedyMode = 'sitcom';
@@ -105,6 +152,7 @@ export class GameEngine {
   bonusWalkerNextWave: WalkerType | null = null;
 
   paused = false;
+  modalPaused = false;
   speed: GameSpeed = 1;
   time = 0;
   silentNightTimer = 0;
@@ -128,13 +176,14 @@ export class GameEngine {
 
   selectedBuildType: TowerType | null = null;
   selectedTowerId: string | null = null;
+  selectedUnit: { kind: 'enemy' | 'walker'; id: string } | null = null;
   hoveredPadIndex: number | null = null;
   pointerPos: Point = { x: -100, y: -100 };
 
   activeBanner: { text: string; tone: 'info' | 'boss' | 'warm'; timer: number } | null = null;
   endMessage = '';
 
-  stats: GameStats = this.createInitialStats();
+  stats: GameStats = this.createInitialStats(STAGE_1);
 
   private idCounter = 1;
   private smokeCooldown = 0;
@@ -146,14 +195,14 @@ export class GameEngine {
     this.seedSnow();
   }
 
-  private createInitialStats(): GameStats {
+  private createInitialStats(stage: StageDef): GameStats {
     return {
       wavesCompleted: 0,
       enemiesSoothed: 0,
-      budgetEarned: STAGE_1.startingBudget,
+      budgetEarned: stage.startingBudget,
       budgetSpent: 0,
-      sanityRemaining: STAGE_1.startingSanity,
-      maxSanity: STAGE_1.startingSanity,
+      sanityRemaining: stage.startingSanity,
+      maxSanity: stage.startingSanity,
       miraclesCast: 0,
       interestPaid: 0,
       walkersGreeted: 0,
@@ -181,11 +230,29 @@ export class GameEngine {
     }
   }
 
-  private triggerTowerBark(tower: TowerInstance, duration = 2.6): void {
+  private triggerTowerBark(tower: TowerInstance, duration = 4.6): void {
     const quip = pickLine(this.comedyMode, TOWER_DEFS[tower.type].quips, this.language);
     tower.quipText = quip;
     tower.barkText = quip;
     tower.barkTimer = duration;
+  }
+
+  setModalPaused(val: boolean): void {
+    this.modalPaused = val;
+    this.emitSnapshot(true);
+  }
+
+  setReviewerUnlockAll(val: boolean): void {
+    this.reviewerUnlockAll = val;
+    this.emitSnapshot(true);
+  }
+
+  selectStage(stageId: string): void {
+    const found = STAGES.find((s) => s.id === stageId);
+    if (!found) return;
+    if (!this.reviewerUnlockAll && found.stageNumber > this.unlockedStageNumber) return;
+    this.stage = found;
+    this.emitSnapshot(true);
   }
 
   setLanguage(lang: Language): void {
@@ -238,8 +305,11 @@ export class GameEngine {
     this.emitSnapshot(true);
   }
 
-  startGame(mode?: ComedyMode): void {
-    if (mode) this.comedyMode = mode;
+  startGame(stageId?: string): void {
+    if (stageId) {
+      const found = STAGES.find((s) => s.id === stageId);
+      if (found) this.stage = found;
+    }
     this.phase = 'playing';
     this.budget = this.stage.startingBudget;
     this.sanity = this.stage.startingSanity;
@@ -258,6 +328,7 @@ export class GameEngine {
     this.activeWaveFireRateBoost = 0;
     this.bonusWalkerNextWave = null;
     this.paused = false;
+    this.modalPaused = false;
     this.speed = 1;
     this.silentNightTimer = 0;
     this.towers = [];
@@ -276,17 +347,29 @@ export class GameEngine {
     };
     this.selectedBuildType = 'bejgli_oven';
     this.selectedTowerId = null;
-    this.stats = this.createInitialStats();
+    this.selectedUnit = null;
+    this.stats = this.createInitialStats(this.stage);
     this.endMessage = '';
-    this.showBanner(t(this.language, 'bannerStart'), 'warm', 5.5);
+    this.showBanner(t(this.language, 'bannerStart'), 'warm', 6.5);
     this.emitSnapshot(true);
+  }
+
+  startNextStage(): void {
+    const idx = STAGES.findIndex((s) => s.id === this.stage.id);
+    if (idx >= 0 && idx < STAGES.length - 1) {
+      this.startGame(STAGES[idx + 1].id);
+    } else {
+      this.returnToTitle();
+    }
   }
 
   returnToTitle(): void {
     this.phase = 'title';
     this.activeDilemma = null;
+    this.modalPaused = false;
     this.selectedBuildType = null;
     this.selectedTowerId = null;
+    this.selectedUnit = null;
     this.emitSnapshot(true);
   }
 
@@ -312,10 +395,16 @@ export class GameEngine {
   clearSelection(): void {
     this.selectedBuildType = null;
     this.selectedTowerId = null;
+    this.selectedUnit = null;
     this.emitSnapshot(true);
   }
 
-  showBanner(text: string, tone: 'info' | 'boss' | 'warm', duration = 3.8): void {
+  clearSelectedUnit(): void {
+    this.selectedUnit = null;
+    this.emitSnapshot(true);
+  }
+
+  showBanner(text: string, tone: 'info' | 'boss' | 'warm', duration = 5.5): void {
     this.activeBanner = { text, tone, timer: duration };
   }
 
@@ -338,8 +427,8 @@ export class GameEngine {
         vy: -24,
         text: t(this.language, 'cardMaxed'),
         color: '#ff8787',
-        life: 1.3,
-        maxLife: 1.3,
+        life: 1.6,
+        maxLife: 1.6,
         scale: 1.05,
       });
       return false;
@@ -352,11 +441,11 @@ export class GameEngine {
       id: this.nextId('txt'),
       x: LOGICAL_WIDTH / 2,
       y: 92,
-      vy: -26,
+      vy: -24,
       text: `💳 +${granted}€`,
       color: '#ffd166',
-      life: 1.3,
-      maxLife: 1.3,
+      life: 1.6,
+      maxLife: 1.6,
       scale: 1.15,
     });
     this.emitSnapshot(true);
@@ -374,11 +463,11 @@ export class GameEngine {
       id: this.nextId('txt'),
       x: LOGICAL_WIDTH / 2,
       y: 92,
-      vy: -26,
+      vy: -24,
       text: `💳 -${payable}€`,
       color: '#8ce99a',
-      life: 1.2,
-      maxLife: 1.2,
+      life: 1.5,
+      maxLife: 1.5,
       scale: 1.1,
     });
     this.emitSnapshot(true);
@@ -417,12 +506,8 @@ export class GameEngine {
         if (tw.battery >= 40) tw.burnedOut = false;
       }
     }
-    if (fx.fireRateBoostNextWave) {
-      this.nextWaveFireRateBoost += fx.fireRateBoostNextWave;
-    }
-    if (fx.spawnWalkerNextWave) {
-      this.bonusWalkerNextWave = fx.spawnWalkerNextWave;
-    }
+    if (fx.fireRateBoostNextWave) this.nextWaveFireRateBoost += fx.fireRateBoostNextWave;
+    if (fx.spawnWalkerNextWave) this.bonusWalkerNextWave = fx.spawnWalkerNextWave;
     if (fx.reduceMiracleCooldowns) {
       for (const m of MIRACLE_ORDER) {
         this.miracleCooldowns[m] = Math.max(0, this.miracleCooldowns[m] - fx.reduceMiracleCooldowns);
@@ -431,7 +516,7 @@ export class GameEngine {
 
     this.stats.dilemmasResolved += 1;
     const reaction = pickLine(this.comedyMode, choice.reaction, this.language);
-    this.showBanner(`${this.activeDilemma.icon} ${reaction}`, 'warm', 4.6);
+    this.showBanner(`${this.activeDilemma.icon} ${reaction}`, 'warm', 6.2);
     this.activeDilemma = null;
     this.waveCountdown = AUTO_WAVE_DELAY;
     this.emitSnapshot(true);
@@ -449,8 +534,8 @@ export class GameEngine {
         vy: -22,
         text: `${t(this.language, 'needSpirit')}: ${def.cost}✨`,
         color: '#ffccd5',
-        life: 0.9,
-        maxLife: 0.9,
+        life: 1.2,
+        maxLife: 1.2,
         scale: 1.0,
       });
       return false;
@@ -466,28 +551,16 @@ export class GameEngine {
         tw.battery = Math.min(100, tw.battery + 50);
         tw.burnedOut = false;
         this.pulseRings.push({
-          x: tw.x,
-          y: tw.y,
-          radius: 8,
-          maxRadius: 68,
-          life: 0.55,
-          maxLife: 0.55,
-          color: '#ffb4a2',
-          kind: 'hug',
+          x: tw.x, y: tw.y, radius: 8, maxRadius: 68, life: 0.55, maxLife: 0.55, color: '#ffb4a2', kind: 'hug',
         });
       }
       this.floatingTexts.push({
         id: this.nextId('txt'),
-        x: LOGICAL_WIDTH / 2,
-        y: 150,
-        vy: -26,
+        x: LOGICAL_WIDTH / 2, y: 150, vy: -24,
         text: `🤗 +3 ${t(this.language, 'bannerSanity')} · +50% ⚡`,
-        color: '#ffccd5',
-        life: 1.8,
-        maxLife: 1.8,
-        scale: 1.2,
+        color: '#ffccd5', life: 2.0, maxLife: 2.0, scale: 1.2,
       });
-      this.showBanner(loc(def.name, this.language), 'warm', 3.0);
+      this.showBanner(loc(def.name, this.language), 'warm', 4.5);
     } else if (type === 'silent_night') {
       this.silentNightTimer = 4.5;
       for (const e of this.enemies) {
@@ -495,16 +568,9 @@ export class GameEngine {
         e.silenceTimer = Math.max(e.silenceTimer, 4.5);
       }
       this.pulseRings.push({
-        x: LOGICAL_WIDTH / 2,
-        y: LOGICAL_HEIGHT / 2,
-        radius: 30,
-        maxRadius: 560,
-        life: 0.9,
-        maxLife: 0.9,
-        color: '#90e0ef',
-        kind: 'silent',
+        x: LOGICAL_WIDTH / 2, y: LOGICAL_HEIGHT / 2, radius: 30, maxRadius: 560, life: 0.9, maxLife: 0.9, color: '#90e0ef', kind: 'silent',
       });
-      this.showBanner(`❄️ ${t(this.language, 'bannerFrozen')}`, 'info', 3.8);
+      this.showBanner(`❄️ ${t(this.language, 'bannerFrozen')}`, 'info', 4.8);
     } else if (type === 'secret_santa') {
       this.budget += 115;
       this.stats.budgetEarned += 115;
@@ -515,42 +581,27 @@ export class GameEngine {
       }
       this.floatingTexts.push({
         id: this.nextId('txt'),
-        x: LOGICAL_WIDTH / 2,
-        y: 150,
-        vy: -28,
+        x: LOGICAL_WIDTH / 2, y: 150, vy: -24,
         text: forgiven > 0 ? `🎁 +115€ (-${forgiven}€)` : '🎁 +115€!',
-        color: '#8ce99a',
-        life: 1.8,
-        maxLife: 1.8,
-        scale: 1.25,
+        color: '#8ce99a', life: 2.0, maxLife: 2.0, scale: 1.25,
       });
-      this.showBanner(loc(def.name, this.language), 'warm', 3.0);
+      this.showBanner(loc(def.name, this.language), 'warm', 4.5);
     } else if (type === 'szilveszter_fireworks') {
       for (let f = 0; f < 6; f++) {
         const fx = 160 + Math.random() * 640;
         const fy = 120 + Math.random() * 360;
         this.pulseRings.push({
-          x: fx,
-          y: fy,
-          radius: 10,
-          maxRadius: 120,
-          life: 0.65,
-          maxLife: 0.65,
-          color: RAINBOW_COLORS[f % RAINBOW_COLORS.length],
-          kind: 'firework',
+          x: fx, y: fy, radius: 10, maxRadius: 120, life: 0.65, maxLife: 0.65,
+          color: RAINBOW_COLORS[f % RAINBOW_COLORS.length], kind: 'firework',
         });
         for (let k = 0; k < 16; k++) {
           const ang = (Math.PI * 2 * k) / 16;
           this.particles.push({
-            x: fx,
-            y: fy,
+            x: fx, y: fy,
             vx: Math.cos(ang) * (55 + Math.random() * 85),
             vy: Math.sin(ang) * (55 + Math.random() * 85),
-            radius: 3.8,
-            color: RAINBOW_COLORS[(k + f) % RAINBOW_COLORS.length],
-            life: 0.85,
-            maxLife: 0.85,
-            kind: 'confetti',
+            radius: 3.8, color: RAINBOW_COLORS[(k + f) % RAINBOW_COLORS.length],
+            life: 0.85, maxLife: 0.85, kind: 'confetti',
           });
         }
       }
@@ -559,7 +610,7 @@ export class GameEngine {
         e.stunTimer = Math.max(e.stunTimer, 1.5);
         this.applyDamage(e, dmg, null);
       }
-      this.showBanner(`🎆 ${loc(def.name, this.language)}!`, 'boss', 3.2);
+      this.showBanner(`🎆 ${loc(def.name, this.language)}!`, 'boss', 4.5);
     }
 
     this.emitSnapshot(true);
@@ -577,28 +628,16 @@ export class GameEngine {
     tower.burnedOut = false;
     tower.pepTalkCooldown = PEP_TALK_COOLDOWN;
     tower.recoil = 0.55;
-    this.triggerTowerBark(tower, 2.4);
+    this.triggerTowerBark(tower, 4.4);
 
     this.pulseRings.push({
-      x: tower.x,
-      y: tower.y,
-      radius: 8,
-      maxRadius: 52,
-      life: 0.45,
-      maxLife: 0.45,
-      color: '#ffe066',
-      kind: 'hug',
+      x: tower.x, y: tower.y, radius: 8, maxRadius: 52, life: 0.45, maxLife: 0.45, color: '#ffe066', kind: 'hug',
     });
     this.floatingTexts.push({
       id: this.nextId('txt'),
-      x: tower.x,
-      y: tower.y - 32,
-      vy: -32,
+      x: tower.x, y: tower.y - 32, vy: -28,
       text: `☕ ${t(this.language, 'bannerPepTalk')}`,
-      color: '#ffe066',
-      life: 1.0,
-      maxLife: 1.0,
-      scale: 1.0,
+      color: '#ffe066', life: 1.3, maxLife: 1.3, scale: 1.0,
     });
     this.emitSnapshot(true);
     return true;
@@ -621,14 +660,9 @@ export class GameEngine {
       this.stats.budgetEarned += bonus;
       this.floatingTexts.push({
         id: this.nextId('txt'),
-        x: LOGICAL_WIDTH / 2,
-        y: 84,
-        vy: -28,
+        x: LOGICAL_WIDTH / 2, y: 84, vy: -24,
         text: `${t(this.language, 'bannerEarlyCall')} +${bonus}€`,
-        color: '#ffd166',
-        life: 1.5,
-        maxLife: 1.5,
-        scale: 1.15,
+        color: '#ffd166', life: 1.8, maxLife: 1.8, scale: 1.15,
       });
     }
 
@@ -666,13 +700,13 @@ export class GameEngine {
     this.pendingWalkers.sort((a, b) => a.time - b.time);
 
     if (waveDef.bossIntro) {
-      this.showBanner(pickLine(this.comedyMode, waveDef.bossIntro, this.language), 'boss', 6.0);
+      this.showBanner(pickLine(this.comedyMode, waveDef.bossIntro, this.language), 'boss', 7.2);
     } else {
       const quip = pickLine(this.comedyMode, WAVE_START_BANNERS, this.language);
       this.showBanner(
         `${t(this.language, 'waveLabel')} ${this.wave}: ${loc(waveDef.title, this.language)} — ${quip}`,
         'info',
-        3.8,
+        5.5,
       );
     }
     this.emitSnapshot(true);
@@ -680,20 +714,35 @@ export class GameEngine {
 
   findPadAt(x: number, y: number): number | null {
     for (let i = 0; i < this.stage.buildPads.length; i++) {
-      if (dist({ x, y }, this.stage.buildPads[i]) <= PAD_RADIUS + 8) {
-        return i;
-      }
+      if (dist({ x, y }, this.stage.buildPads[i]) <= PAD_RADIUS + 8) return i;
     }
     return null;
   }
 
   findWalkerAt(x: number, y: number): WalkerInstance | null {
     for (const w of this.walkers) {
-      if (!w.greeted && dist({ x, y }, w) <= 34) {
-        return w;
-      }
+      if (dist({ x, y }, w) <= 34) return w;
     }
     return null;
+  }
+
+  findEnemyAt(x: number, y: number): EnemyInstance | null {
+    let best: EnemyInstance | null = null;
+    let bestDist = Infinity;
+    for (const e of this.enemies) {
+      const hitR = ENEMY_DEFS[e.type].radius + 14;
+      const d = dist({ x, y }, e);
+      if (d <= hitR) {
+        if (e.isBoss && (!best || !best.isBoss)) {
+          best = e;
+          bestDist = d;
+        } else if ((!best || !best.isBoss) && d < bestDist) {
+          best = e;
+          bestDist = d;
+        }
+      }
+    }
+    return best;
   }
 
   handlePointerMove(x: number, y: number): void {
@@ -708,31 +757,48 @@ export class GameEngine {
   handleCanvasClick(x: number, y: number): void {
     if (this.phase !== 'playing' || this.activeDilemma) return;
 
-    // Prioritize clicking Friendly Cute Walkers to greet them!
+    // 1. Check Friendly Cute Walkers first (greet + inspect!)
     const walker = this.findWalkerAt(x, y);
     if (walker) {
-      this.greetWalker(walker, false);
+      this.selectedUnit = { kind: 'walker', id: walker.id };
+      this.selectedTowerId = null;
+      if (!walker.greeted) {
+        this.greetWalker(walker, false);
+      } else {
+        this.emitSnapshot(true);
+      }
       return;
     }
 
+    // 2. Check Build Pads / Placed Towers
     const padIndex = this.findPadAt(x, y);
-    if (padIndex === null) {
+    if (padIndex !== null) {
+      const existing = this.towers.find((tw) => tw.padIndex === padIndex);
+      if (existing) {
+        this.selectedTowerId = existing.id;
+        this.selectedBuildType = null;
+        this.selectedUnit = null;
+        this.emitSnapshot(true);
+        return;
+      }
+      if (this.selectedBuildType) {
+        this.buildTower(padIndex, this.selectedBuildType);
+        return;
+      }
+    }
+
+    // 3. Check Enemies & Bosses (inspect stats, perks & active statuses!)
+    const enemy = this.findEnemyAt(x, y);
+    if (enemy) {
+      this.selectedUnit = { kind: 'enemy', id: enemy.id };
       this.selectedTowerId = null;
       this.emitSnapshot(true);
       return;
     }
 
-    const existing = this.towers.find((tw) => tw.padIndex === padIndex);
-    if (existing) {
-      this.selectedTowerId = existing.id;
-      this.selectedBuildType = null;
-      this.emitSnapshot(true);
-      return;
-    }
-
-    if (this.selectedBuildType) {
-      this.buildTower(padIndex, this.selectedBuildType);
-    }
+    this.selectedTowerId = null;
+    this.selectedUnit = null;
+    this.emitSnapshot(true);
   }
 
   private applyWalkerReward(reward: WalkerReward, x: number, y: number, prefix: string): void {
@@ -760,19 +826,14 @@ export class GameEngine {
       parts.push(`+${reward.batteryAll}%⚡`);
     }
     if (reward.cureAllBurnout) {
-      for (const tw of this.towers) {
-        tw.burnedOut = false;
-      }
+      for (const tw of this.towers) tw.burnedOut = false;
     } else if (reward.cureNearestBurnout) {
       let nearest: TowerInstance | null = null;
       let bestD = Infinity;
       for (const tw of this.towers) {
         if (tw.burnedOut || tw.battery < 90) {
           const d = dist({ x, y }, tw);
-          if (d < bestD) {
-            bestD = d;
-            nearest = tw;
-          }
+          if (d < bestD) { bestD = d; nearest = tw; }
         }
       }
       if (nearest) {
@@ -794,14 +855,9 @@ export class GameEngine {
 
     this.floatingTexts.push({
       id: this.nextId('txt'),
-      x,
-      y: y - 24,
-      vy: -30,
+      x, y: y - 24, vy: -26,
       text: `${prefix} ${parts.join(' ')}`,
-      color: '#a9e34b',
-      life: 1.5,
-      maxLife: 1.5,
-      scale: 1.08,
+      color: '#a9e34b', life: 1.9, maxLife: 1.9, scale: 1.08,
     });
   }
 
@@ -813,31 +869,20 @@ export class GameEngine {
 
     const def = WALKER_DEFS[walker.type];
     walker.speechText = pickLine(this.comedyMode, def.greetQuips, this.language);
-    walker.speechTimer = 3.2;
+    walker.speechTimer = 5.2;
 
     this.applyWalkerReward(def.greetReward, walker.x, walker.y, `${def.icon}`);
     this.pulseRings.push({
-      x: walker.x,
-      y: walker.y,
-      radius: 10,
-      maxRadius: 60,
-      life: 0.5,
-      maxLife: 0.5,
-      color: '#8ce99a',
-      kind: 'walker',
+      x: walker.x, y: walker.y, radius: 10, maxRadius: 60, life: 0.5, maxLife: 0.5, color: '#8ce99a', kind: 'walker',
     });
     for (let i = 0; i < 8; i++) {
       const ang = (Math.PI * 2 * i) / 8;
       this.particles.push({
-        x: walker.x,
-        y: walker.y - 6,
+        x: walker.x, y: walker.y - 6,
         vx: Math.cos(ang) * (24 + Math.random() * 28),
         vy: Math.sin(ang) * (24 + Math.random() * 28) - 18,
-        radius: 3.5,
-        color: i % 2 === 0 ? '#ff8fa3' : '#ffe066',
-        life: 0.85,
-        maxLife: 0.85,
-        kind: 'heart',
+        radius: 3.5, color: i % 2 === 0 ? '#ff8fa3' : '#ffe066',
+        life: 0.85, maxLife: 0.85, kind: 'heart',
       });
     }
     this.emitSnapshot(true);
@@ -851,14 +896,9 @@ export class GameEngine {
       const pad = this.stage.buildPads[padIndex];
       this.floatingTexts.push({
         id: this.nextId('txt'),
-        x: pad.x,
-        y: pad.y - 20,
-        vy: -32,
+        x: pad.x, y: pad.y - 20, vy: -28,
         text: `${t(this.language, 'bannerNeed')} ${cost}€`,
-        color: '#ff8787',
-        life: 1.0,
-        maxLife: 1.0,
-        scale: 1,
+        color: '#ff8787', life: 1.2, maxLife: 1.2, scale: 1,
       });
       return false;
     }
@@ -868,64 +908,36 @@ export class GameEngine {
     this.stats.budgetSpent += cost;
 
     const tower: TowerInstance = {
-      id: this.nextId('twr'),
-      padIndex,
-      type,
-      x: pad.x,
-      y: pad.y,
-      level: 1,
-      specId: null,
-      totalSpent: cost,
-      cooldown: 0.15,
-      barrageRemaining: 0,
-      barrageTimer: 0,
-      angle: 0,
-      recoil: 0.35,
-      buffedFireRate: 1,
-      buffedRange: 1,
-      isBuffed: false,
-      isRangeBuffed: false,
-      hearthProtected: false,
-      battery: 100,
-      burnedOut: false,
-      pepTalkCooldown: 0,
-      kills: 0,
-      damageDealt: 0,
-      auraPulse: Math.random() * Math.PI * 2,
+      id: this.nextId('twr'), padIndex, type, x: pad.x, y: pad.y,
+      level: 1, specId: null, totalSpent: cost, cooldown: 0.15,
+      barrageRemaining: 0, barrageTimer: 0, angle: 0, recoil: 0.35,
+      buffedFireRate: 1, buffedRange: 1, isBuffed: false, isRangeBuffed: false,
+      hearthProtected: false, battery: 100, burnedOut: false, pepTalkCooldown: 0,
+      kills: 0, damageDealt: 0, auraPulse: Math.random() * Math.PI * 2,
       quipText: pickLine(this.comedyMode, def.quips, this.language),
-      barkText: '',
-      barkTimer: 0,
+      barkText: '', barkTimer: 0,
     };
-    this.triggerTowerBark(tower, 2.5);
+    this.triggerTowerBark(tower, 4.6);
     this.towers.push(tower);
     this.selectedTowerId = tower.id;
+    this.selectedUnit = null;
     this.recomputeAuras();
 
     for (let i = 0; i < 12; i++) {
       const ang = (Math.PI * 2 * i) / 12;
       this.particles.push({
-        x: pad.x,
-        y: pad.y,
+        x: pad.x, y: pad.y,
         vx: Math.cos(ang) * (35 + Math.random() * 45),
         vy: Math.sin(ang) * (35 + Math.random() * 45),
-        radius: 3 + Math.random() * 2,
-        color: i % 2 === 0 ? '#ffd166' : def.accent,
-        life: 0.45,
-        maxLife: 0.45,
-        kind: 'spark',
+        radius: 3 + Math.random() * 2, color: i % 2 === 0 ? '#ffd166' : def.accent,
+        life: 0.45, maxLife: 0.45, kind: 'spark',
       });
     }
 
     this.floatingTexts.push({
       id: this.nextId('txt'),
-      x: pad.x,
-      y: pad.y - 26,
-      vy: -30,
-      text: `-${cost}€`,
-      color: '#ffe0b2',
-      life: 0.9,
-      maxLife: 0.9,
-      scale: 0.95,
+      x: pad.x, y: pad.y - 26, vy: -26,
+      text: `-${cost}€`, color: '#ffe0b2', life: 1.1, maxLife: 1.1, scale: 0.95,
     });
     this.emitSnapshot(true);
     return true;
@@ -936,13 +948,10 @@ export class GameEngine {
     if (!tower || tower.level >= 3) return false;
     const def = TOWER_DEFS[tower.type];
 
-    let nextStats: TowerLevelStats;
-    if (tower.level === 1) {
-      nextStats = def.levels[1];
-    } else {
-      const chosen = def.specs.find((s) => s.specId === specId) ?? def.specs[0];
-      nextStats = chosen;
-    }
+    const nextStats: TowerLevelStats =
+      tower.level === 1
+        ? def.levels[1]
+        : def.specs.find((s) => s.specId === specId) ?? def.specs[0];
 
     if (this.budget < nextStats.upgradeCost) return false;
 
@@ -954,33 +963,24 @@ export class GameEngine {
     tower.battery = Math.min(100, tower.battery + 35);
     tower.burnedOut = false;
     tower.recoil = 0.65;
-    this.triggerTowerBark(tower, 2.8);
+    this.triggerTowerBark(tower, 4.8);
     this.recomputeAuras();
 
     for (let i = 0; i < 16; i++) {
       const ang = (Math.PI * 2 * i) / 16;
       this.particles.push({
-        x: tower.x,
-        y: tower.y,
+        x: tower.x, y: tower.y,
         vx: Math.cos(ang) * (40 + Math.random() * 55),
         vy: Math.sin(ang) * (40 + Math.random() * 55),
-        radius: 3.2,
-        color: i % 2 === 0 ? '#fff3bf' : '#ffd43b',
-        life: 0.55,
-        maxLife: 0.55,
-        kind: 'spark',
+        radius: 3.2, color: i % 2 === 0 ? '#fff3bf' : '#ffd43b',
+        life: 0.55, maxLife: 0.55, kind: 'spark',
       });
     }
     this.floatingTexts.push({
       id: this.nextId('txt'),
-      x: tower.x,
-      y: tower.y - 30,
-      vy: -34,
+      x: tower.x, y: tower.y - 30, vy: -28,
       text: nextStats.specName ? `★ ${loc(nextStats.specName, this.language)}` : `Lv.${tower.level}!`,
-      color: '#ffd166',
-      life: 1.2,
-      maxLife: 1.2,
-      scale: 1.05,
+      color: '#ffd166', life: 1.5, maxLife: 1.5, scale: 1.05,
     });
     this.emitSnapshot(true);
     return true;
@@ -999,14 +999,8 @@ export class GameEngine {
 
     this.floatingTexts.push({
       id: this.nextId('txt'),
-      x: tower.x,
-      y: tower.y - 24,
-      vy: -30,
-      text: `+${refund}€`,
-      color: '#8ce99a',
-      life: 1.0,
-      maxLife: 1.0,
-      scale: 1.05,
+      x: tower.x, y: tower.y - 24, vy: -26,
+      text: `+${refund}€`, color: '#8ce99a', life: 1.2, maxLife: 1.2, scale: 1.05,
     });
     this.emitSnapshot(true);
     return true;
@@ -1027,14 +1021,8 @@ export class GameEngine {
         for (const target of this.towers) {
           if (target.id === sup.id || target.type === 'forralt_bor') continue;
           if (dist(sup, target) <= sStats.range) {
-            target.buffedFireRate = Math.max(
-              target.buffedFireRate,
-              1 + (sStats.buffFireRate ?? 0),
-            );
-            target.buffedRange = Math.max(
-              target.buffedRange,
-              1 + (sStats.buffRange ?? 0),
-            );
+            target.buffedFireRate = Math.max(target.buffedFireRate, 1 + (sStats.buffFireRate ?? 0));
+            target.buffedRange = Math.max(target.buffedRange, 1 + (sStats.buffRange ?? 0));
             target.isBuffed = true;
             if (sStats.preventsBurnout) {
               target.hearthProtected = true;
@@ -1046,10 +1034,7 @@ export class GameEngine {
         for (const target of this.towers) {
           if (target.id === sup.id || target.type === 'spreadsheet_elf') continue;
           if (dist(sup, target) <= sStats.range) {
-            target.buffedRange = Math.max(
-              target.buffedRange,
-              1 + (sStats.buffRange ?? 0),
-            );
+            target.buffedRange = Math.max(target.buffedRange, 1 + (sStats.buffRange ?? 0));
             target.isRangeBuffed = true;
           }
         }
@@ -1062,16 +1047,26 @@ export class GameEngine {
     this.time += dt;
     this.updateAmbientParticles(dt);
 
-    if (this.activeBanner) {
-      this.activeBanner.timer -= dt;
-      if (this.activeBanner.timer <= 0) {
-        this.activeBanner = null;
+    // REAL-TIME bubble & banner decay (unaffected by 2x/3x speed!)
+    if (!this.modalPaused && !this.activeDilemma) {
+      if (this.activeBanner) {
+        this.activeBanner.timer -= dt;
+        if (this.activeBanner.timer <= 0) this.activeBanner = null;
+      }
+      for (const tw of this.towers) {
+        if (tw.barkTimer > 0) tw.barkTimer = Math.max(0, tw.barkTimer - dt);
+      }
+      for (const e of this.enemies) {
+        if (e.speechTimer > 0) e.speechTimer = Math.max(0, e.speechTimer - dt);
+      }
+      for (const w of this.walkers) {
+        if (w.speechTimer > 0) w.speechTimer = Math.max(0, w.speechTimer - dt);
       }
     }
 
-    if (this.phase !== 'playing' || this.paused || this.activeDilemma) {
+    if (this.phase !== 'playing' || this.paused || this.modalPaused || this.activeDilemma) {
       this.snapshotAccum += dt;
-      if (this.snapshotAccum >= 0.25) {
+      if (this.snapshotAccum >= 0.2) {
         this.snapshotAccum = 0;
         this.emitSnapshot(false);
       }
@@ -1093,24 +1088,16 @@ export class GameEngine {
 
     if (!this.waveActive && this.wave > 0 && this.wave < this.stage.waves.length) {
       this.waveCountdown -= simDt;
-      if (this.waveCountdown <= 0) {
-        this.sendNextWave();
-      }
+      if (this.waveCountdown <= 0) this.sendNextWave();
     }
 
     if (this.waveActive) {
       this.waveTimer += simDt;
-      while (
-        this.pendingSpawns.length > 0 &&
-        this.pendingSpawns[0].time <= this.waveTimer
-      ) {
+      while (this.pendingSpawns.length > 0 && this.pendingSpawns[0].time <= this.waveTimer) {
         const next = this.pendingSpawns.shift()!;
         this.spawnEnemy(next.enemyType, next.hpScale);
       }
-      while (
-        this.pendingWalkers.length > 0 &&
-        this.pendingWalkers[0].time <= this.waveTimer
-      ) {
+      while (this.pendingWalkers.length > 0 && this.pendingWalkers[0].time <= this.waveTimer) {
         const nextW = this.pendingWalkers.shift()!;
         this.spawnWalker(nextW.walkerType);
       }
@@ -1122,7 +1109,7 @@ export class GameEngine {
     this.updateProjectiles(simDt);
     this.updateArcs(simDt);
     this.updatePulseRings(simDt);
-    this.updateFloatingTexts(simDt);
+    this.updateFloatingTexts(dt); // float texts also stay readable at real-time speed!
     this.updateEffectParticles(simDt);
 
     if (this.waveActive && this.pendingSpawns.length === 0 && this.enemies.length === 0) {
@@ -1167,14 +1154,9 @@ export class GameEngine {
       this.stats.budgetEarned += elfIncome;
       this.floatingTexts.push({
         id: this.nextId('txt'),
-        x: LOGICAL_WIDTH / 2 - 120,
-        y: 138,
-        vy: -22,
+        x: LOGICAL_WIDTH / 2 - 120, y: 138, vy: -20,
         text: `📊 ${t(this.language, 'bannerElfIncome')} +${elfIncome}€`,
-        color: '#8ce99a',
-        life: 1.8,
-        maxLife: 1.8,
-        scale: 1.05,
+        color: '#8ce99a', life: 2.2, maxLife: 2.2, scale: 1.05,
       });
     }
 
@@ -1194,32 +1176,30 @@ export class GameEngine {
       }
       this.floatingTexts.push({
         id: this.nextId('txt'),
-        x: LOGICAL_WIDTH / 2 + 120,
-        y: 138,
-        vy: -22,
+        x: LOGICAL_WIDTH / 2 + 120, y: 138, vy: -20,
         text: `💳 ${t(this.language, 'bannerInterest')} -${interest}€`,
-        color: '#ff8787',
-        life: 2.0,
-        maxLife: 2.0,
-        scale: 1.05,
+        color: '#ff8787', life: 2.4, maxLife: 2.4, scale: 1.05,
       });
     }
 
     this.floatingTexts.push({
       id: this.nextId('txt'),
-      x: LOGICAL_WIDTH / 2,
-      y: 108,
-      vy: -24,
+      x: LOGICAL_WIDTH / 2, y: 108, vy: -22,
       text: `${t(this.language, 'bannerWaveClear')} +${waveDef.rewardBonus}€`,
-      color: '#ffd166',
-      life: 1.9,
-      maxLife: 1.9,
-      scale: 1.25,
+      color: '#ffd166', life: 2.2, maxLife: 2.2, scale: 1.25,
     });
 
     if (this.wave >= this.stage.waves.length) {
       this.phase = 'victory';
       this.stats.sanityRemaining = this.sanity;
+      if (!this.clearedStageIds.includes(this.stage.id)) {
+        this.clearedStageIds = [...this.clearedStageIds, this.stage.id];
+        saveClearedStages(this.clearedStageIds);
+      }
+      if (this.stage.stageNumber >= this.unlockedStageNumber && this.unlockedStageNumber < STAGES.length) {
+        this.unlockedStageNumber = this.stage.stageNumber + 1;
+        saveUnlockedStage(this.unlockedStageNumber);
+      }
       this.endMessage = pickLine(this.comedyMode, VICTORY_COPY, this.language);
       this.spawnCelebrationConfetti();
       this.emitSnapshot(true);
@@ -1228,10 +1208,8 @@ export class GameEngine {
 
     if (DILEMMA_WAVES.has(this.wave)) {
       this.activeDilemma = this.drawDilemmaCard();
-      this.waveCountdown = AUTO_WAVE_DELAY;
-    } else {
-      this.waveCountdown = AUTO_WAVE_DELAY;
     }
+    this.waveCountdown = AUTO_WAVE_DELAY;
     this.emitSnapshot(true);
   }
 
@@ -1239,56 +1217,38 @@ export class GameEngine {
     const def = WALKER_DEFS[type];
     const start = this.stage.path[0];
     this.walkers.push({
-      id: this.nextId('wlk'),
-      type,
-      x: start.x,
-      y: start.y,
-      segmentIndex: 0,
-      distanceAlongPath: 0,
-      speed: def.speed,
-      cheer: def.maxCheer,
-      maxCheer: def.maxCheer,
-      greeted: false,
-      autoGreeted: false,
-      wobblePhase: Math.random() * Math.PI * 2,
-      speechText: loc(def.name, this.language),
-      speechTimer: 2.4,
-      hurtCooldown: 0,
+      id: this.nextId('wlk'), type, x: start.x, y: start.y,
+      segmentIndex: 0, distanceAlongPath: 0, speed: def.speed,
+      cheer: def.maxCheer, maxCheer: def.maxCheer,
+      greeted: false, autoGreeted: false, wobblePhase: Math.random() * Math.PI * 2,
+      speechText: loc(def.name, this.language), speechTimer: 4.8, hurtCooldown: 0,
     });
   }
 
-  private spawnEnemy(type: EnemyType, hpScale: number): void {
+  private spawnEnemy(
+    type: EnemyType,
+    hpScale: number,
+    atPos?: Point,
+    segmentIndex = 0,
+    distanceAlongPath = 0,
+  ): void {
     const def = ENEMY_DEFS[type];
     const maxHp = Math.round(def.maxHp * hpScale);
-    const start = this.stage.path[0];
-    const showBubble = def.isBoss || Math.random() < 0.34;
+    const start = atPos ?? this.stage.path[0];
+    const showBubble = def.isBoss || Boolean(atPos) || Math.random() < 0.36;
     this.enemies.push({
-      id: this.nextId('enm'),
-      type,
-      x: start.x,
-      y: start.y,
-      segmentIndex: 0,
-      distanceAlongPath: 0,
-      hp: maxHp,
-      maxHp,
-      baseSpeed: def.speed,
-      slowTimer: 0,
-      slowFactor: 0,
-      stunTimer: 0,
-      silenceTimer: 0,
-      burnTimer: 0,
-      burnDps: 0,
-      luckyTimer: 0,
-      luckyBonusRatio: 0,
-      luckySpiritBonus: 0,
-      earwormBoostTimer: 0,
-      earwormBoostFactor: 0,
-      wobblePhase: Math.random() * Math.PI * 2,
-      hitFlash: 0,
+      id: this.nextId('enm'), type, x: start.x, y: start.y,
+      segmentIndex, distanceAlongPath, hp: maxHp, maxHp, baseSpeed: def.speed,
+      slowTimer: 0, slowFactor: 0, stunTimer: 0, silenceTimer: 0,
+      burnTimer: 0, burnDps: 0, luckyTimer: 0, luckyBonusRatio: 0, luckySpiritBonus: 0,
+      earwormBoostTimer: 0, earwormBoostFactor: 0,
+      wobblePhase: Math.random() * Math.PI * 2, hitFlash: 0,
       speechText: showBubble ? pickLine(this.comedyMode, def.quips, this.language) : '',
-      speechTimer: showBubble ? (def.isBoss ? 5.0 : 2.6) : 0,
+      speechTimer: showBubble ? (def.isBoss ? 6.5 : 5.0) : 0,
       speechMode: this.comedyMode,
       isBoss: Boolean(def.isBoss),
+      splitHalfTriggered: false,
+      specialTimer: def.budgetDrainInterval ?? def.spawnMinionInterval ?? 4.5,
     });
   }
 
@@ -1296,29 +1256,24 @@ export class GameEngine {
     for (let i = this.walkers.length - 1; i >= 0; i--) {
       const w = this.walkers[i];
       w.wobblePhase += dt * 7;
-      if (w.speechTimer > 0) w.speechTimer -= dt;
       if (w.hurtCooldown > 0) w.hurtCooldown = Math.max(0, w.hurtCooldown - dt);
 
-      // Gentle protection mechanic: hostile stressors bumping a walker lower cheer
       if (w.hurtCooldown <= 0 && this.silentNightTimer <= 0) {
         const bumper = this.enemies.find((e) => e.stunTimer <= 0 && dist(w, e) <= 32);
         if (bumper) {
           w.cheer = Math.max(0, w.cheer - 26);
           w.hurtCooldown = 1.45;
           w.speechText = pickLine(this.comedyMode, WALKER_DEFS[w.type].startledQuips, this.language);
-          w.speechTimer = 2.0;
+          w.speechTimer = 4.6;
           if (w.cheer <= 0) {
             this.floatingTexts.push({
-              id: this.nextId('txt'),
-              x: w.x,
-              y: w.y - 20,
-              vy: -24,
+              id: this.nextId('txt'), x: w.x, y: w.y - 20, vy: -24,
               text: `${WALKER_DEFS[w.type].icon} ${t(this.language, 'walkerRetreated')}`,
-              color: '#ffe0b2',
-              life: 1.5,
-              maxLife: 1.5,
-              scale: 0.95,
+              color: '#ffe0b2', life: 1.9, maxLife: 1.9, scale: 0.95,
             });
+            if (this.selectedUnit?.kind === 'walker' && this.selectedUnit.id === w.id) {
+              this.selectedUnit = null;
+            }
             this.walkers.splice(i, 1);
             continue;
           }
@@ -1332,16 +1287,11 @@ export class GameEngine {
         const dy = nextPt.y - w.y;
         const segDist = Math.hypot(dx, dy);
         if (segDist <= remainingMove) {
-          w.x = nextPt.x;
-          w.y = nextPt.y;
-          w.distanceAlongPath += segDist;
-          remainingMove -= segDist;
-          w.segmentIndex += 1;
+          w.x = nextPt.x; w.y = nextPt.y; w.distanceAlongPath += segDist;
+          remainingMove -= segDist; w.segmentIndex += 1;
         } else {
-          w.x += (dx / segDist) * remainingMove;
-          w.y += (dy / segDist) * remainingMove;
-          w.distanceAlongPath += remainingMove;
-          remainingMove = 0;
+          w.x += (dx / segDist) * remainingMove; w.y += (dy / segDist) * remainingMove;
+          w.distanceAlongPath += remainingMove; remainingMove = 0;
         }
       }
 
@@ -1349,23 +1299,76 @@ export class GameEngine {
         const def = WALKER_DEFS[w.type];
         this.stats.walkersSaved += 1;
         this.applyWalkerReward(def.arrivalReward, 865, 350, `💚 ${def.icon}`);
+        if (this.selectedUnit?.kind === 'walker' && this.selectedUnit.id === w.id) {
+          this.selectedUnit = null;
+        }
         this.walkers.splice(i, 1);
       }
     }
   }
 
   private updateEnemies(dt: number): void {
+    const anyTowerBurnedOut = this.towers.some((tw) => tw.burnedOut);
+
     if (this.silentNightTimer <= 0) {
-      for (const boss of this.enemies) {
-        if (!boss.isBoss || boss.silenceTimer > 0) continue;
-        const def = ENEMY_DEFS[boss.type];
-        const auraR = def.speedAuraRadius ?? 0;
-        if (auraR <= 0) continue;
-        for (const other of this.enemies) {
-          if (other.id === boss.id) continue;
-          if (dist(boss, other) <= auraR) {
-            other.earwormBoostTimer = 0.25;
-            other.earwormBoostFactor = def.speedAuraBonus ?? 0.35;
+      for (const e of this.enemies) {
+        if (e.silenceTimer > 0 || e.stunTimer > 0) continue;
+        const def = ENEMY_DEFS[e.type];
+
+        // Boss Earworm Speed Aura
+        if (def.speedAuraRadius && def.speedAuraBonus) {
+          for (const other of this.enemies) {
+            if (other.id === e.id) continue;
+            if (dist(e, other) <= def.speedAuraRadius) {
+              other.earwormBoostTimer = 0.25;
+              other.earwormBoostFactor = def.speedAuraBonus;
+            }
+          }
+        }
+
+        // Social Battery Drain Aura (Small-Talk Coworker & HR Karaoke Overlord)
+        if (def.batteryDrainRadius && def.batteryDrainPerSec) {
+          for (const tw of this.towers) {
+            if (!TOWER_DEFS[tw.type].canBurnOut || tw.hearthProtected) continue;
+            if (dist(e, tw) <= def.batteryDrainRadius) {
+              this.spendBattery(tw, def.batteryDrainPerSec * dt);
+            }
+          }
+        }
+
+        // Wooden Spoon Vendor Boss Budget Tax
+        if (def.budgetDrainInterval && def.budgetDrainAmount) {
+          e.specialTimer -= dt;
+          if (e.specialTimer <= 0) {
+            e.specialTimer = def.budgetDrainInterval;
+            if (this.budget > 0) {
+              const taken = Math.min(this.budget, def.budgetDrainAmount);
+              this.budget -= taken;
+              this.floatingTexts.push({
+                id: this.nextId('txt'), x: e.x, y: e.y - 34, vy: -24,
+                text: `🥄 -${taken}€`, color: '#ff8787', life: 1.7, maxLife: 1.7, scale: 1.05,
+              });
+              this.pulseRings.push({
+                x: e.x, y: e.y, radius: 12, maxRadius: 72, life: 0.45, maxLife: 0.45, color: '#ff8787', kind: 'drain',
+              });
+            }
+          }
+        }
+
+        // Grand Krampus Minion Summon
+        if (def.spawnMinionType && def.spawnMinionInterval && def.spawnMinionCount) {
+          e.specialTimer -= dt;
+          if (e.specialTimer <= 0) {
+            e.specialTimer = def.spawnMinionInterval;
+            for (let m = 0; m < def.spawnMinionCount; m++) {
+              this.spawnEnemy(
+                def.spawnMinionType,
+                1.45,
+                { x: e.x + (Math.random() - 0.5) * 20, y: e.y + (Math.random() - 0.5) * 20 },
+                e.segmentIndex,
+                e.distanceAlongPath,
+              );
+            }
           }
         }
       }
@@ -1373,6 +1376,7 @@ export class GameEngine {
 
     for (let i = this.enemies.length - 1; i >= 0; i--) {
       const e = this.enemies[i];
+      const def = ENEMY_DEFS[e.type];
       if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt * 5);
       if (e.slowTimer > 0) e.slowTimer = Math.max(0, e.slowTimer - dt);
       if (e.stunTimer > 0) e.stunTimer = Math.max(0, e.stunTimer - dt);
@@ -1386,23 +1390,25 @@ export class GameEngine {
         if (e.hp <= 0) continue;
       }
 
-      if (e.speechTimer > 0) {
-        e.speechTimer -= dt;
-      } else if (e.isBoss && Math.random() < dt * 0.22) {
-        e.speechText = pickLine(this.comedyMode, ENEMY_DEFS[e.type].quips, this.language);
-        e.speechTimer = 3.0;
+      if (e.speechTimer <= 0 && e.isBoss && Math.random() < dt * 0.14) {
+        e.speechText = pickLine(this.comedyMode, def.quips, this.language);
+        e.speechTimer = 6.0;
       }
 
-      if (e.stunTimer > 0 || this.silentNightTimer > 0) {
-        continue;
-      }
+      if (e.stunTimer > 0 || this.silentNightTimer > 0) continue;
 
       e.wobblePhase += dt * (e.isBoss ? 5 : 9);
 
       let speedMult = 1;
-      if (e.slowTimer > 0) speedMult *= 1 - e.slowFactor;
+      if (e.slowTimer > 0) {
+        const effectiveSlow = e.slowFactor * (1 - (def.slowResist ?? 0));
+        speedMult *= 1 - effectiveSlow;
+      }
       if (e.earwormBoostTimer > 0 && e.silenceTimer <= 0) {
         speedMult *= 1 + e.earwormBoostFactor;
+      }
+      if (def.burnoutSpeedBonus && anyTowerBurnedOut && e.silenceTimer <= 0) {
+        speedMult *= 1 + def.burnoutSpeedBonus;
       }
 
       let remainingMove = e.baseSpeed * speedMult * dt;
@@ -1412,34 +1418,34 @@ export class GameEngine {
         const dy = nextPt.y - e.y;
         const segDist = Math.hypot(dx, dy);
         if (segDist <= remainingMove) {
-          e.x = nextPt.x;
-          e.y = nextPt.y;
-          e.distanceAlongPath += segDist;
-          remainingMove -= segDist;
-          e.segmentIndex += 1;
+          e.x = nextPt.x; e.y = nextPt.y; e.distanceAlongPath += segDist;
+          remainingMove -= segDist; e.segmentIndex += 1;
         } else {
-          e.x += (dx / segDist) * remainingMove;
-          e.y += (dy / segDist) * remainingMove;
-          e.distanceAlongPath += remainingMove;
-          remainingMove = 0;
+          e.x += (dx / segDist) * remainingMove; e.y += (dy / segDist) * remainingMove;
+          e.distanceAlongPath += remainingMove; remainingMove = 0;
         }
       }
 
       if (e.segmentIndex >= this.stage.path.length - 1) {
-        const dmg = ENEMY_DEFS[e.type].sanityDamage;
+        const dmg = def.sanityDamage;
         this.sanity = Math.max(0, this.sanity - dmg);
         this.stats.sanityRemaining = this.sanity;
+        if (def.leakBudgetLoss && this.budget > 0) {
+          const loss = Math.min(this.budget, def.leakBudgetLoss);
+          this.budget -= loss;
+          this.floatingTexts.push({
+            id: this.nextId('txt'), x: 865, y: 332, vy: -26,
+            text: `-${loss}€`, color: '#ffa94d', life: 1.7, maxLife: 1.7, scale: 1.1,
+          });
+        }
         this.floatingTexts.push({
-          id: this.nextId('txt'),
-          x: 895,
-          y: 360,
-          vy: -32,
+          id: this.nextId('txt'), x: 895, y: 360, vy: -28,
           text: `-${dmg} ${t(this.language, 'bannerSanity')}!`,
-          color: '#ff6b6b',
-          life: 1.4,
-          maxLife: 1.4,
-          scale: 1.2,
+          color: '#ff6b6b', life: 1.8, maxLife: 1.8, scale: 1.2,
         });
+        if (this.selectedUnit?.kind === 'enemy' && this.selectedUnit.id === e.id) {
+          this.selectedUnit = null;
+        }
         this.enemies.splice(i, 1);
 
         if (this.sanity <= 0) {
@@ -1457,17 +1463,11 @@ export class GameEngine {
     tower.battery = Math.max(0, tower.battery - amount);
     if (tower.battery <= 0 && !tower.burnedOut) {
       tower.burnedOut = true;
-      this.triggerTowerBark(tower, 2.2);
+      this.triggerTowerBark(tower, 4.4);
       this.floatingTexts.push({
-        id: this.nextId('txt'),
-        x: tower.x,
-        y: tower.y - 28,
-        vy: -24,
+        id: this.nextId('txt'), x: tower.x, y: tower.y - 28, vy: -22,
         text: `🚽 ${t(this.language, 'bannerBurnout')}`,
-        color: '#ffa94d',
-        life: 1.2,
-        maxLife: 1.2,
-        scale: 0.95,
+        color: '#ffa94d', life: 1.6, maxLife: 1.6, scale: 0.95,
       });
     }
   }
@@ -1478,7 +1478,6 @@ export class GameEngine {
     for (const sup of this.towers) {
       const sStats = getTowerStats(sup);
 
-      // Antler Puppy & Forralt Bor auto-greet passing Friendly Walkers!
       if (sup.type === 'forralt_bor' || sup.type === 'antler_puppy') {
         for (const w of this.walkers) {
           if (!w.greeted && dist(sup, w) <= sStats.range) {
@@ -1494,23 +1493,16 @@ export class GameEngine {
             if (target.id === sup.id || !TOWER_DEFS[target.type].canBurnOut) continue;
             if (dist(sup, target) <= sStats.range) {
               target.battery = Math.min(100, target.battery + recharge * dt);
-              if (target.battery >= 40 || sStats.preventsBurnout) {
-                target.burnedOut = false;
-              }
+              if (target.battery >= 40 || sStats.preventsBurnout) target.burnedOut = false;
             }
           }
         }
         if (Math.random() < dt * 3.5) {
           this.particles.push({
-            x: sup.x + (Math.random() - 0.5) * 14,
-            y: sup.y - 14,
-            vx: (Math.random() - 0.5) * 10,
-            vy: -16 - Math.random() * 14,
-            radius: 3 + Math.random() * 2.5,
-            color: 'rgba(255, 240, 220, 0.72)',
-            life: 0.9,
-            maxLife: 0.9,
-            kind: 'steam',
+            x: sup.x + (Math.random() - 0.5) * 14, y: sup.y - 14,
+            vx: (Math.random() - 0.5) * 10, vy: -16 - Math.random() * 14,
+            radius: 3 + Math.random() * 2.5, color: 'rgba(255, 240, 220, 0.72)',
+            life: 0.9, maxLife: 0.9, kind: 'steam',
           });
         }
       }
@@ -1521,12 +1513,7 @@ export class GameEngine {
       const stats = getTowerStats(tower);
       tower.recoil = Math.max(0, tower.recoil - dt * 3.5);
       tower.auraPulse += dt * 2.2;
-      if (tower.pepTalkCooldown > 0) {
-        tower.pepTalkCooldown = Math.max(0, tower.pepTalkCooldown - dt);
-      }
-      if (tower.barkTimer > 0) {
-        tower.barkTimer = Math.max(0, tower.barkTimer - dt);
-      }
+      if (tower.pepTalkCooldown > 0) tower.pepTalkCooldown = Math.max(0, tower.pepTalkCooldown - dt);
 
       if (stats.fireRate <= 0) continue;
 
@@ -1536,15 +1523,11 @@ export class GameEngine {
           tower.barrageRemaining -= 1;
           tower.barrageTimer = 0.16;
           const target = this.pickTarget(tower, stats.range * tower.buffedRange, def.targetMode);
-          if (target) {
-            this.spawnLentilMortar(tower, target, stats, true);
-          }
+          if (target) this.spawnLentilMortar(tower, target, stats, true);
         }
       }
 
-      if (tower.cooldown > 0) {
-        tower.cooldown -= dt;
-      }
+      if (tower.cooldown > 0) tower.cooldown -= dt;
 
       const range = stats.range * tower.buffedRange;
       const burnoutMult = tower.burnedOut ? 0.5 : 1;
@@ -1560,14 +1543,7 @@ export class GameEngine {
         tower.cooldown = 1 / (stats.fireRate * tower.buffedFireRate * waveBoostMult);
         tower.recoil = 1;
         this.pulseRings.push({
-          x: tower.x,
-          y: tower.y,
-          radius: 12,
-          maxRadius: range,
-          life: 0.55,
-          maxLife: 0.55,
-          color: '#ffd166',
-          kind: 'puppy',
+          x: tower.x, y: tower.y, radius: 12, maxRadius: range, life: 0.55, maxLife: 0.55, color: '#ffd166', kind: 'puppy',
         });
 
         for (const tw of this.towers) {
@@ -1608,55 +1584,26 @@ export class GameEngine {
 
       if (tower.type === 'bejgli_oven') {
         this.projectiles.push({
-          id: this.nextId('prj'),
-          kind: 'bejgli',
-          x: tower.x,
-          y: tower.y - 10,
-          startX: tower.x,
-          startY: tower.y - 10,
-          targetX: target.x,
-          targetY: target.y,
-          vx: 0,
-          vy: 0,
-          targetId: target.id,
-          progress: 0,
-          duration: Math.max(0.28, dist(tower, target) / 330),
-          damage: stats.damage,
-          splashRadius: stats.splashRadius ?? 56,
-          slowFactor: stats.slowFactor ?? 0.3,
-          slowDuration: stats.slowDuration ?? 2.1,
-          burnDps: 0,
-          burnDuration: 0,
-          luckyBonusRatio: 0,
-          luckySpiritBonus: 0,
-          pierceLeft: 0,
-          hitIds: new Set(),
-          sourceTowerId: tower.id,
-          spin: 0,
-          life: 2,
+          id: this.nextId('prj'), kind: 'bejgli',
+          x: tower.x, y: tower.y - 10, startX: tower.x, startY: tower.y - 10,
+          targetX: target.x, targetY: target.y, vx: 0, vy: 0, targetId: target.id,
+          progress: 0, duration: Math.max(0.28, dist(tower, target) / 330),
+          damage: stats.damage, splashRadius: stats.splashRadius ?? 56,
+          slowFactor: stats.slowFactor ?? 0.3, slowDuration: stats.slowDuration ?? 2.1,
+          burnDps: 0, burnDuration: 0, luckyBonusRatio: 0, luckySpiritBonus: 0,
+          pierceLeft: 0, hitIds: new Set(), sourceTowerId: tower.id, spin: 0, life: 2,
         });
       } else if (tower.type === 'fairy_lights') {
         this.fireChainLightning(
-          tower,
-          target,
-          stats.damage,
-          stats.chainCount ?? 2,
-          stats.chainRange ?? 105,
-          stats.stunDuration ?? 0,
+          tower, target, stats.damage, stats.chainCount ?? 2, stats.chainRange ?? 105, stats.stunDuration ?? 0,
         );
       } else if (tower.type === 'polite_smile') {
-        const isTanky = target.isBoss || target.type === 'coupon_karen';
+        const isTanky = target.isBoss || target.type === 'coupon_karen' || target.type === 'secret_santa_mug';
         const dmg = Math.round(stats.damage * (isTanky ? stats.bossBonusMult ?? 1.5 : 1));
         this.arcs.push({
           id: this.nextId('arc'),
-          points: [
-            { x: tower.x, y: tower.y - 10 },
-            { x: target.x, y: target.y },
-          ],
-          life: 0.22,
-          maxLife: 0.22,
-          color: '#f3d9fa',
-          width: 3,
+          points: [{ x: tower.x, y: tower.y - 10 }, { x: target.x, y: target.y }],
+          life: 0.22, maxLife: 0.22, color: '#f3d9fa', width: 3,
         });
         if (stats.silenceSpeed) target.silenceTimer = Math.max(target.silenceTimer, 4.0);
         if (stats.slowFactor) {
@@ -1668,34 +1615,16 @@ export class GameEngine {
         const dx = target.x - tower.x;
         const dy = target.y - tower.y;
         const len = Math.hypot(dx, dy) || 1;
-        const projSpeed = 300;
         this.projectiles.push({
-          id: this.nextId('prj'),
-          kind: 'kurtos',
-          x: tower.x,
-          y: tower.y - 4,
-          startX: tower.x,
-          startY: tower.y - 4,
-          targetX: target.x,
-          targetY: target.y,
-          vx: (dx / len) * projSpeed,
-          vy: (dy / len) * projSpeed,
-          targetId: target.id,
-          progress: 0,
-          duration: 1,
-          damage: stats.damage,
-          splashRadius: 24,
-          slowFactor: stats.slowFactor ?? 0,
-          slowDuration: stats.slowDuration ?? 0,
-          burnDps: stats.burnDps ?? 0,
-          burnDuration: stats.burnDuration ?? 0,
-          luckyBonusRatio: 0,
-          luckySpiritBonus: 0,
-          pierceLeft: stats.pierceCount ?? 4,
-          hitIds: new Set(),
-          sourceTowerId: tower.id,
-          spin: 0,
-          life: 0.9,
+          id: this.nextId('prj'), kind: 'kurtos',
+          x: tower.x, y: tower.y - 4, startX: tower.x, startY: tower.y - 4,
+          targetX: target.x, targetY: target.y,
+          vx: (dx / len) * 300, vy: (dy / len) * 300, targetId: target.id,
+          progress: 0, duration: 1, damage: stats.damage, splashRadius: 24,
+          slowFactor: stats.slowFactor ?? 0, slowDuration: stats.slowDuration ?? 0,
+          burnDps: stats.burnDps ?? 0, burnDuration: stats.burnDuration ?? 0,
+          luckyBonusRatio: 0, luckySpiritBonus: 0, pierceLeft: stats.pierceCount ?? 4,
+          hitIds: new Set(), sourceTowerId: tower.id, spin: 0, life: 0.9,
         });
       } else if (tower.type === 'lentil_mortar') {
         this.spawnLentilMortar(tower, target, stats, false);
@@ -1706,14 +1635,8 @@ export class GameEngine {
       } else if (tower.type === 'spreadsheet_elf') {
         this.arcs.push({
           id: this.nextId('arc'),
-          points: [
-            { x: tower.x, y: tower.y - 10 },
-            { x: target.x, y: target.y },
-          ],
-          life: 0.1,
-          maxLife: 0.1,
-          color: '#b2f2bb',
-          width: 2,
+          points: [{ x: tower.x, y: tower.y - 10 }, { x: target.x, y: target.y }],
+          life: 0.1, maxLife: 0.1, color: '#b2f2bb', width: 2,
         });
         this.applyDamage(target, stats.damage, tower);
       }
@@ -1729,32 +1652,15 @@ export class GameEngine {
     const tx = target.x + (jitter ? (Math.random() - 0.5) * 44 : 0);
     const ty = target.y + (jitter ? (Math.random() - 0.5) * 44 : 0);
     this.projectiles.push({
-      id: this.nextId('prj'),
-      kind: 'lentil',
-      x: tower.x,
-      y: tower.y - 12,
-      startX: tower.x,
-      startY: tower.y - 12,
-      targetX: tx,
-      targetY: ty,
-      vx: 0,
-      vy: 0,
-      targetId: target.id,
-      progress: 0,
-      duration: 0.58,
-      damage: stats.damage,
-      splashRadius: stats.splashRadius ?? 68,
-      slowFactor: 0,
-      slowDuration: 0,
-      burnDps: 0,
-      burnDuration: 0,
+      id: this.nextId('prj'), kind: 'lentil',
+      x: tower.x, y: tower.y - 12, startX: tower.x, startY: tower.y - 12,
+      targetX: tx, targetY: ty, vx: 0, vy: 0, targetId: target.id,
+      progress: 0, duration: 0.58, damage: stats.damage,
+      splashRadius: stats.splashRadius ?? 68, slowFactor: 0, slowDuration: 0,
+      burnDps: 0, burnDuration: 0,
       luckyBonusRatio: stats.luckyBonusRatio ?? 0.25,
       luckySpiritBonus: stats.luckySpiritBonus ?? 2,
-      pierceLeft: 0,
-      hitIds: new Set(),
-      sourceTowerId: tower.id,
-      spin: 0,
-      life: 2,
+      pierceLeft: 0, hitIds: new Set(), sourceTowerId: tower.id, spin: 0, life: 2,
     });
   }
 
@@ -1766,14 +1672,11 @@ export class GameEngine {
     let best: EnemyInstance | null = null;
     for (const e of this.enemies) {
       if (dist(tower, e) > range) continue;
-      if (!best) {
-        best = e;
-        continue;
-      }
+      if (!best) { best = e; continue; }
       if (mode === 'strongest') {
         if (e.hp > best.hp) best = e;
-      } else {
-        if (e.distanceAlongPath > best.distanceAlongPath) best = e;
+      } else if (e.distanceAlongPath > best.distanceAlongPath) {
+        best = e;
       }
     }
     return best;
@@ -1798,9 +1701,7 @@ export class GameEngine {
       this.arcs.push({
         id: this.nextId('arc'),
         points: makeArcPoints(currentPos, { x: currentTarget.x, y: currentTarget.y }, 5),
-        life: 0.17,
-        maxLife: 0.17,
-        color,
+        life: 0.17, maxLife: 0.17, color,
       });
       if (stunDuration > 0) {
         currentTarget.stunTimer = Math.max(currentTarget.stunTimer, stunDuration);
@@ -1814,10 +1715,7 @@ export class GameEngine {
       for (const candidate of this.enemies) {
         if (hitIds.has(candidate.id) || candidate.hp <= 0) continue;
         const d = dist(currentPos, candidate);
-        if (d <= bestDist) {
-          bestDist = d;
-          next = candidate;
-        }
+        if (d <= bestDist) { bestDist = d; next = candidate; }
       }
       currentTarget = next;
     }
@@ -1829,14 +1727,10 @@ export class GameEngine {
       const sourceTower = this.towers.find((tw) => tw.id === p.sourceTowerId) ?? null;
 
       if (p.kind === 'kurtos') {
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.spin += dt * 16;
-        p.life -= dt;
+        p.x += p.vx * dt; p.y += p.vy * dt; p.spin += dt * 16; p.life -= dt;
         for (const e of [...this.enemies]) {
           if (p.hitIds.has(e.id)) continue;
-          const hitRadius = ENEMY_DEFS[e.type].radius + 12;
-          if (dist(p, e) <= hitRadius) {
+          if (dist(p, e) <= ENEMY_DEFS[e.type].radius + 12) {
             p.hitIds.add(e.id);
             p.pierceLeft -= 1;
             if (p.slowFactor > 0) {
@@ -1852,12 +1746,8 @@ export class GameEngine {
           }
         }
         if (
-          p.pierceLeft <= 0 ||
-          p.life <= 0 ||
-          p.x < -30 ||
-          p.x > LOGICAL_WIDTH + 30 ||
-          p.y < -30 ||
-          p.y > LOGICAL_HEIGHT + 30
+          p.pierceLeft <= 0 || p.life <= 0 ||
+          p.x < -30 || p.x > LOGICAL_WIDTH + 30 || p.y < -30 || p.y > LOGICAL_HEIGHT + 30
         ) {
           this.projectiles.splice(i, 1);
         }
@@ -1866,10 +1756,7 @@ export class GameEngine {
 
       if (p.kind === 'bejgli') {
         const liveTarget = this.enemies.find((e) => e.id === p.targetId);
-        if (liveTarget) {
-          p.targetX = liveTarget.x;
-          p.targetY = liveTarget.y;
-        }
+        if (liveTarget) { p.targetX = liveTarget.x; p.targetY = liveTarget.y; }
       }
 
       p.progress += dt / p.duration;
@@ -1898,21 +1785,13 @@ export class GameEngine {
           const ang = Math.random() * Math.PI * 2;
           const spd = 25 + Math.random() * 72;
           this.particles.push({
-            x: p.targetX,
-            y: p.targetY,
-            vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd,
+            x: p.targetX, y: p.targetY,
+            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
             radius: p.kind === 'lentil' ? 3.5 : 2.5 + Math.random() * 2.5,
-            color:
-              p.kind === 'lentil'
-                ? RAINBOW_COLORS[k % RAINBOW_COLORS.length]
-                : k % 3 === 0
-                  ? '#4b3621'
-                  : k % 2 === 0
-                    ? '#d99b52'
-                    : '#f5deb3',
-            life: 0.48 + Math.random() * 0.25,
-            maxLife: 0.72,
+            color: p.kind === 'lentil'
+              ? RAINBOW_COLORS[k % RAINBOW_COLORS.length]
+              : k % 3 === 0 ? '#4b3621' : k % 2 === 0 ? '#d99b52' : '#f5deb3',
+            life: 0.48 + Math.random() * 0.25, maxLife: 0.72,
             kind: p.kind === 'lentil' ? 'confetti' : 'crumb',
           });
         }
@@ -1926,12 +1805,41 @@ export class GameEngine {
     enemy.hp -= amount;
     enemy.hitFlash = 1;
     if (source) source.damageDealt += amount;
+
+    const def = ENEMY_DEFS[enemy.type];
+    // Flat-Pack Manual Boss 50% HP Split!
+    if (def.splitMinionType && def.splitCount && !enemy.splitHalfTriggered && enemy.hp > 0 && enemy.hp <= enemy.maxHp * 0.5) {
+      enemy.splitHalfTriggered = true;
+      for (let s = 0; s < def.splitCount; s++) {
+        this.spawnEnemy(
+          def.splitMinionType,
+          1.2,
+          { x: enemy.x + (Math.random() - 0.5) * 32, y: enemy.y + (Math.random() - 0.5) * 32 },
+          enemy.segmentIndex,
+          enemy.distanceAlongPath,
+        );
+      }
+      this.showBanner(`🔩 ${loc(def.name, this.language)} — ${def.splitCount}×!`, 'boss', 4.0);
+    }
+
     if (enemy.hp <= 0) {
-      const def = ENEMY_DEFS[enemy.type];
       const isLucky = enemy.luckyTimer > 0;
       const bonusEur = isLucky ? Math.max(2, Math.round(def.reward * enemy.luckyBonusRatio)) : 0;
       const totalEur = def.reward + bonusEur;
       const spiritGain = def.spiritReward + (isLucky ? enemy.luckySpiritBonus : 0);
+
+      // Flat-Pack Manual Boss defeat split!
+      if (def.splitMinionType && def.splitCount) {
+        for (let s = 0; s < def.splitCount; s++) {
+          this.spawnEnemy(
+            def.splitMinionType,
+            1.2,
+            { x: enemy.x + (Math.random() - 0.5) * 36, y: enemy.y + (Math.random() - 0.5) * 36 },
+            enemy.segmentIndex,
+            enemy.distanceAlongPath,
+          );
+        }
+      }
 
       this.budget += totalEur;
       this.stats.budgetEarned += totalEur;
@@ -1940,21 +1848,16 @@ export class GameEngine {
       if (source) {
         source.kills += 1;
         if (source.kills % 10 === 0 && source.barkTimer <= 0) {
-          this.triggerTowerBark(source, 2.2);
+          this.triggerTowerBark(source, 4.4);
         }
       }
       if (def.isBoss) this.stats.bossDefeated = true;
 
       this.floatingTexts.push({
-        id: this.nextId('txt'),
-        x: enemy.x,
-        y: enemy.y - 16,
-        vy: -32,
+        id: this.nextId('txt'), x: enemy.x, y: enemy.y - 16, vy: -26,
         text: isLucky ? `+${totalEur}€ ✨` : `+${totalEur}€`,
         color: isLucky ? '#8ce99a' : '#ffe066',
-        life: 0.95,
-        maxLife: 0.95,
-        scale: def.isBoss ? 1.4 : isLucky ? 1.1 : 0.95,
+        life: 1.3, maxLife: 1.3, scale: def.isBoss ? 1.4 : isLucky ? 1.1 : 0.95,
       });
 
       const burstCount = def.isBoss ? 32 : 9;
@@ -1962,16 +1865,17 @@ export class GameEngine {
         const ang = (Math.PI * 2 * i) / burstCount + Math.random() * 0.3;
         const spd = 30 + Math.random() * (def.isBoss ? 120 : 55);
         this.particles.push({
-          x: enemy.x,
-          y: enemy.y,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd,
+          x: enemy.x, y: enemy.y,
+          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
           radius: def.isBoss ? 4.5 : 3,
           color: def.isBoss || isLucky ? RAINBOW_COLORS[i % RAINBOW_COLORS.length] : '#fff3bf',
-          life: def.isBoss ? 1.0 : 0.45,
-          maxLife: def.isBoss ? 1.0 : 0.45,
+          life: def.isBoss ? 1.0 : 0.45, maxLife: def.isBoss ? 1.0 : 0.45,
           kind: def.isBoss || isLucky ? 'confetti' : 'spark',
         });
+      }
+
+      if (this.selectedUnit?.kind === 'enemy' && this.selectedUnit.id === enemy.id) {
+        this.selectedUnit = null;
       }
 
       const idx = this.enemies.findIndex((e) => e.id === enemy.id);
@@ -1990,8 +1894,7 @@ export class GameEngine {
     for (let i = this.pulseRings.length - 1; i >= 0; i--) {
       const r = this.pulseRings[i];
       r.life -= dt;
-      const frac = 1 - Math.max(0, r.life / r.maxLife);
-      r.radius = r.maxRadius * frac;
+      r.radius = r.maxRadius * (1 - Math.max(0, r.life / r.maxLife));
       if (r.life <= 0) this.pulseRings.splice(i, 1);
     }
   }
@@ -2008,8 +1911,7 @@ export class GameEngine {
   private updateEffectParticles(dt: number): void {
     for (let i = this.particles.length - 1; i >= 0; i--) {
       const p = this.particles[i];
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
       if (p.kind === 'crumb') p.vy += 90 * dt;
       p.life -= dt;
       if (p.life <= 0) this.particles.splice(i, 1);
@@ -2020,10 +1922,7 @@ export class GameEngine {
     for (const s of this.snowflakes) {
       s.y += s.speed * dt;
       s.x += Math.sin(this.time * 0.9 + s.drift) * s.drift * dt;
-      if (s.y > LOGICAL_HEIGHT + 8) {
-        s.y = -8;
-        s.x = Math.random() * LOGICAL_WIDTH;
-      }
+      if (s.y > LOGICAL_HEIGHT + 8) { s.y = -8; s.x = Math.random() * LOGICAL_WIDTH; }
       if (s.x < -8) s.x = LOGICAL_WIDTH + 8;
       if (s.x > LOGICAL_WIDTH + 8) s.x = -8;
     }
@@ -2032,15 +1931,9 @@ export class GameEngine {
     if (this.smokeCooldown <= 0) {
       this.smokeCooldown = 0.42;
       this.particles.push({
-        x: 918,
-        y: 318,
-        vx: -8 + Math.random() * 6,
-        vy: -20 - Math.random() * 8,
-        radius: 4 + Math.random() * 3,
-        color: 'rgba(245, 240, 232, 0.55)',
-        life: 2.2,
-        maxLife: 2.2,
-        kind: 'smoke',
+        x: 918, y: 318, vx: -8 + Math.random() * 6, vy: -20 - Math.random() * 8,
+        radius: 4 + Math.random() * 3, color: 'rgba(245, 240, 232, 0.55)',
+        life: 2.2, maxLife: 2.2, kind: 'smoke',
       });
     }
   }
@@ -2050,15 +1943,56 @@ export class GameEngine {
       this.particles.push({
         x: LOGICAL_WIDTH * 0.2 + Math.random() * LOGICAL_WIDTH * 0.6,
         y: 120 + Math.random() * 160,
-        vx: (Math.random() - 0.5) * 160,
-        vy: -120 - Math.random() * 100,
-        radius: 4 + Math.random() * 3,
-        color: RAINBOW_COLORS[i % RAINBOW_COLORS.length],
-        life: 2.8,
-        maxLife: 2.8,
-        kind: 'confetti',
+        vx: (Math.random() - 0.5) * 160, vy: -120 - Math.random() * 100,
+        radius: 4 + Math.random() * 3, color: RAINBOW_COLORS[i % RAINBOW_COLORS.length],
+        life: 2.8, maxLife: 2.8, kind: 'confetti',
       });
     }
+  }
+
+  private buildSelectedUnitSnapshot(): SelectedUnitSnapshot | null {
+    if (!this.selectedUnit) return null;
+    if (this.selectedUnit.kind === 'enemy') {
+      const e = this.enemies.find((en) => en.id === this.selectedUnit?.id);
+      if (!e) return null;
+      const def = ENEMY_DEFS[e.type];
+      const statuses: string[] = [];
+      if (e.slowTimer > 0) statuses.push(t(this.language, 'statusSlowed'));
+      if (e.stunTimer > 0 || this.silentNightTimer > 0) statuses.push(t(this.language, 'statusStunned'));
+      if (e.burnTimer > 0) statuses.push(t(this.language, 'statusBurning'));
+      if (e.luckyTimer > 0) statuses.push(t(this.language, 'statusLucky'));
+      if (e.silenceTimer > 0) statuses.push(t(this.language, 'statusSilenced'));
+      if (e.earwormBoostTimer > 0 && e.silenceTimer <= 0) statuses.push(t(this.language, 'statusBoosted'));
+
+      return {
+        id: e.id, kind: 'enemy', icon: def.icon,
+        name: loc(def.name, this.language),
+        description: loc(def.description, this.language),
+        perks: def.perks.map((p) => loc(p, this.language)),
+        currentBar: Math.max(0, Math.ceil(e.hp)),
+        maxBar: e.maxHp,
+        speed: e.baseSpeed,
+        reward: def.reward,
+        sanityDamage: def.sanityDamage,
+        isBoss: e.isBoss,
+        activeStatuses: statuses,
+      };
+    }
+
+    const w = this.walkers.find((wk) => wk.id === this.selectedUnit?.id);
+    if (!w) return null;
+    const def = WALKER_DEFS[w.type];
+    return {
+      id: w.id, kind: 'walker', icon: def.icon,
+      name: loc(def.name, this.language),
+      description: loc(def.description, this.language),
+      perks: def.perks.map((p) => loc(p, this.language)),
+      currentBar: Math.max(0, Math.ceil(w.cheer)),
+      maxBar: w.maxCheer,
+      speed: w.speed,
+      greeted: w.greeted,
+      activeStatuses: [],
+    };
   }
 
   getSnapshot(): GameSnapshot {
@@ -2068,14 +2002,20 @@ export class GameEngine {
       this.wave > 0 && this.wave <= this.stage.waves.length
         ? this.stage.waves[this.wave - 1]
         : null;
+    const stageIdx = STAGES.findIndex((s) => s.id === this.stage.id);
 
     return {
       phase: this.phase,
       language: this.language,
       comedyMode: this.comedyMode,
       stageId: this.stage.id,
+      stageNumber: this.stage.stageNumber,
       stageName: loc(this.stage.name, this.language),
       stageDateLabel: loc(this.stage.dateLabel, this.language),
+      unlockedStageNumber: this.unlockedStageNumber,
+      clearedStageIds: [...this.clearedStageIds],
+      reviewerUnlockAll: this.reviewerUnlockAll,
+      hasNextStage: stageIdx >= 0 && stageIdx < STAGES.length - 1,
       budget: this.budget,
       sanity: this.sanity,
       maxSanity: this.maxSanity,
@@ -2098,6 +2038,7 @@ export class GameEngine {
       activeWaveFireRateBoost: this.activeWaveFireRateBoost,
       selectedBuildType: this.selectedBuildType,
       selectedTower: selectedTower ? { ...selectedTower } : null,
+      selectedUnit: this.buildSelectedUnitSnapshot(),
       hoveredPadIndex: this.hoveredPadIndex,
       miracles: MIRACLE_ORDER.map((type) => ({
         type,

@@ -12,6 +12,14 @@ export const WALKER_DEFS: Record<WalkerType, WalkerDef> = {
   stray_puppy: {
     type: 'stray_puppy',
     name: { en: 'Shivering Snow Puppy', hu: 'Didergő Hókölyök' },
+    description: {
+      en: 'A tiny lost puffball wearing a borrowed scarf. Towers never attack him—click 👋 to warm him up!',
+      hu: 'Egy picike, elveszett szőrgombóc kölcsönkért sálban. A tornyok sosem bántják — kattints a 👋 jelre!',
+    },
+    perks: [
+      { en: 'Greet: +10✨ Spirit & cures nearest burnout', hu: 'Köszöntés: +10✨ Lélek + gyógyítja a legközelebbi kiégést' },
+      { en: 'Safe Arrival: +1❤️ Sanity & +8✨ Spirit', hu: 'Hazaérkezés: +1❤️ Józan Ész és +8✨ Lélek' },
+    ],
     icon: '🐾',
     speed: 48,
     maxCheer: 100,
@@ -57,6 +65,14 @@ export const WALKER_DEFS: Record<WalkerType, WalkerDef> = {
   carolers: {
     type: 'carolers',
     name: { en: 'Village Carolers', hu: 'Falusi Betlehemezők' },
+    description: {
+      en: 'Cheerful neighbors singing actually pleasant songs (not the mall loop!). They revive tired towers.',
+      hu: 'Vidám szomszédok, akik valóban szép dalokat énekelnek (nem a plázazenét!). Minden tornyot felráznak.',
+    },
+    perks: [
+      { en: 'Greet: +35%⚡ Battery & cures ALL burnout', hu: 'Köszöntés: +35%⚡ Akksi és MINDEN kiégést gyógyít' },
+      { en: 'Safe Arrival: +12✨ Spirit & +20%⚡ all towers', hu: 'Hazaérkezés: +12✨ Lélek és +20%⚡ mindenkinek' },
+    ],
     icon: '🎶',
     speed: 42,
     maxCheer: 100,
@@ -102,6 +118,14 @@ export const WALKER_DEFS: Record<WalkerType, WalkerDef> = {
   grandma_bejgli: {
     type: 'grandma_bejgli',
     name: { en: 'Grandma with Fresh Bejgli', hu: 'Nagyi Friss Bejglivel' },
+    description: {
+      en: 'Carrying warm mákos & diós trays straight to your Sanctuary. Protect her precious crust!',
+      hu: 'Meleg mákos és diós tálcákat visz egyenesen az Otthoni Menedékbe. Vigyázz a tésztára!',
+    },
+    perks: [
+      { en: 'Greet: +35€ Budget & +15%⚡ Battery all', hu: 'Köszöntés: +35€ Büdzsé és +15%⚡ mindenkinek' },
+      { en: 'Safe Arrival: +2❤️ Sanity & +45€ Budget', hu: 'Hazaérkezés: +2❤️ Józan Ész és +45€ Büdzsé' },
+    ],
     icon: '👵',
     speed: 38,
     maxCheer: 100,
@@ -147,6 +171,14 @@ export const WALKER_DEFS: Record<WalkerType, WalkerDef> = {
   mikulas_helper: {
     type: 'mikulas_helper',
     name: { en: "Mikulás's Boot Helper", hu: 'Mikulás Csizmapucolója' },
+    description: {
+      en: 'Quick elf delivering shiny boot polish and szaloncukor. Speeds up Miracle cooldowns!',
+      hu: 'Fürge segéd fényes csizmapasztával és szaloncukorral. Gyorsítja a Csodák újratöltését!',
+    },
+    perks: [
+      { en: 'Greet: +45€ Budget & -5s Miracle CDs', hu: 'Köszöntés: +45€ és -5 mp minden Csodán' },
+      { en: 'Safe Arrival: +55€ Budget & +10✨ Spirit', hu: 'Hazaérkezés: +55€ és +10✨ Lélek' },
+    ],
     icon: '🎅',
     speed: 52,
     maxCheer: 100,
@@ -192,6 +224,14 @@ export const WALKER_DEFS: Record<WalkerType, WalkerDef> = {
   chimney_sweep: {
     type: 'chimney_sweep',
     name: { en: 'Lucky Chimney Sweep', hu: 'Szerencsés Kéményseprő' },
+    description: {
+      en: 'Central European symbol of New Year’s luck! Touch his shiny gold buttons to cut Credit Card debt.',
+      hu: 'Az újévi szerencse jelképe! Érintsd meg a fényes aranygombját, hogy csökkenjen a tartozásod.',
+    },
+    perks: [
+      { en: 'Greet: +30€, -30€ Card Debt & +12✨ Spirit', hu: 'Köszöntés: +30€, -30€ tartozás, +12✨ Lélek' },
+      { en: 'Safe Arrival: +75€ Budget & +15✨ Spirit', hu: 'Hazaérkezés: +75€ és +15✨ Lélek' },
+    ],
     icon: '🎩',
     speed: 46,
     maxCheer: 100,

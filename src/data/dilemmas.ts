@@ -8,16 +8,16 @@ export const DILEMMA_CARDS: DilemmaCardDef[] = [
     title: { en: 'The Bejgli Cracked!', hu: 'Megrepedt a Bejgli!' },
     prompt: {
       sitcom: {
-        en: ['You pulled the first mákos roll from the oven and it split right down the middle. Panic?'],
-        hu: ['Kivetted az első mákos rudat a sütőből, és pont középen szétrepedt. Pánik?'],
+        en: ['You pulled the first mákos bejgli from the oven and it split right down the middle. Hide the crack, rebake, or eat it now?'],
+        hu: ['Kivetted az első mákos bejglit a sütőből, és pont középen szétrepedt. Eltakarod, újrasütöd, vagy rögtön megeszed?'],
       },
       spicy: {
-        en: ['A structural failure in your pastry now feels like a personal referendum on your adulthood.'],
-        hu: ['A tészta szerkezeti hibája most hirtelen a felnőtt léted teljes kudarcának tűnik.'],
+        en: ['Your first mákos bejgli just cracked wide open in the oven, and it feels like a personal attack on your adulthood. Cover it up, spend €35 to rebake, or devour the evidence?'],
+        hu: ['Az első mákos bejglid látványosan szétrepedt a sütőben — igazi felnőtt-kudarc. Porcukorral takarod, újrasütöd 35€-ból, vagy gyorsan megeszed a bizonyítékot?'],
       },
       absurdist: {
-        en: ['ALERT: The poppy-seed roll has opened a tiny glowing canyon of deliciousness.'],
-        hu: ['RIADÓ: A mákos rúd egy fénylő, illatos kanyont nyitott a tepsin.'],
+        en: ['ALERT: Your mákos bejgli just cracked open a glowing poppy-seed canyon straight out of the oven! Camouflage it with sugar, bake an emergency backup roll, or eat the anomaly?'],
+        hu: ['RIADÓ: A mákos bejglid egy fénylő, illatos mák-kanyont nyitott a tepsin! Álcázod porcukorral, sütsz egy tartalék rudat, vagy eltünteted a bizonyítékot a gyomrodban?'],
       },
     },
     choices: [
@@ -60,16 +60,16 @@ export const DILEMMA_CARDS: DilemmaCardDef[] = [
     title: { en: 'Aunt Ilona’s Question', hu: 'Ilonka Néni Kérdése' },
     prompt: {
       sitcom: {
-        en: ['Aunt Ilona leans in with a glass of wine: "So… still single, or is there news?"'],
-        hu: ['Ilonka néni közelebb hajol egy pohár borral: „Na és… még mindig nincs senki?”'],
+        en: ['At dinner, Aunt Ilona leans in with a wine glass: "So… still single, or is there news?"'],
+        hu: ['Vacsoránál Ilonka néni közelebb hajol egy pohár borral: „Na és… még mindig nincs senki?”'],
       },
       spicy: {
-        en: ['She waited precisely 11 minutes after hello to audit your romantic KPIs.'],
-        hu: ['Pontosan 11 percet várt a szia után, hogy átvilágítsa a magánéleted KPI-jait.'],
+        en: ['Aunt Ilona waited exactly 11 minutes after hello to ask in front of everyone why you are still single.'],
+        hu: ['Ilonka néni pontosan 11 percet várt a szia után, hogy mindenki előtt megkérdezze, miért nincs még mindig párod.'],
       },
       absurdist: {
-        en: ['A miniature interrogation spotlight clicks on above the potato salad.'],
-        hu: ['Kihallgató reflektor gyullad ki a krumplisaláta felett.'],
+        en: ['An interrogation spotlight clicks on above the potato salad as Aunt Ilona loudly asks: "STILL SINGLE?"'],
+        hu: ['Kihallgató reflektor gyullad ki a krumplisaláta felett, és Ilonka néni fennhangon kérdezi: „MÉG MINDIG EGYEDÜL VAGY?”'],
       },
     },
     choices: [
@@ -102,16 +102,16 @@ export const DILEMMA_CARDS: DilemmaCardDef[] = [
     title: { en: 'A Shivering Puppy', hu: 'Didergő Kiskutya' },
     prompt: {
       sitcom: {
-        en: ['A tiny fluffy puppy is shivering beside the Advent chestnut stand, staring right at you.'],
-        hu: ['Egy pici, bozontos kölyökkutya didereg a sültgesztenyés bódé mellett, és rád néz.'],
+        en: ['A tiny fluffy stray puppy is shivering beside the Advent chestnut stand, staring right at you.'],
+        hu: ['Egy pici, bozontos kóbor kiskutya didereg a sültgesztenyés bódé mellett, és könyörögve rád néz.'],
       },
       spicy: {
-        en: ['Your bank account says "NO." Your soul just threw the bank account into a snowdrift.'],
-        hu: ['A számlád azt üvölti, „NE.” A lelked épp bedobta a számlát a hóba.'],
+        en: ['A lost freezing puppy is shivering at the market. Your budget says "NO," but your melting heart wants to wrap it in your scarf or call rescue.'],
+        hu: ['Egy didergő, elveszett kiskutya reszket a piacon. A költségvetésed azt mondja „NE”, de a szíved odaadná a sálad — vagy hívod az állatmentőket?'],
       },
       absurdist: {
-        en: ['A fluff orb of magnitude 9.8 has locked onto your heartstrings.'],
-        hu: ['Egy 9,8-as erősségű szőrgombóc rácsatlakozott a szívedre.'],
+        en: ['A tiny shivering fluff-puppy orb beside the chestnut stand just locked onto your heartstrings with puppy eyes!'],
+        hu: ['Egy apró, didergő kiskutya-szőrgombóc a gesztenyés mellett épp kutyaszemekkel célba vette a szívedet!'],
       },
     },
     choices: [
@@ -144,16 +144,16 @@ export const DILEMMA_CARDS: DilemmaCardDef[] = [
     title: { en: 'Secret Santa €10 Limit', hu: 'Titkos Mikulás 10€ Limit' },
     prompt: {
       sitcom: {
-        en: ['The gift limit is €10… and someone just unwrapped a gleaming espresso maker.'],
-        hu: ['A limit 10 euró… valaki meg épp egy csillogó eszpresszógépet bontott ki.'],
+        en: ['The Secret Santa limit was €10… yet someone just unwrapped a gleaming espresso maker while you brought a €10 scented candle.'],
+        hu: ['A Titkos Mikulás limit 10€ volt… valaki mégis egy csillogó eszpresszógépet bontott ki, te meg egy 10€-s gyertyát hoztál.'],
       },
       spicy: {
-        en: ['Your €9.99 cinnamon candle suddenly feels like a public apology.'],
-        hu: ['A 9,99€-s fahéjas gyertyád hirtelen nyilvános bocsánatkérésnek tűnik.'],
+        en: ['Everyone agreed on a €10 Secret Santa cap, someone broke it with an espresso machine, and now your €9.99 cinnamon candle looks like an apology.'],
+        hu: ['Mindenki 10€-s Titkos Mikulás keretben egyezett meg, valaki mégis kávéfőzőt adott — a 9,99€-s gyertyád most kínosan szerénynek tűnik.'],
       },
       absurdist: {
-        en: ['The office gift table has ruptured the laws of retail physics.'],
-        hu: ['Az irodai ajándékasztal megszegte a fizika törvényeit.'],
+        en: ['An unauthorized €10 Secret Santa espresso machine just broke retail physics next to your humble €10 scented candle!'],
+        hu: ['Egy illegális eszpresszógép megszegte a 10€-s Titkos Mikulás fizikáját pont a szerény kis illatgyertyád mellett!'],
       },
     },
     choices: [
@@ -186,16 +186,16 @@ export const DILEMMA_CARDS: DilemmaCardDef[] = [
     title: { en: 'The 2016 Light Knot', hu: 'A 2016-os Fényfüzér-csomó' },
     prompt: {
       sitcom: {
-        en: ['You put the fairy lights away "neatly" last year. Now they form a basketball-sized sphere.'],
-        hu: ['Tavaly „szépen” elraktad a fényfüzért. Most egy kosárlabda méretű gömb lett belőle.'],
+        en: ['You put the fairy lights away "neatly" last year. Now they form a basketball-sized tangled knot.'],
+        hu: ['Tavaly „szépen” elraktad a fényfüzért. Most egy kosárlabda méretű gubanc lett belőle.'],
       },
       spicy: {
-        en: ['Time is a flat circle, and so is this extension cord from the Obama era.'],
-        hu: ['Az idő körbejár, akárcsak ez a kábelgubanc.'],
+        en: ['Time is a flat circle, and so are your Christmas fairy lights—frozen in an impossible knot since 2016. Untangle or buy a new box?'],
+        hu: ['Az idő körbejár, akárcsak a karácsonyi fényfüzéred — 2016 óta kibogozhatatlan csomóban. Kibogozod vagy veszel egy újat?'],
       },
       absurdist: {
-        en: ['A non-Euclidean knot whispers faintly in Morse code.'],
-        hu: ['Egy nem-euklideszi csomó halkan morzejeleket suttog.'],
+        en: ['Your stored fairy lights have mutated into a non-Euclidean knot whispering in Morse code! Untangle it with cocoa or buy a fresh set?'],
+        hu: ['A fényfüzéred egy nem-euklideszi csomóvá mutálódott, ami morzejeleket suttog! Kibogozod kakaóval vagy veszel egy újat?'],
       },
     },
     choices: [
@@ -228,16 +228,16 @@ export const DILEMMA_CARDS: DilemmaCardDef[] = [
     title: { en: 'The Courier Lie', hu: 'A Futár Ígérete' },
     prompt: {
       sitcom: {
-        en: ['SMS: "Your parcel arrives between 08:00 and 19:00. Wait outside and blink twice."'],
-        hu: ['SMS: „Csomagja 8:00 és 19:00 között érkezik. Ne merjen pislogni.”'],
+        en: ['SMS: "Your parcel arrives between 08:00 and 19:00." Now it is sitting at the parcel locker in freezing slush.'],
+        hu: ['SMS: „Csomagja 8:00 és 19:00 között érkezik.” Végül a fagyos csomagautomatánál kötött ki.'],
       },
       spicy: {
-        en: ['You didn’t leave the couch for 9 hours and still got "Sorry we missed you!"'],
-        hu: ['9 óráig nem mentél ki a szobából, mégis jött a „Sajnos nem találtuk otthon!”'],
+        en: ['You waited on the couch 9 hours for a parcel and still got "Sorry we missed you — pick it up at the locker in the slush!"'],
+        hu: ['9 óráig vártál a futárra otthon, mégis megjött az SMS: „Nem találtuk otthon, vegye át a latyakban a csomagautomatából!”'],
       },
       absurdist: {
-        en: ['The parcel exists in a quantum state between Budapest and Mars.'],
-        hu: ['A csomag kvantumállapotban lebeg Budapest és a Mars között.'],
+        en: ['Your holiday parcel teleported straight into the slush-covered outdoor locker between Budapest and Mars! Run for it or summon Mikulás’s helper?'],
+        hu: ['A karácsonyi csomagod a latyakos kültéri automatába teleportált! Kifutsz érte, vagy hívod a Mikulás gyors segédjét?'],
       },
     },
     choices: [
@@ -270,16 +270,16 @@ export const DILEMMA_CARDS: DilemmaCardDef[] = [
     title: { en: 'Mákos vs. Diós Civil War', hu: 'Mákos vs. Diós Polgárháború' },
     prompt: {
       sitcom: {
-        en: ['Two relatives are fiercely debating which bejgli filling is the one true holiday flavor.'],
-        hu: ['Két rokon vérre menően vitatkozik, hogy a mákos vagy a diós az igazi bejgli.'],
+        en: ['Two relatives are fiercely debating whether poppy-seed (mákos) or walnut (diós) bejgli is the one true king.'],
+        hu: ['Két rokon vérre menően vitatkozik, hogy a mákos vagy a diós bejgli az egyetlen igazi király.'],
       },
       spicy: {
-        en: ['This argument has survived three economic crises and zero compromises.'],
-        hu: ['Ez a vita túlélt három válságot és nulla kompromisszumot.'],
+        en: ['The annual mákos vs. diós bejgli civil war has survived three economic crises and zero compromises. Pick a side or serve both!'],
+        hu: ['Az éves mákos vs. diós bejgli polgárháború túlélt három válságot és nulla kompromisszumot. Melléállsz valamelyikhez, vagy mindkettőt tálalod?'],
       },
       absurdist: {
-        en: ['Poppy seeds and walnuts have declared rival micronations on the tablecloth.'],
-        hu: ['A mák és a dió rivális mikroállamokat kiáltott ki az abroszon.'],
+        en: ['Poppy seeds (mákos) and walnuts (diós) have declared rival bejgli micronations on your tablecloth! Whose banner do you raise?'],
+        hu: ['A mák és a dió rivális bejgli-államokat kiáltott ki az abroszon! Melyik zászlót emeled fel — vagy jöhet a dupla szelet béke?'],
       },
     },
     choices: [
@@ -322,16 +322,16 @@ export const DILEMMA_CARDS: DilemmaCardDef[] = [
     title: { en: 'Mandatory Fun Karaoke', hu: 'Kötelező Jókedv Karaoke' },
     prompt: {
       sitcom: {
-        en: ['HR hands you the microphone: "Come on, sing a duet for team spirit!"'],
-        hu: ['A HR kezedbe nyomja a mikrofont: „Gyerünk, egy duett a csapatszellemért!”'],
+        en: ['At the office holiday party, HR hands you a karaoke mic: "Come on, sing a duet for team spirit!"'],
+        hu: ['A céges bulin a HR a kezedbe nyomja a karaoke mikrofont: „Gyerünk, egy duett a csapatszellemért!”'],
       },
       spicy: {
-        en: ['Nothing says "unpaid overtime" like screaming Last Christmas next to the CFO.'],
-        hu: ['Semmi sem üvölti úgy, hogy „ingyen túlóra”, mint a Last Christmas a főnökkel.'],
+        en: ['Nothing says "unpaid overtime" like HR forcing you to karaoke Last Christmas beside the CFO. Belt it out or slip outside?'],
+        hu: ['Semmi sem üvölti úgy, hogy „ingyen túlóra”, mint amikor a HR karaoke-duettre kényszerít a főnökkel. Bevállalod vagy kisétálsz 5 percre?'],
       },
       absurdist: {
-        en: ['The karaoke machine hungers for awkward falsetto.'],
-        hu: ['A karaoke gép kínos falzett énekre szomjazik.'],
+        en: ['The corporate karaoke machine hungers for your awkward holiday duet! Feed it fearless falsetto or vanish for quiet air?'],
+        hu: ['A céges karaoke gép kínos ünnepi duettre szomjazik! Megtámadod bátor hamissággal, vagy kiszöksz 5 perc csendért?'],
       },
     },
     choices: [
@@ -364,16 +364,16 @@ export const DILEMMA_CARDS: DilemmaCardDef[] = [
     title: { en: 'Grandma’s Secret Envelope', hu: 'Nagyi Titkos Borítéka' },
     prompt: {
       sitcom: {
-        en: ['Grandma presses a folded bill into your palm: "Don’t tell your mother."'],
-        hu: ['Nagyi a kezedbe nyom egy összehajtott bankjegyet: „Anyádnak ne szólj!”'],
+        en: ['Grandma quietly presses a folded bill into your hand beside her fresh bejgli tray: "Don’t tell your mother."'],
+        hu: ['Nagyi titokban a kezedbe nyom egy összehajtott bankjegyet a friss bejgli tálcája mellett: „Anyádnak ne szólj!”'],
       },
       spicy: {
-        en: ['Shadow banking, Eastern European grandmother edition. Zero interest rate.'],
-        hu: ['Árnyékbankrendszer, magyar nagymama kiadás. Nulla százalék kamattal.'],
+        en: ['Grandma is running a zero-interest shadow bank out of her coat pocket—and asks you to help carry her fresh bejgli tray.'],
+        hu: ['Nagyi kamatmentes titkos bankot üzemeltet a kabátzsebéből, miközben egy nehéz tálca friss bejglit egyensúlyoz.'],
       },
       absurdist: {
-        en: ['A legendary loot drop materializes directly inside your winter mitten.'],
-        hu: ['Legendás zsákmány jelenik meg a kötött kesztyűdben.'],
+        en: ['A legendary secret cash envelope just materialized from Grandma’s winter mitten right beside her steaming bejgli tray!'],
+        hu: ['Egy legendás titkos pénzes boríték bukkant elő Nagyi kesztyűjéből pont a gőzölgő bejgli-tálcája mellett!'],
       },
     },
     choices: [
@@ -406,16 +406,16 @@ export const DILEMMA_CARDS: DilemmaCardDef[] = [
     title: { en: 'The €18 Artisanal Spoon', hu: 'A 18€-s Kézműves Fakanál' },
     prompt: {
       sitcom: {
-        en: ['At the market stall, a vendor whispers that this wooden spoon holds "winter wisdom."'],
-        hu: ['A piacon az árus azt suttogja, ez a fakanál „téli bölcsességet” őriz.'],
+        en: ['At the Christmas market, a vendor sells an €18 wooden spoon claiming it holds "winter wisdom."'],
+        hu: ['Az adventi vásárban egy árus 18 euróért árul egy fakanalat, állítva, hogy „téli bölcsességet” őriz.'],
       },
       spicy: {
-        en: ['It’s literally a carved stick, yet somehow you are tempted.'],
-        hu: ['Konkrétan egy faragott bot, mégis megfordult a fejedben, hogy megveszed.'],
+        en: ['A market vendor wants €18 for a literally plain carved wooden spoon—yet somehow you are tempted. Walk away or buy it?'],
+        hu: ['Az árus 18€-t kér egy tök sima faragott fakanálért — és mégis megkísért. Továbbmész vagy megveszed?'],
       },
       absurdist: {
-        en: ['The spoon glows with faint cottagecore enchantment.'],
-        hu: ['A fakanál halvány kézműves varázsfénnyel ragyog.'],
+        en: ['An €18 wooden spoon on the market table is glowing with questionable cottagecore magic! Resist or equip it?'],
+        hu: ['Egy 18€-s fakanál gyanús kézműves varázsfénnyel ragyog a standon! Ellenállsz vagy felszereled?'],
       },
     },
     choices: [
@@ -448,16 +448,16 @@ export const DILEMMA_CARDS: DilemmaCardDef[] = [
     title: { en: 'Neighbor’s 4m Inflatable Santa', hu: 'A Szomszéd 4m-es Felfújható Mikulása' },
     prompt: {
       sitcom: {
-        en: ['Your neighbor inflated a glowing giant Santa that shines straight into your bedroom window.'],
-        hu: ['A szomszéd felfújt egy 4 méteres világító Mikulást, ami pont a hálódba világít.'],
+        en: ['Your neighbor inflated a glowing 4-meter Santa that shines straight into your bedroom window all night.'],
+        hu: ['A szomszéd felfújt egy 4 méteres világító Mikulást, ami egész éjjel pont a hálószobádba világít.'],
       },
       spicy: {
-        en: ['It’s 2:00 AM and your apartment now looks like a runway in Lapland.'],
-        hu: ['Hajnali kettő van, a szobád pedig úgy néz ki, mint egy lappföldi kifutópálya.'],
+        en: ['It’s 2:00 AM and your neighbor’s 4-meter glowing inflatable Santa turned your bedroom into a Lapland airport runway.'],
+        hu: ['Hajnali kettő van, a szomszéd 4 méteres felfújható Mikulása pedig lappföldi kifutópályává alakította a hálószobádat.'],
       },
       absurdist: {
-        en: ['The nylon titan gently nods in the breeze, asserting yard dominance.'],
-        hu: ['A nejlon óriás lassan bólogat a szélben, uralma alá vonva az utcát.'],
+        en: ['A 4-meter glowing inflatable Santa in the neighbor’s yard is nodding straight into your window to assert dominance!'],
+        hu: ['A szomszéd kertjében egy 4 méteres világító felfújható Mikulás lassan bólogatva bámul be az ablakodon!'],
       },
     },
     choices: [
@@ -490,16 +490,16 @@ export const DILEMMA_CARDS: DilemmaCardDef[] = [
     title: { en: 'Midnight "Did I Do Enough?"', hu: 'Éjféli „Eleget Tettem?” Spirál' },
     prompt: {
       sitcom: {
-        en: ['Lying awake wondering if every gift, meal, and text message was "good enough."'],
-        hu: ['Ébren fekve azon rágódsz, hogy minden ajándék és üzenet elég jó lett-e.'],
+        en: ['At midnight you lie awake wondering if every gift, meal, and message was "good enough" for everyone.'],
+        hu: ['Éjfélkor ébren fekve azon rágódsz, hogy minden ajándék, étel és üzenet elég jó lett-e.'],
       },
       spicy: {
-        en: ['Brain: "Time to replay that one awkward comment from November 9th in 4K."'],
-        hu: ['Agy: „Nézzük vissza 4K-ban azt a kínos mondatot november 9-ről!”'],
+        en: ['Your brain refuses to sleep, replaying every awkward December moment and whispering "you didn’t do enough." Kindness or action list?'],
+        hu: ['Az agyad nem enged aludni: 4K-ban játssza vissza minden kínos pillanatod, és azt suttogja, „kevés voltál.” Öngondoskodás vagy teendőlista?'],
       },
       absurdist: {
-        en: ['Three tiny worry-goblins just opened a spreadsheet inside your pillow.'],
-        hu: ['Három kis aggódó manó nyitott egy táblázatot a párnádban.'],
+        en: ['Three midnight worry-goblins just opened a performance review inside your pillow asking if you did enough!'],
+        hu: ['Három éjféli aggódó manó nyitott egy évértékelőt a párnádban: „Biztosan eleget tettél?”'],
       },
     },
     choices: [
@@ -532,16 +532,16 @@ export const DILEMMA_CARDS: DilemmaCardDef[] = [
     title: { en: 'The Vanishing Scissors', hu: 'Az Eltűnt Olló' },
     prompt: {
       sitcom: {
-        en: ['You just had the wrapping scissors 4 seconds ago. They have entered another dimension.'],
-        hu: ['4 másodperce még a kezedben volt az olló. Most egy másik dimenzióba került.'],
+        en: ['Halfway through wrapping gifts, your scissors vanish into thin air—even though you held them 4 seconds ago!'],
+        hu: ['Ajándékcsomagolás közben nyom nélkül eltűnt az ollód — pedig 4 másodperce még a kezedben volt!'],
       },
       spicy: {
-        en: ['Tape is stuck to your elbow. The dog is judging you.'],
-        hu: ['A cellux a könyöködre ragadt. A kutya ítélkezően néz.'],
+        en: ['Tape is stuck to your elbow, wrapping paper is ripping, and your scissors vanished into another dimension.'],
+        hu: ['A cellux a könyöködre ragadt, a csomagolópapír szakad, az ollód meg egyszerűen felszívódott.'],
       },
       absurdist: {
-        en: ['Scissors have joined the mythical Lost Sock Council.'],
-        hu: ['Az olló csatlakozott az Elveszett Zoknik Tanácsához.'],
+        en: ['Your gift-wrapping scissors just joined the mythical Lost Sock Council right before the last box!'],
+        hu: ['A csomagoló-ollód épp csatlakozott az Elveszett Zoknik Tanácsához az utolsó doboz előtt!'],
       },
     },
     choices: [
@@ -574,16 +574,16 @@ export const DILEMMA_CARDS: DilemmaCardDef[] = [
     title: { en: 'Muddy Mikulás Boots', hu: 'Sáros Mikulás Csizmák' },
     prompt: {
       sitcom: {
-        en: ['Someone left tiny muddy boots by the door hoping for chocolate—not a virgács!'],
-        hu: ['Valaki sáros kiscsizmát tett az ablakba, remélve, hogy csoki jön, nem virgács!'],
+        en: ['Someone left tiny muddy boots in the window for Mikulás—hoping for chocolate and mandarins, not a virgács!'],
+        hu: ['Valaki sáros kiscsizmát tett az ablakba Mikulásnak — csokit és mandarint remél, nem virgácsot!'],
       },
       spicy: {
-        en: ['You’re the one who has to scrub them AND buy the mandarin oranges.'],
-        hu: ['Persze neked kell kisuvickolni és megvenni a mandarint is.'],
+        en: ['The kids forgot to clean their muddy boots before Mikulás Night, so guess who’s stuck scrubbing or buying extra chocolate.'],
+        hu: ['A gyerekek elfelejtették kipucolni a sáros csizmájukat Mikulásra — na találj ki, kire marad a suvickolás vagy a dupla csoki!'],
       },
       absurdist: {
-        en: ['The boots sparkle slightly in anticipation of szaloncukor.'],
-        hu: ['A csizmák izgatottan csillognak a szaloncukor reményében.'],
+        en: ['Two tiny muddy Mikulás boots are vibrating eagerly by the window, demanding either shine polish or emergency chocolate!'],
+        hu: ['Két apró sáros Mikulás-csizma izgatottan rezeg az ablakban: vagy csizmafényt, vagy dupla csokit követel!'],
       },
     },
     choices: [
@@ -616,16 +616,16 @@ export const DILEMMA_CARDS: DilemmaCardDef[] = [
     title: { en: 'The Brave Bank App Check', hu: 'Bátor Banki App Ellenőrzés' },
     prompt: {
       sitcom: {
-        en: ['You finally peek at your December spending summary. It’s… festive.'],
-        hu: ['Végre ránézel a decemberi kiadásaidra. Mondjuk úgy… ünnepi.'],
+        en: ['You finally open your bank app to check December spending—it’s surprisingly "festive."'],
+        hu: ['Végre megnyitod a banki appod a decemberi kiadások miatt — meglepően „ünnepi” a grafikon.'],
       },
       spicy: {
-        en: ['Three "little treats" per day apparently add up to a small Scandinavian island.'],
-        hu: ['Napi három „kis apróság” állítólag kiad egy kisebb skandináv szigetet.'],
+        en: ['You bravely opened your bank app: daily "little treats" now cost as much as an island. Audit your subscriptions or close the app till January?'],
+        hu: ['Bátran megnyitottad a banki appot: a napi „kis jutalmakból” kijönne egy kis sziget. Lemondasz 2 előfizetést vagy bezárod januárig?'],
       },
       absurdist: {
-        en: ['Your phone quietly plays a tiny violin when you open the chart.'],
-        hu: ['A telefonod halkan eljátszik egy kis hegedűszólót a grafikon láttán.'],
+        en: ['Your bank app just played a dramatic violin solo when displaying your holiday chart! Fix your budget or exile the app to 2027?'],
+        hu: ['A banki appod drámai hegedűszólót játszott a karácsonyi költéseid láttán! Rendbe teszed vagy száműzöd 2027-be?'],
       },
     },
     choices: [
@@ -658,16 +658,16 @@ export const DILEMMA_CARDS: DilemmaCardDef[] = [
     title: { en: 'Umbrella in the Sleet', hu: 'Esernyő a Havas Esőben' },
     prompt: {
       sitcom: {
-        en: ['An elderly shopper drops their groceries in icy slush while everyone hurries past.'],
-        hu: ['Egy idős vásárlónak kiesik a szatyrából pár dolog a latyakba, és mindenki rohan tovább.'],
+        en: ['An elderly shopper drops their groceries and rolling tangerines into freezing sleet while everyone rushes past.'],
+        hu: ['Egy idős vásárlónak a fagyos latyakba esnek a csomagjai és a mandarinjai, miközben mindenki sietve továbbmegy.'],
       },
       spicy: {
-        en: ['It’s freezing and you’re late—yet you know you’re going to help anyway.'],
-        hu: ['Fagyos idő van és sietsz — mégis tudod, hogy úgyis megállsz segíteni.'],
+        en: ['An older stranger just spilled their bag of groceries and oranges in freezing sleet. You’re late and frozen—stop with your umbrella anyway?'],
+        hu: ['Egy idős idegen épp a havas esőben szórta szét a szatyrát és a mandarinjait. Fázol és késésben vagy — megállsz segíteni az esernyőddel?'],
       },
       absurdist: {
-        en: ['A stray beam of golden storybook light shines onto three rolling tangerines.'],
-        hu: ['Egy mesebeli arany fénysugár esik három elgurult mandarinra.'],
+        en: ['A beam of golden storybook light shines onto an elderly shopper’s spilled tangerines rolling through freezing sleet! Hold your umbrella or buy them hot tea too?'],
+        hu: ['Mesebeli arany fénysugár világítja meg egy idős vásárló havas esőben szétgurult mandarinjait! Fölé tartod az esernyőd, vagy veszel neki forró teát is?'],
       },
     },
     choices: [
@@ -700,16 +700,16 @@ export const DILEMMA_CARDS: DilemmaCardDef[] = [
     title: { en: 'Uncle Béla’s Economics Lecture', hu: 'Béla Bácsi Közgazdasági Előadása' },
     prompt: {
       sitcom: {
-        en: ['After two mugs of forralt bor, Uncle Béla wants to explain global shipping chains.'],
-        hu: ['Két bögre forralt bor után Béla bácsi el akarja magyarázni a globális logisztikát.'],
+        en: ['After two mugs of forralt bor, Uncle Béla wants to explain global economics to you by the coat rack.'],
+        hu: ['Két bögre forralt bor után Béla bácsi el akarja magyarázni neked a világgazdaságot a fogas mellett.'],
       },
       spicy: {
-        en: ['He has zero slides, 100% certainty, and trapped you beside the coat rack.'],
-        hu: ['Nulla diája van, 100% magabiztossága, és sarokba szorított a fogasnál.'],
+        en: ['Two mulled wines deep, Uncle Béla trapped you by the coat rack for an unrequested lecture on global shipping chains.'],
+        hu: ['Két forralt bor után Béla bácsi sarokba szorított a fogasnál egy kéretlen előadással a globális logisztikáról.'],
       },
       absurdist: {
-        en: ['Uncle Béla summons invisible bar charts made of clove steam.'],
-        hu: ['Béla bácsi szegfűszeggőzből rajzol oszlopdiagramot a levegőbe.'],
+        en: ['Uncle Béla summons glowing clove-steam bar charts to lecture you on world economics beside the coat rack!'],
+        hu: ['Béla bácsi szegfűszeggőzből rajzol oszlopdiagramot a fogasnál, hogy megtanítson a világgazdaságra!'],
       },
     },
     choices: [
@@ -742,16 +742,16 @@ export const DILEMMA_CARDS: DilemmaCardDef[] = [
     title: { en: 'Last Cinnamon Syrup Bottle', hu: 'Az Utolsó Fahéjszirup' },
     prompt: {
       sitcom: {
-        en: ['You reach for the last bottle of winter syrup at the exact same moment as a tired parent.'],
-        hu: ['Pont egyszerre nyúltok egy fáradt szülővel az utolsó üveg fahéjszirupért.'],
+        en: ['You reach for the very last bottle of cinnamon syrup at the exact same moment as an exhausted parent.'],
+        hu: ['Pont egyszerre nyúltok egy kimerült szülővel az utolsó üveg fahéjszirupért.'],
       },
       spicy: {
-        en: ['Their eyebags have eyebags. Yours do too.'],
-        hu: ['A szemük alatti karikáknak is karikájuk van. A tieidnek is.'],
+        en: ['You and an exhausted parent with eyebags on their eyebags both grabbed the last bottle of cinnamon syrup. Who gets it?'],
+        hu: ['Te és egy halálosan fáradt szülő egyszerre kaptátok el az utolsó üveg fahéjszirupot. Kinek marad?'],
       },
       absurdist: {
-        en: ['The glass bottle hums softly like an ancient relic.'],
-        hu: ['Az üveg halkan zúg, mint egy ősi varázstárgy.'],
+        en: ['The last glowing bottle of cinnamon syrup sits between you and an exhausted parent like a legendary relic!'],
+        hu: ['Az utolsó fénylő fahéjszirup közötted és egy fáradt szülő között lebeg, mint egy legendás ereklye!'],
       },
     },
     choices: [
@@ -784,16 +784,16 @@ export const DILEMMA_CARDS: DilemmaCardDef[] = [
     title: { en: 'First Real Quiet Snowfall', hu: 'Az Első Igazi Csendes Havazás' },
     prompt: {
       sitcom: {
-        en: ['For one sudden minute, the noise fades and big soft snowflakes drift through the lamplight.'],
-        hu: ['Egy hirtelen percre elcsendesedik minden, és puha hópelyhek szállnak a lámpafényben.'],
+        en: ['For one sudden minute, the noise fades and big soft snowflakes drift silently through the lamplight.'],
+        hu: ['Egy hirtelen percre elcsendesedik minden, és puha hópelyhek szállnak hangtalanul a lámpafényben.'],
       },
       spicy: {
-        en: ['No notifications. No jingles. Just winter doing its actual job nicely.'],
-        hu: ['Nulla értesítés. Nulla plázadal. Csak a tél, ahogy igazán szép.'],
+        en: ['Outside, real quiet snowfall just stopped the noise—no notifications, no jingles. Breathe it in or hype up the crew?'],
+        hu: ['Kint elkezdett csendben havazni — nulla értesítés, nulla plázazene. Kiélvezed a csendet, vagy feldobod a csapatot?'],
       },
       absurdist: {
-        en: ['Time gently hits pause to let you appreciate sparkly sky-confetti.'],
-        hu: ['Az idő halkan szünetet tart a csillogó égi konfetti miatt.'],
+        en: ['Time gently paused so sparkling sky-confetti snow can drift down in total silence! Rest or launch a joyful snowball rally?'],
+        hu: ['Az idő szünetet tartott a csillogó havazás miatt! Pihensz egyet, vagy vidám hógolyó-lendülettel indítasz?'],
       },
     },
     choices: [
@@ -826,16 +826,16 @@ export const DILEMMA_CARDS: DilemmaCardDef[] = [
     title: { en: 'Cat vs. Bottom Baubles', hu: 'Macska vs. Alsó Gömbök' },
     prompt: {
       sitcom: {
-        en: ['You hear a single suspicious *clink* from the living room tree.'],
-        hu: ['Egyetlen gyanús *csörrenést* hallasz a nappali karácsonyfa felől.'],
+        en: ['You hear a suspicious *clink*—the cat is swatting at the bottom glass baubles on your Christmas tree!'],
+        hu: ['Egy gyanús *csörrenés*: a macskád épp a karácsonyfa alsó üveggömbjeivel játszik!'],
       },
       spicy: {
-        en: ['The cat makes direct eye contact while slowly sliding a glass ornament toward the edge.'],
-        hu: ['A macska a szemedbe néz, miközben lassan tolja le az üveggömböt az ágról.'],
+        en: ['Your cat maintains unbroken eye contact while slowly sliding a fragile glass ornament off the bottom branch.'],
+        hu: ['A macskád a szemedbe néz, miközben lassan tolja le a törékeny üveggömböt az alsó ágról.'],
       },
       absurdist: {
-        en: ['Sir Whiskers has entered tactical gravity-testing mode.'],
-        hu: ['Bajusz Lovag taktikai gravitáció-teszt üzemmódba lépett.'],
+        en: ['Sir Whiskers has entered tactical gravity-testing mode on your bottom Christmas baubles! Relocate them or deploy a cardboard box fort?'],
+        hu: ['Bajusz Lovag taktikai gravitáció-teszt üzemmódba lépett a fa alsó gömbjeinél! Átrendezed vagy kap egy kartondobozt?'],
       },
     },
     choices: [
@@ -868,16 +868,16 @@ export const DILEMMA_CARDS: DilemmaCardDef[] = [
     title: { en: '147 Unread Family Messages', hu: '147 Olvasatlan Családi Üzenet' },
     prompt: {
       sitcom: {
-        en: ['Your phone vibrates nonstop: seating plans, food allergies, and three competing start times.'],
-        hu: ['A telefonod folyamatosan rezeg: ülésrend, allergiák és három különböző kezdési időpont.'],
+        en: ['The family group chat exploded with 147 messages about seating plans, allergies, and three competing arrival times.'],
+        hu: ['A családi csoportos chat felrobbant 147 üzenettel az ülésrendről, allergiákról és három különböző érkezési időről.'],
       },
       spicy: {
-        en: ['Someone just added two thumbs-up stickers to a four-paragraph passive-aggressive poll.'],
-        hu: ['Valaki két lájkmatricát küldött egy négybekezdéses passzív-agresszív szavazásra.'],
+        en: ['147 unread family group-chat messages, plus someone just sent two thumbs-up stickers on a passive-aggressive dinner poll.'],
+        hu: ['147 olvasatlan üzenet a családi chatben, és valaki két lájkmatricát küldött egy passzív-agresszív vacsora-szavazásra.'],
       },
       absurdist: {
-        en: ['The group chat has achieved escape velocity and is visible from space.'],
-        hu: ['A csoportos chat elérte a szökési sebességet.'],
+        en: ['The 147-message family group chat just reached orbit! Mute it for 2 hours or drop ONE decisive schedule?'],
+        hu: ['A 147 üzenetes családi chat Föld körüli pályára állt! Némítod 2 órára vagy küldesz EGY végső menetrendet?'],
       },
     },
     choices: [
@@ -910,16 +910,16 @@ export const DILEMMA_CARDS: DilemmaCardDef[] = [
     title: { en: 'Lucky Chimney Sweep Encounter', hu: 'Szerencsés Kéményseprő Találkozó' },
     prompt: {
       sitcom: {
-        en: ['A cheerful chimney sweep tips his top hat: "Grab a shiny button for New Year’s luck!"'],
-        hu: ['Egy vidám kéményseprő megemeli a cilinderét: „Fogd meg a gombot újévi szerencséért!”'],
+        en: ['A cheerful chimney sweep tips his top hat: "Touch a shiny gold button for New Year’s luck!"'],
+        hu: ['Egy vidám kéményseprő megemeli a cilinderét: „Fogd meg a fényes aranygombot újévi szerencséért!”'],
       },
       spicy: {
-        en: ['Honestly, a gold button has a better ROI than half the sales in this mall.'],
-        hu: ['Őszintén, ez az aranygomb többet ér, mint a pláza fele „akciója”.'],
+        en: ['A chimney sweep offers you a lucky gold button to cut bad luck and debt. Better ROI than half the sales in town!'],
+        hu: ['Egy kéményseprő felajánlja a szerencsés aranygombját, hogy csökkenjen a tartozásod. Jobb befektetés, mint a fél pláza!'],
       },
       absurdist: {
-        en: ['A tiny cloud of prosperous sparkle-soot drifts toward your wallet.'],
-        hu: ['Bőség-csillámkorom lebeg a pénztárcád felé.'],
+        en: ['A top-hatted chimney sweep surrounded by sparkle-soot offers his golden luck button! Invite him onto the road or trade a smile for +55€?'],
+        hu: ['Egy csillámkoromban úszó cilinderes kéményseprő kínálja az arany szerencsegombját! Hívod az útra, vagy +55€ szerencsepénzt kérsz?'],
       },
     },
     choices: [

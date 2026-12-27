@@ -2,6 +2,13 @@ import type { Language, LocalizedComedyLines, LocalizedText } from '../i18n/type
 
 export type ComedyMode = 'sitcom' | 'spicy' | 'absurdist';
 
+export type StageTheme =
+  | 'mall'
+  | 'advent_market'
+  | 'krampus_village'
+  | 'office_party'
+  | 'parcel_hub';
+
 export type TowerType =
   | 'bejgli_oven'
   | 'forralt_bor'
@@ -34,7 +41,18 @@ export type EnemyType =
   | 'feral_cart'
   | 'early_shopper'
   | 'coupon_karen'
-  | 'pop_diva_boss';
+  | 'pop_diva_boss'
+  | 'selfie_tourist'
+  | 'overpriced_gluhwein'
+  | 'coal_imp'
+  | 'smalltalk_coworker'
+  | 'secret_santa_mug'
+  | 'tangled_parcel'
+  | 'missing_screw'
+  | 'wooden_spoon_boss'
+  | 'krampus_boss'
+  | 'hr_karaoke_boss'
+  | 'flatpack_boss';
 
 export type WalkerType =
   | 'stray_puppy'
@@ -73,8 +91,8 @@ export interface TowerLevelStats {
   upgradeCost: number;
   range: number;
   damage: number;
-  fireRate: number; // shots/pulses per sec (0 for passive aura-only)
-  batteryCost: number; // social battery spent per shot (0 for support towers)
+  fireRate: number;
+  batteryCost: number;
   splashRadius?: number;
   slowFactor?: number;
   slowDuration?: number;
@@ -97,7 +115,7 @@ export interface TowerLevelStats {
   pulseSpiritGain?: number;
   waveSpiritGain?: number;
   waveIncome?: number;
-  interestReduction?: number; // e.g. 0.04 = -4%
+  interestReduction?: number;
   summary: LocalizedText;
 }
 
@@ -112,7 +130,7 @@ export interface TowerDef {
   targetMode: 'first' | 'strongest' | 'aura' | 'pulse';
   canBurnOut: boolean;
   levels: [TowerLevelStats, TowerLevelStats];
-  specs: [TowerLevelStats, TowerLevelStats]; // Tier-3A and Tier-3B
+  specs: [TowerLevelStats, TowerLevelStats];
   quips: LocalizedComedyLines;
 }
 
@@ -135,7 +153,7 @@ export interface TowerInstance {
   isBuffed: boolean;
   isRangeBuffed: boolean;
   hearthProtected: boolean;
-  battery: number; // 0..100
+  battery: number;
   burnedOut: boolean;
   pepTalkCooldown: number;
   kills: number;
@@ -148,7 +166,10 @@ export interface TowerInstance {
 
 export interface EnemyDef {
   type: EnemyType;
+  icon: string;
   name: LocalizedText;
+  description: LocalizedText;
+  perks: LocalizedText[];
   maxHp: number;
   speed: number;
   reward: number;
@@ -158,6 +179,18 @@ export interface EnemyDef {
   isBoss?: boolean;
   speedAuraRadius?: number;
   speedAuraBonus?: number;
+  slowResist?: number;
+  leakBudgetLoss?: number;
+  batteryDrainRadius?: number;
+  batteryDrainPerSec?: number;
+  budgetDrainInterval?: number;
+  budgetDrainAmount?: number;
+  spawnMinionType?: EnemyType;
+  spawnMinionInterval?: number;
+  spawnMinionCount?: number;
+  burnoutSpeedBonus?: number;
+  splitMinionType?: EnemyType;
+  splitCount?: number;
   quips: LocalizedComedyLines;
 }
 
@@ -188,6 +221,8 @@ export interface EnemyInstance {
   speechTimer: number;
   speechMode: ComedyMode;
   isBoss: boolean;
+  splitHalfTriggered: boolean;
+  specialTimer: number;
 }
 
 export interface WalkerReward {
@@ -197,13 +232,15 @@ export interface WalkerReward {
   batteryAll?: number;
   cureNearestBurnout?: boolean;
   cureAllBurnout?: boolean;
-  debtDelta?: number; // negative forgives debt
-  reduceMiracleCooldowns?: number; // seconds
+  debtDelta?: number;
+  reduceMiracleCooldowns?: number;
 }
 
 export interface WalkerDef {
   type: WalkerType;
   name: LocalizedText;
+  description: LocalizedText;
+  perks: LocalizedText[];
   icon: string;
   speed: number;
   maxCheer: number;
@@ -238,7 +275,7 @@ export interface DilemmaEffect {
   spiritDelta?: number;
   debtDelta?: number;
   batteryAllDelta?: number;
-  fireRateBoostNextWave?: number; // e.g., 0.2 = +20%
+  fireRateBoostNextWave?: number;
   spawnWalkerNextWave?: WalkerType;
   reduceMiracleCooldowns?: number;
 }
@@ -305,7 +342,7 @@ export interface PulseRing {
   life: number;
   maxLife: number;
   color: string;
-  kind: 'puppy' | 'firework' | 'hug' | 'silent' | 'walker';
+  kind: 'puppy' | 'firework' | 'hug' | 'silent' | 'walker' | 'drain';
 }
 
 export interface FloatingText {
@@ -374,15 +411,38 @@ export interface WaveDef {
 export interface StageDef {
   id: string;
   stageNumber: number;
+  theme: StageTheme;
+  bossType: EnemyType;
   dateLabel: LocalizedText;
   name: LocalizedText;
   subtitle: LocalizedText;
+  startBadge: LocalizedText;
+  goalBadge: LocalizedText;
   startingBudget: number;
   startingSanity: number;
   startingSpirit: number;
   path: Point[];
   buildPads: Point[];
   waves: WaveDef[];
+}
+
+export interface SelectedUnitSnapshot {
+  id: string;
+  kind: 'enemy' | 'walker';
+  icon: string;
+  name: string;
+  description: string;
+  perks: string[];
+  currentBar: number;
+  maxBar: number;
+  speed: number;
+  reward?: number;
+  sanityDamage?: number;
+  isBoss?: boolean;
+  greeted?: boolean;
+  activeStatuses: string[];
+  greetSummary?: string;
+  arrivalSummary?: string;
 }
 
 export interface GameStats {
@@ -406,8 +466,13 @@ export interface GameSnapshot {
   language: Language;
   comedyMode: ComedyMode;
   stageId: string;
+  stageNumber: number;
   stageName: string;
   stageDateLabel: string;
+  unlockedStageNumber: number;
+  clearedStageIds: string[];
+  reviewerUnlockAll: boolean;
+  hasNextStage: boolean;
   budget: number;
   sanity: number;
   maxSanity: number;
@@ -430,6 +495,7 @@ export interface GameSnapshot {
   activeWaveFireRateBoost: number;
   selectedBuildType: TowerType | null;
   selectedTower: TowerInstance | null;
+  selectedUnit: SelectedUnitSnapshot | null;
   hoveredPadIndex: number | null;
   miracles: MiracleState[];
   activeDilemma: DilemmaCardDef | null;

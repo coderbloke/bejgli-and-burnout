@@ -11,6 +11,7 @@ interface GameHudProps {
   onSetSpeed: (speed: GameSpeed) => void;
   onSendWave: () => void;
   onOpenCredit: () => void;
+  onOpenHelp: () => void;
   onReturnTitle: () => void;
 }
 
@@ -22,6 +23,7 @@ export function GameHud({
   onSetSpeed,
   onSendWave,
   onOpenCredit,
+  onOpenHelp,
   onReturnTitle,
 }: GameHudProps) {
   return (
@@ -35,6 +37,10 @@ export function GameHud({
         >
           {t(snap.language, 'backToTitle')}
         </button>
+        <div className="stat-chip stage-pill-hud" title={snap.stageName}>
+          <span>📅</span>
+          <span>#{snap.stageNumber}</span>
+        </div>
         <div className="stat-chip budget" title={t(snap.language, 'budgetTitle')}>
           <span>💶</span>
           <span>{snap.budget}€</span>
@@ -79,6 +85,15 @@ export function GameHud({
       </div>
 
       <div className="hud-controls">
+        <button
+          type="button"
+          className="ctrl-btn help-trigger"
+          onClick={onOpenHelp}
+          title={`${t(snap.language, 'helpModalTitle')} (H)`}
+        >
+          ❓ {t(snap.language, 'helpBtnLabel')}
+        </button>
+
         <div className="lang-toggle compact" role="group" aria-label="Language">
           <button
             type="button"

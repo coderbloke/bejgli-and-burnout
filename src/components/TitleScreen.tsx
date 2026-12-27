@@ -1,4 +1,6 @@
 import { COMEDY_MODES } from '../data/comedy';
+import { ENEMY_DEFS } from '../data/enemies';
+import { STAGES } from '../data/stages';
 import { loc, t } from '../i18n/translations';
 import type { Language } from '../i18n/types';
 import type { ComedyMode } from '../types/game';
@@ -6,38 +8,59 @@ import type { ComedyMode } from '../types/game';
 interface TitleScreenProps {
   language: Language;
   comedyMode: ComedyMode;
+  selectedStageId: string;
+  unlockedStageNumber: number;
+  clearedStageIds: string[];
+  reviewerUnlockAll: boolean;
   onSelectLanguage: (lang: Language) => void;
   onSelectMode: (mode: ComedyMode) => void;
+  onSelectStage: (stageId: string) => void;
+  onToggleReviewerUnlock: (val: boolean) => void;
+  onOpenHelp: () => void;
   onStart: () => void;
 }
 
 export function TitleScreen({
   language,
   comedyMode,
+  selectedStageId,
+  unlockedStageNumber,
+  clearedStageIds,
+  reviewerUnlockAll,
   onSelectLanguage,
   onSelectMode,
+  onSelectStage,
+  onToggleReviewerUnlock,
+  onOpenHelp,
   onStart,
 }: TitleScreenProps) {
+  const selectedStage = STAGES.find((s) => s.id === selectedStageId) ?? STAGES[0];
+
   return (
     <div className="title-wrapper">
-      <div className="title-card">
+      <div className="title-card wide">
         <div className="title-top-row">
           <span className="title-kicker">{t(language, 'titleKicker')}</span>
-          <div className="lang-toggle" role="group" aria-label="Language">
-            <button
-              type="button"
-              className={`lang-btn ${language === 'en' ? 'active' : ''}`}
-              onClick={() => onSelectLanguage('en')}
-            >
-              🇬🇧 EN
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <button type="button" className="ctrl-btn" onClick={onOpenHelp}>
+              ❓ {t(language, 'helpBtnLabel')}
             </button>
-            <button
-              type="button"
-              className={`lang-btn ${language === 'hu' ? 'active' : ''}`}
-              onClick={() => onSelectLanguage('hu')}
-            >
-              🇭🇺 HU
-            </button>
+            <div className="lang-toggle" role="group" aria-label="Language">
+              <button
+                type="button"
+                className={`lang-btn ${language === 'en' ? 'active' : ''}`}
+                onClick={() => onSelectLanguage('en')}
+              >
+                🇬🇧 EN
+              </button>
+              <button
+                type="button"
+                className={`lang-btn ${language === 'hu' ? 'active' : ''}`}
+                onClick={() => onSelectLanguage('hu')}
+              >
+                🇭🇺 HU
+              </button>
+            </div>
           </div>
         </div>
 
@@ -45,6 +68,55 @@ export function TitleScreen({
         <p className="title-sub">
           <strong>{t(language, 'gameSubtitleName')}</strong> — {t(language, 'titleSub')}
         </p>
+
+        <div className="stage-header-row">
+          <h2 className="mode-section-label" style={{ margin: 0 }}>
+            📅 {t(language, 'stageSelectHeading')}
+          </h2>
+          <label className="reviewer-toggle">
+            <input
+              type="checkbox"
+              checked={reviewerUnlockAll}
+              onChange={(e) => onToggleReviewerUnlock(e.target.checked)}
+            />
+            <span>{t(language, 'reviewerUnlockLabel')}</span>
+          </label>
+        </div>
+
+        <div className="stage-grid">
+          {STAGES.map((stage) => {
+            const locked = !reviewerUnlockAll && stage.stageNumber > unlockedStageNumber;
+            const cleared = clearedStageIds.includes(stage.id);
+            const active = stage.id === selectedStageId;
+            const boss = ENEMY_DEFS[stage.bossType];
+            return (
+              <button
+                key={stage.id}
+                type="button"
+                disabled={locked}
+                className={`stage-card ${active ? 'active' : ''} ${locked ? 'locked' : ''}`}
+                onClick={() => onSelectStage(stage.id)}
+              >
+                <div className="stage-card-top">
+                  <span className="stage-num">#{stage.stageNumber} · {loc(stage.dateLabel, language)}</span>
+                  {cleared ? (
+                    <span className="stage-pill cleared">{t(language, 'stageClearedBadge')}</span>
+                  ) : locked ? (
+                    <span className="stage-pill locked">{t(language, 'stageLockedBadge')}</span>
+                  ) : (
+                    <span className="stage-boss-ico" title={loc(boss.name, language)}>
+                      {boss.icon}
+                    </span>
+                  )}
+                </div>
+                <div className="stage-card-title">{loc(stage.name, language)}</div>
+                <div className="stage-card-boss">
+                  {boss.icon} {loc(boss.name, language)}
+                </div>
+              </button>
+            );
+          })}
+        </div>
 
         <h2 className="mode-section-label">{t(language, 'pickComedyMode')}</h2>
         <div className="mode-grid">
@@ -68,16 +140,9 @@ export function TitleScreen({
           })}
         </div>
 
-        <div className="title-howto">
-          <span className="howto-pill">🥖 {t(language, 'howtoTowers')}</span>
-          <span className="howto-pill">🚽 {t(language, 'howtoBattery')}</span>
-          <span className="howto-pill">💳 {t(language, 'howtoCredit')}</span>
-          <span className="howto-pill">🎆 {t(language, 'howtoMiracles')}</span>
-        </div>
-
         <div className="title-actions">
           <button type="button" className="primary-btn" onClick={onStart}>
-            {t(language, 'startStageBtn')}
+            {t(language, 'startSelectedStage')} #{selectedStage.stageNumber}: {loc(selectedStage.name, language)} →
           </button>
         </div>
       </div>

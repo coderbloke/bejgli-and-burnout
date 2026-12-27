@@ -3,9 +3,11 @@ import { CreditCardModal } from './components/CreditCardModal';
 import { DilemmaModal } from './components/DilemmaModal';
 import { EndModal } from './components/EndModal';
 import { GameHud } from './components/GameHud';
+import { HelpModal } from './components/HelpModal';
 import { MiracleBar } from './components/MiracleBar';
 import { TitleScreen } from './components/TitleScreen';
 import { TowerPanel } from './components/TowerPanel';
+import { UnitInspectorBar } from './components/UnitInspectorBar';
 import { MIRACLE_ORDER } from './data/miracles';
 import { TOWER_ORDER } from './data/towers';
 import { GameEngine, LOGICAL_HEIGHT, LOGICAL_WIDTH } from './engine/GameEngine';
@@ -25,6 +27,7 @@ export function App() {
   const engineRef = useRef<GameEngine | null>(null);
   const [snap, setSnap] = useState<GameSnapshot>(() => new GameEngine().getSnapshot());
   const [creditOpen, setCreditOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
 
   useEffect(() => {
     const engine = new GameEngine((nextSnap) => setSnap(nextSnap));
@@ -63,10 +66,32 @@ export function App() {
     return () => cancelAnimationFrame(rafId);
   }, []);
 
+  // Auto-pause simulation whenever Help Cheat Sheet or Credit Card modal is open!
+  useEffect(() => {
+    engineRef.current?.setModalPaused(helpOpen || creditOpen);
+  }, [helpOpen, creditOpen]);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const engine = engineRef.current;
-      if (!engine || engine.phase !== 'playing') return;
+      if (!engine) return;
+      if (e.key === '?' || (e.key.toLowerCase() === 'h' && !e.ctrlKey && !e.metaKey)) {
+        setHelpOpen((prev) => !prev);
+        return;
+      }
+      if (e.code === 'Escape') {
+        if (helpOpen) {
+          setHelpOpen(false);
+          return;
+        }
+        if (creditOpen) {
+          setCreditOpen(false);
+          return;
+        }
+        engine.clearSelection();
+        return;
+      }
+      if (engine.phase !== 'playing' || helpOpen || creditOpen) return;
       if (engine.activeDilemma) {
         const lower = e.key.toLowerCase();
         const idx = lower === 'a' ? 0 : lower === 'b' ? 1 : lower === 'c' ? 2 : -1;
@@ -78,12 +103,6 @@ export function App() {
       if (e.code === 'Space') {
         e.preventDefault();
         engine.togglePause();
-      } else if (e.code === 'Escape') {
-        if (creditOpen) {
-          setCreditOpen(false);
-        } else {
-          engine.clearSelection();
-        }
       } else if (e.key >= '1' && e.key <= '8') {
         const idx = Number(e.key) - 1;
         if (TOWER_ORDER[idx]) engine.selectBuildType(TOWER_ORDER[idx]);
@@ -95,14 +114,12 @@ export function App() {
           e: MIRACLE_ORDER[2],
           r: MIRACLE_ORDER[3],
         };
-        if (miracleMap[lower]) {
-          engine.castMiracle(miracleMap[lower]);
-        }
+        if (miracleMap[lower]) engine.castMiracle(miracleMap[lower]);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [creditOpen]);
+  }, [creditOpen, helpOpen]);
 
   const toLogicalCoords = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
@@ -116,12 +133,21 @@ export function App() {
 
   const handleSelectLanguage = (lang: Language) => engineRef.current?.setLanguage(lang);
   const handleSelectMode = (mode: ComedyMode) => engineRef.current?.setComedyMode(mode);
+  const handleSelectStage = (stageId: string) => engineRef.current?.selectStage(stageId);
+  const handleToggleReviewerUnlock = (val: boolean) => engineRef.current?.setReviewerUnlockAll(val);
   const handleStart = () => {
     setCreditOpen(false);
+    setHelpOpen(false);
     engineRef.current?.startGame();
+  };
+  const handleNextStage = () => {
+    setCreditOpen(false);
+    setHelpOpen(false);
+    engineRef.current?.startNextStage();
   };
   const handleReturnTitle = () => {
     setCreditOpen(false);
+    setHelpOpen(false);
     engineRef.current?.returnToTitle();
   };
   const handleTogglePause = () => engineRef.current?.togglePause();
@@ -137,13 +163,29 @@ export function App() {
 
   if (snap.phase === 'title') {
     return (
-      <TitleScreen
-        language={snap.language}
-        comedyMode={snap.comedyMode}
-        onSelectLanguage={handleSelectLanguage}
-        onSelectMode={handleSelectMode}
-        onStart={handleStart}
-      />
+      <>
+        <TitleScreen
+          language={snap.language}
+          comedyMode={snap.comedyMode}
+          selectedStageId={snap.stageId}
+          unlockedStageNumber={snap.unlockedStageNumber}
+          clearedStageIds={snap.clearedStageIds}
+          reviewerUnlockAll={snap.reviewerUnlockAll}
+          onSelectLanguage={handleSelectLanguage}
+          onSelectMode={handleSelectMode}
+          onSelectStage={handleSelectStage}
+          onToggleReviewerUnlock={handleToggleReviewerUnlock}
+          onOpenHelp={() => setHelpOpen(true)}
+          onStart={handleStart}
+        />
+        {helpOpen && (
+          <HelpModal
+            language={snap.language}
+            onChangeLanguage={handleSelectLanguage}
+            onClose={() => setHelpOpen(false)}
+          />
+        )}
+      </>
     );
   }
 
@@ -157,6 +199,7 @@ export function App() {
         onSetSpeed={handleSetSpeed}
         onSendWave={handleSendWave}
         onOpenCredit={() => setCreditOpen(true)}
+        onOpenHelp={() => setHelpOpen(true)}
         onReturnTitle={handleReturnTitle}
       />
 
@@ -185,7 +228,7 @@ export function App() {
             {snap.bossState && (
               <div className="boss-bar-wrap">
                 <div className="boss-bar-label">
-                  <span>🎤 {snap.bossState.name}</span>
+                  <span>{snap.bossState.name}</span>
                   <span>
                     {snap.bossState.hp} / {snap.bossState.maxHp}
                   </span>
@@ -201,6 +244,12 @@ export function App() {
               </div>
             )}
           </div>
+
+          <UnitInspectorBar
+            language={snap.language}
+            unit={snap.selectedUnit}
+            onClear={() => engineRef.current?.clearSelectedUnit()}
+          />
 
           <MiracleBar snap={snap} onCast={handleCastMiracle} />
         </div>
@@ -223,6 +272,14 @@ export function App() {
         />
       )}
 
+      {helpOpen && (
+        <HelpModal
+          language={snap.language}
+          onChangeLanguage={handleSelectLanguage}
+          onClose={() => setHelpOpen(false)}
+        />
+      )}
+
       {snap.activeDilemma && (
         <DilemmaModal
           card={snap.activeDilemma}
@@ -239,6 +296,7 @@ export function App() {
           snap={snap}
           message={engineRef.current?.endMessage ?? ''}
           onReplay={handleStart}
+          onNextStage={handleNextStage}
           onTitle={handleReturnTitle}
         />
       )}

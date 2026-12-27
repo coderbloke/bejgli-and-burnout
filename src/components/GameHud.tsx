@@ -1,21 +1,27 @@
 import { COMEDY_MODES } from '../data/comedy';
+import { loc, t } from '../i18n/translations';
+import type { Language } from '../i18n/types';
 import type { ComedyMode, GameSnapshot, GameSpeed } from '../types/game';
 
 interface GameHudProps {
   snap: GameSnapshot;
+  onChangeLanguage: (lang: Language) => void;
   onChangeMode: (mode: ComedyMode) => void;
   onTogglePause: () => void;
   onSetSpeed: (speed: GameSpeed) => void;
   onSendWave: () => void;
+  onOpenCredit: () => void;
   onReturnTitle: () => void;
 }
 
 export function GameHud({
   snap,
+  onChangeLanguage,
   onChangeMode,
   onTogglePause,
   onSetSpeed,
   onSendWave,
+  onOpenCredit,
   onReturnTitle,
 }: GameHudProps) {
   return (
@@ -25,29 +31,63 @@ export function GameHud({
           type="button"
           className="ctrl-btn"
           onClick={onReturnTitle}
-          title="Back to Title"
+          title={t(snap.language, 'backToTitle')}
         >
-          ← Title
+          {t(snap.language, 'backToTitle')}
         </button>
-        <div className="stat-chip budget" title="Holiday Budget">
+        <div className="stat-chip budget" title={t(snap.language, 'budgetTitle')}>
           <span>💶</span>
           <span>{snap.budget}€</span>
         </div>
-        <div className="stat-chip sanity" title="Remaining Sanity">
+        <button
+          type="button"
+          className={`stat-chip credit-chip ${snap.creditDebt > 0 ? 'has-debt' : ''}`}
+          onClick={onOpenCredit}
+          title={t(snap.language, 'creditModalTitle')}
+        >
+          <span>💳</span>
+          <span>
+            {snap.creditDebt > 0 ? `-${snap.creditDebt}€` : t(snap.language, 'creditBtn')}
+          </span>
+        </button>
+        <div className="stat-chip sanity" title={t(snap.language, 'sanityTitle')}>
           <span>❤️</span>
           <span>
             {snap.sanity}/{snap.maxSanity}
           </span>
         </div>
+        <div className="stat-chip spirit" title={t(snap.language, 'spiritTitle')}>
+          <span>✨</span>
+          <span>
+            {snap.spirit}/{snap.maxSpirit}
+          </span>
+        </div>
         <div className="stat-chip wave" title={snap.waveTitle}>
           <span>🎄</span>
           <span>
-            Wave {snap.wave}/{snap.totalWaves}
+            {t(snap.language, 'waveLabel')} {snap.wave}/{snap.totalWaves}
           </span>
         </div>
       </div>
 
       <div className="hud-controls">
+        <div className="lang-toggle compact" role="group" aria-label="Language">
+          <button
+            type="button"
+            className={`lang-btn ${snap.language === 'en' ? 'active' : ''}`}
+            onClick={() => onChangeLanguage('en')}
+          >
+            EN
+          </button>
+          <button
+            type="button"
+            className={`lang-btn ${snap.language === 'hu' ? 'active' : ''}`}
+            onClick={() => onChangeLanguage('hu')}
+          >
+            HU
+          </button>
+        </div>
+
         <select
           className="mode-select-pill"
           aria-label="Comedy Mode"
@@ -56,7 +96,7 @@ export function GameHud({
         >
           {COMEDY_MODES.map((m) => (
             <option key={m.id} value={m.id}>
-              {m.label}
+              {loc(m.label, snap.language)}
             </option>
           ))}
         </select>
@@ -66,7 +106,7 @@ export function GameHud({
           className={`ctrl-btn ${snap.paused ? 'active' : ''}`}
           onClick={onTogglePause}
         >
-          {snap.paused ? '▶ Resume' : '⏸ Pause'}
+          {snap.paused ? `▶ ${t(snap.language, 'resume')}` : `⏸ ${t(snap.language, 'pause')}`}
         </button>
 
         {([1, 2, 3] as GameSpeed[]).map((spd) => (
@@ -87,10 +127,10 @@ export function GameHud({
           onClick={onSendWave}
         >
           {snap.wave === 0
-            ? 'Send Wave 1'
+            ? t(snap.language, 'sendWave1')
             : snap.canSendEarly
-              ? `Send Wave ${snap.wave + 1} (+${snap.earlyWaveBonus}€)`
-              : `${snap.enemiesRemaining} Left`}
+              ? `${t(snap.language, 'sendWaveEarly')} ${snap.wave + 1} (+${snap.earlyWaveBonus}€)`
+              : `${snap.enemiesRemaining} ${t(snap.language, 'leftSuffix')}`}
         </button>
       </div>
     </header>

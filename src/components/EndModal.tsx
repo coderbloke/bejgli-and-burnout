@@ -1,3 +1,4 @@
+import { t } from '../i18n/translations';
 import type { GameSnapshot } from '../types/game';
 
 interface EndModalProps {
@@ -9,44 +10,53 @@ interface EndModalProps {
 
 export function EndModal({ snap, message, onReplay, onTitle }: EndModalProps) {
   const victory = snap.phase === 'victory';
+  const lang = snap.language;
 
   return (
     <div className="modal-backdrop">
       <div className="modal-card">
         <h2 className={`modal-title ${victory ? 'victory' : ''}`}>
-          {victory ? '🎉 Stage 1 Survived!' : '😵 Holiday Burnout!'}
+          {victory ? t(lang, 'victoryTitle') : t(lang, 'burnoutTitle')}
         </h2>
         <p className="modal-copy">{message}</p>
 
-        <div className="end-stats-grid">
+        <div className="end-stats-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
           <div className="end-stat">
             <div className="end-stat-val">
               {snap.stats.wavesCompleted}/{snap.totalWaves}
             </div>
-            <div className="end-stat-label">Waves Cleared</div>
+            <div className="end-stat-label">{t(lang, 'wavesCleared')}</div>
           </div>
           <div className="end-stat">
             <div className="end-stat-val">{snap.stats.enemiesSoothed}</div>
-            <div className="end-stat-label">Stressors Soothed</div>
+            <div className="end-stat-label">{t(lang, 'enemiesSoothed')}</div>
           </div>
           <div className="end-stat">
             <div className="end-stat-val">{snap.stats.budgetSpent}€</div>
-            <div className="end-stat-label">Holiday Spend</div>
+            <div className="end-stat-label">{t(lang, 'holidaySpend')}</div>
           </div>
           <div className="end-stat">
             <div className="end-stat-val">
               {snap.stats.sanityRemaining}/{snap.stats.maxSanity}
             </div>
-            <div className="end-stat-label">Sanity Left</div>
+            <div className="end-stat-label">{t(lang, 'sanityLeft')}</div>
+          </div>
+          <div className="end-stat">
+            <div className="end-stat-val">{snap.stats.miraclesCast}</div>
+            <div className="end-stat-label">{t(lang, 'miraclesCastLabel')}</div>
+          </div>
+          <div className="end-stat">
+            <div className="end-stat-val">{snap.stats.interestPaid}€</div>
+            <div className="end-stat-label">{t(lang, 'interestPaidLabel')}</div>
           </div>
         </div>
 
         <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
           <button type="button" className="primary-btn" onClick={onReplay}>
-            {victory ? 'Play Stage 1 Again' : 'Try Again'}
+            {victory ? t(lang, 'playAgain') : t(lang, 'tryAgain')}
           </button>
           <button type="button" className="secondary-btn" onClick={onTitle}>
-            Back to Title
+            {t(lang, 'backToTitleEnd')}
           </button>
         </div>
       </div>

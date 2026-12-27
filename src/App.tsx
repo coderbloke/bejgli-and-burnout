@@ -1,17 +1,29 @@
 import { useEffect, useRef, useState } from 'react';
+import { CreditCardModal } from './components/CreditCardModal';
 import { EndModal } from './components/EndModal';
 import { GameHud } from './components/GameHud';
+import { MiracleBar } from './components/MiracleBar';
 import { TitleScreen } from './components/TitleScreen';
 import { TowerPanel } from './components/TowerPanel';
+import { MIRACLE_ORDER } from './data/miracles';
 import { TOWER_ORDER } from './data/towers';
 import { GameEngine, LOGICAL_HEIGHT, LOGICAL_WIDTH } from './engine/GameEngine';
+import type { Language } from './i18n/types';
 import { StorybookRenderer } from './renderer/StorybookRenderer';
-import type { ComedyMode, GameSnapshot, GameSpeed, TowerType } from './types/game';
+import type {
+  ComedyMode,
+  GameSnapshot,
+  GameSpeed,
+  MiracleType,
+  TowerSpecId,
+  TowerType,
+} from './types/game';
 
 export function App() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<GameEngine | null>(null);
   const [snap, setSnap] = useState<GameSnapshot>(() => new GameEngine().getSnapshot());
+  const [creditOpen, setCreditOpen] = useState(false);
 
   useEffect(() => {
     const engine = new GameEngine((nextSnap) => setSnap(nextSnap));
@@ -58,15 +70,30 @@ export function App() {
         e.preventDefault();
         engine.togglePause();
       } else if (e.code === 'Escape') {
-        engine.clearSelection();
-      } else if (e.key === '1' || e.key === '2' || e.key === '3') {
+        if (creditOpen) {
+          setCreditOpen(false);
+        } else {
+          engine.clearSelection();
+        }
+      } else if (e.key >= '1' && e.key <= '8') {
         const idx = Number(e.key) - 1;
-        engine.selectBuildType(TOWER_ORDER[idx]);
+        if (TOWER_ORDER[idx]) engine.selectBuildType(TOWER_ORDER[idx]);
+      } else {
+        const lower = e.key.toLowerCase();
+        const miracleMap: Record<string, MiracleType> = {
+          q: MIRACLE_ORDER[0],
+          w: MIRACLE_ORDER[1],
+          e: MIRACLE_ORDER[2],
+          r: MIRACLE_ORDER[3],
+        };
+        if (miracleMap[lower]) {
+          engine.castMiracle(miracleMap[lower]);
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [creditOpen]);
 
   const toLogicalCoords = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
@@ -78,20 +105,33 @@ export function App() {
     };
   };
 
+  const handleSelectLanguage = (lang: Language) => engineRef.current?.setLanguage(lang);
   const handleSelectMode = (mode: ComedyMode) => engineRef.current?.setComedyMode(mode);
-  const handleStart = () => engineRef.current?.startGame();
-  const handleReturnTitle = () => engineRef.current?.returnToTitle();
+  const handleStart = () => {
+    setCreditOpen(false);
+    engineRef.current?.startGame();
+  };
+  const handleReturnTitle = () => {
+    setCreditOpen(false);
+    engineRef.current?.returnToTitle();
+  };
   const handleTogglePause = () => engineRef.current?.togglePause();
   const handleSetSpeed = (speed: GameSpeed) => engineRef.current?.setSpeed(speed);
   const handleSendWave = () => engineRef.current?.sendNextWave();
   const handleSelectBuild = (type: TowerType) => engineRef.current?.selectBuildType(type);
-  const handleUpgrade = () => engineRef.current?.upgradeSelectedTower();
+  const handleUpgrade = (specId?: TowerSpecId) => engineRef.current?.upgradeSelectedTower(specId);
+  const handlePepTalk = () => engineRef.current?.pepTalkSelectedTower();
   const handleSell = () => engineRef.current?.sellSelectedTower();
+  const handleCastMiracle = (type: MiracleType) => engineRef.current?.castMiracle(type);
+  const handleBorrow = (amount: 120 | 250) => engineRef.current?.borrowCredit(amount);
+  const handleRepay = (amount: number | 'all') => engineRef.current?.repayCredit(amount);
 
   if (snap.phase === 'title') {
     return (
       <TitleScreen
+        language={snap.language}
         comedyMode={snap.comedyMode}
+        onSelectLanguage={handleSelectLanguage}
         onSelectMode={handleSelectMode}
         onStart={handleStart}
       />
@@ -102,61 +142,77 @@ export function App() {
     <div className="app-shell">
       <GameHud
         snap={snap}
+        onChangeLanguage={handleSelectLanguage}
         onChangeMode={handleSelectMode}
         onTogglePause={handleTogglePause}
         onSetSpeed={handleSetSpeed}
         onSendWave={handleSendWave}
+        onOpenCredit={() => setCreditOpen(true)}
         onReturnTitle={handleReturnTitle}
       />
 
       <main className="game-main">
-        <div className="canvas-frame">
-          <canvas
-            ref={canvasRef}
-            className="game-canvas"
-            onMouseMove={(e) => {
-              const pt = toLogicalCoords(e);
-              engineRef.current?.handlePointerMove(pt.x, pt.y);
-            }}
-            onClick={(e) => {
-              const pt = toLogicalCoords(e);
-              engineRef.current?.handleCanvasClick(pt.x, pt.y);
-            }}
-          />
+        <div className="canvas-column">
+          <div className="canvas-frame">
+            <canvas
+              ref={canvasRef}
+              className="game-canvas"
+              onMouseMove={(e) => {
+                const pt = toLogicalCoords(e);
+                engineRef.current?.handlePointerMove(pt.x, pt.y);
+              }}
+              onClick={(e) => {
+                const pt = toLogicalCoords(e);
+                engineRef.current?.handleCanvasClick(pt.x, pt.y);
+              }}
+            />
 
-          {snap.activeBanner && (
-            <div className={`canvas-banner ${snap.activeBanner.tone}`}>
-              {snap.activeBanner.text}
-            </div>
-          )}
+            {snap.activeBanner && (
+              <div className={`canvas-banner ${snap.activeBanner.tone}`}>
+                {snap.activeBanner.text}
+              </div>
+            )}
 
-          {snap.bossState && (
-            <div className="boss-bar-wrap">
-              <div className="boss-bar-label">
-                <span>🎤 {snap.bossState.name}</span>
-                <span>
-                  {snap.bossState.hp} / {snap.bossState.maxHp}
-                </span>
+            {snap.bossState && (
+              <div className="boss-bar-wrap">
+                <div className="boss-bar-label">
+                  <span>🎤 {snap.bossState.name}</span>
+                  <span>
+                    {snap.bossState.hp} / {snap.bossState.maxHp}
+                  </span>
+                </div>
+                <div className="boss-bar-track">
+                  <div
+                    className="boss-bar-fill"
+                    style={{
+                      width: `${Math.max(0, (snap.bossState.hp / snap.bossState.maxHp) * 100)}%`,
+                    }}
+                  />
+                </div>
               </div>
-              <div className="boss-bar-track">
-                <div
-                  className="boss-bar-fill"
-                  style={{
-                    width: `${Math.max(0, (snap.bossState.hp / snap.bossState.maxHp) * 100)}%`,
-                  }}
-                />
-              </div>
-            </div>
-          )}
+            )}
+          </div>
+
+          <MiracleBar snap={snap} onCast={handleCastMiracle} />
         </div>
 
         <TowerPanel
           snap={snap}
           onSelectBuild={handleSelectBuild}
           onUpgrade={handleUpgrade}
+          onPepTalk={handlePepTalk}
           onSell={handleSell}
         />
       </main>
+
+      {creditOpen && (
+        <CreditCardModal
+          snap={snap}
+          onBorrow={handleBorrow}
+          onRepay={handleRepay}
+          onClose={() => setCreditOpen(false)}
+        />
+      )}
 
       {(snap.phase === 'victory' || snap.phase === 'burnout') && (
         <EndModal

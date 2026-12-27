@@ -1,12 +1,46 @@
+import type { Language, LocalizedComedyLines, LocalizedText } from '../i18n/types';
+
 export type ComedyMode = 'sitcom' | 'spicy' | 'absurdist';
 
-export type TowerType = 'bejgli_oven' | 'forralt_bor' | 'fairy_lights';
+export type TowerType =
+  | 'bejgli_oven'
+  | 'forralt_bor'
+  | 'antler_puppy'
+  | 'spreadsheet_elf'
+  | 'fairy_lights'
+  | 'polite_smile'
+  | 'kurtos_cannon'
+  | 'lentil_mortar';
+
+export type TowerSpecId =
+  | 'makos_slow'
+  | 'dios_blast'
+  | 'spiced_cauldron'
+  | 'cozy_hearth'
+  | 'therapy_floof'
+  | 'zoomies_pacifier'
+  | 'tax_wizard'
+  | 'logistics_hub'
+  | 'mega_knot'
+  | 'strobe_overload'
+  | 'passive_sniper'
+  | 'group_chat_mute'
+  | 'cinnamon_express'
+  | 'caramel_sticky'
+  | 'new_year_jackpot'
+  | 'midnight_barrage';
 
 export type EnemyType =
   | 'feral_cart'
   | 'early_shopper'
   | 'coupon_karen'
   | 'pop_diva_boss';
+
+export type MiracleType =
+  | 'unexpected_hug'
+  | 'silent_night'
+  | 'secret_santa'
+  | 'szilveszter_fireworks';
 
 export type GamePhase = 'title' | 'playing' | 'victory' | 'burnout';
 
@@ -17,38 +51,54 @@ export interface Point {
   y: number;
 }
 
-export interface ComedyLines {
-  sitcom: string[];
-  spicy: string[];
-  absurdist: string[];
-}
-
 export interface TowerLevelStats {
   level: 1 | 2 | 3;
-  upgradeCost: number; // cost to reach this level (for level 1, base build cost)
+  specId?: TowerSpecId;
+  specName?: LocalizedText;
+  upgradeCost: number;
   range: number;
   damage: number;
-  fireRate: number; // shots per second (0 for aura-only support)
+  fireRate: number; // shots/pulses per sec (0 for passive aura-only)
+  batteryCost: number; // social battery spent per shot (0 for support towers)
   splashRadius?: number;
-  slowFactor?: number; // e.g., 0.30 = 30% slow
-  slowDuration?: number; // seconds
+  slowFactor?: number;
+  slowDuration?: number;
+  stunDuration?: number;
   chainCount?: number;
   chainRange?: number;
-  buffFireRate?: number; // e.g., 0.22 = +22% fire rate
-  buffRange?: number; // e.g., 0.10 = +10% range
-  summary: string;
+  pierceCount?: number;
+  burnDps?: number;
+  burnDuration?: number;
+  bossBonusMult?: number;
+  silenceSpeed?: boolean;
+  luckyBonusRatio?: number;
+  luckySpiritBonus?: number;
+  barrageCount?: number;
+  buffFireRate?: number;
+  buffRange?: number;
+  batteryRechargePerSec?: number;
+  preventsBurnout?: boolean;
+  pulseBatteryHeal?: number;
+  pulseSpiritGain?: number;
+  waveSpiritGain?: number;
+  waveIncome?: number;
+  interestReduction?: number; // e.g. 0.04 = -4%
+  summary: LocalizedText;
 }
 
 export interface TowerDef {
   type: TowerType;
-  name: string;
-  shortName: string;
+  name: LocalizedText;
+  shortName: LocalizedText;
   hotkey: string;
-  role: string;
+  role: LocalizedText;
   accent: string;
   icon: string;
-  levels: [TowerLevelStats, TowerLevelStats, TowerLevelStats];
-  quips: ComedyLines;
+  targetMode: 'first' | 'strongest' | 'aura' | 'pulse';
+  canBurnOut: boolean;
+  levels: [TowerLevelStats, TowerLevelStats];
+  specs: [TowerLevelStats, TowerLevelStats]; // Tier-3A and Tier-3B
+  quips: LocalizedComedyLines;
 }
 
 export interface TowerInstance {
@@ -58,13 +108,21 @@ export interface TowerInstance {
   x: number;
   y: number;
   level: 1 | 2 | 3;
+  specId: TowerSpecId | null;
   totalSpent: number;
   cooldown: number;
+  barrageRemaining: number;
+  barrageTimer: number;
   angle: number;
-  recoil: number; // 0..1 visual bounce
-  buffedFireRate: number; // multiplier >= 1
-  buffedRange: number; // multiplier >= 1
+  recoil: number;
+  buffedFireRate: number;
+  buffedRange: number;
   isBuffed: boolean;
+  isRangeBuffed: boolean;
+  hearthProtected: boolean;
+  battery: number; // 0..100
+  burnedOut: boolean;
+  pepTalkCooldown: number;
   kills: number;
   damageDealt: number;
   auraPulse: number;
@@ -73,16 +131,17 @@ export interface TowerInstance {
 
 export interface EnemyDef {
   type: EnemyType;
-  name: string;
+  name: LocalizedText;
   maxHp: number;
-  speed: number; // px/sec on logical 960x600 canvas
-  reward: number; // EUR
+  speed: number;
+  reward: number;
   sanityDamage: number;
+  spiritReward: number;
   radius: number;
   isBoss?: boolean;
   speedAuraRadius?: number;
-  speedAuraBonus?: number; // e.g. 0.35 = +35%
-  quips: ComedyLines;
+  speedAuraBonus?: number;
+  quips: LocalizedComedyLines;
 }
 
 export interface EnemyInstance {
@@ -97,6 +156,13 @@ export interface EnemyInstance {
   baseSpeed: number;
   slowTimer: number;
   slowFactor: number;
+  stunTimer: number;
+  silenceTimer: number;
+  burnTimer: number;
+  burnDps: number;
+  luckyTimer: number;
+  luckyBonusRatio: number;
+  luckySpiritBonus: number;
   earwormBoostTimer: number;
   earwormBoostFactor: number;
   wobblePhase: number;
@@ -109,22 +175,31 @@ export interface EnemyInstance {
 
 export interface Projectile {
   id: string;
-  kind: 'bejgli';
+  kind: 'bejgli' | 'kurtos' | 'lentil' | 'stapler';
   x: number;
   y: number;
   startX: number;
   startY: number;
   targetX: number;
   targetY: number;
+  vx: number;
+  vy: number;
   targetId: string;
-  progress: number; // 0..1
-  duration: number; // seconds
+  progress: number;
+  duration: number;
   damage: number;
   splashRadius: number;
   slowFactor: number;
   slowDuration: number;
+  burnDps: number;
+  burnDuration: number;
+  luckyBonusRatio: number;
+  luckySpiritBonus: number;
+  pierceLeft: number;
+  hitIds: Set<string>;
   sourceTowerId: string;
   spin: number;
+  life: number;
 }
 
 export interface LightningArc {
@@ -133,6 +208,18 @@ export interface LightningArc {
   life: number;
   maxLife: number;
   color: string;
+  width?: number;
+}
+
+export interface PulseRing {
+  x: number;
+  y: number;
+  radius: number;
+  maxRadius: number;
+  life: number;
+  maxLife: number;
+  color: string;
+  kind: 'puppy' | 'firework' | 'hug' | 'silent';
 }
 
 export interface FloatingText {
@@ -156,33 +243,51 @@ export interface Particle {
   color: string;
   life: number;
   maxLife: number;
-  kind: 'spark' | 'crumb' | 'steam' | 'snow' | 'note' | 'smoke' | 'confetti';
+  kind: 'spark' | 'crumb' | 'steam' | 'snow' | 'note' | 'smoke' | 'confetti' | 'heart';
+}
+
+export interface MiracleDef {
+  type: MiracleType;
+  hotkey: string;
+  icon: string;
+  name: LocalizedText;
+  description: LocalizedText;
+  cost: number;
+  cooldown: number;
+  accent: string;
+}
+
+export interface MiracleState {
+  type: MiracleType;
+  cooldownRemaining: number;
+  ready: boolean;
 }
 
 export interface WaveSpawnGroup {
   enemyType: EnemyType;
   count: number;
-  interval: number; // seconds between spawns
-  delay: number; // seconds after wave start
+  interval: number;
+  delay: number;
   hpScale?: number;
 }
 
 export interface WaveDef {
-  waveNumber: number; // 1..15
-  title: string;
+  waveNumber: number;
+  title: LocalizedText;
   rewardBonus: number;
   groups: WaveSpawnGroup[];
-  bossIntro?: ComedyLines;
+  bossIntro?: LocalizedComedyLines;
 }
 
 export interface StageDef {
   id: string;
   stageNumber: number;
-  dateLabel: string;
-  name: string;
-  subtitle: string;
+  dateLabel: LocalizedText;
+  name: LocalizedText;
+  subtitle: LocalizedText;
   startingBudget: number;
   startingSanity: number;
+  startingSpirit: number;
   path: Point[];
   buildPads: Point[];
   waves: WaveDef[];
@@ -195,12 +300,15 @@ export interface GameStats {
   budgetSpent: number;
   sanityRemaining: number;
   maxSanity: number;
+  miraclesCast: number;
+  interestPaid: number;
   bossDefeated: boolean;
   elapsedSeconds: number;
 }
 
 export interface GameSnapshot {
   phase: GamePhase;
+  language: Language;
   comedyMode: ComedyMode;
   stageId: string;
   stageName: string;
@@ -208,7 +316,12 @@ export interface GameSnapshot {
   budget: number;
   sanity: number;
   maxSanity: number;
-  wave: number; // 0 before wave 1 sent, 1..15 during/after
+  spirit: number;
+  maxSpirit: number;
+  creditDebt: number;
+  maxCreditDebt: number;
+  interestRate: number;
+  wave: number;
   totalWaves: number;
   waveActive: boolean;
   waveTitle: string;
@@ -216,9 +329,11 @@ export interface GameSnapshot {
   enemiesRemaining: number;
   paused: boolean;
   speed: GameSpeed;
+  silentNightActive: boolean;
   selectedBuildType: TowerType | null;
   selectedTower: TowerInstance | null;
   hoveredPadIndex: number | null;
+  miracles: MiracleState[];
   activeBanner: {
     text: string;
     tone: 'info' | 'boss' | 'warm';
@@ -230,6 +345,7 @@ export interface GameSnapshot {
   } | null;
   stats: GameStats;
   sellRefundRatio: number;
+  pepTalkCost: number;
   canSendEarly: boolean;
   earlyWaveBonus: number;
 }

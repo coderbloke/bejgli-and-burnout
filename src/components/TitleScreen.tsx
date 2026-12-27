@@ -1,25 +1,52 @@
 import { COMEDY_MODES } from '../data/comedy';
-import { STAGE_1 } from '../data/stages';
+import { loc, t } from '../i18n/translations';
+import type { Language } from '../i18n/types';
 import type { ComedyMode } from '../types/game';
 
 interface TitleScreenProps {
+  language: Language;
   comedyMode: ComedyMode;
+  onSelectLanguage: (lang: Language) => void;
   onSelectMode: (mode: ComedyMode) => void;
   onStart: () => void;
 }
 
-export function TitleScreen({ comedyMode, onSelectMode, onStart }: TitleScreenProps) {
+export function TitleScreen({
+  language,
+  comedyMode,
+  onSelectLanguage,
+  onSelectMode,
+  onStart,
+}: TitleScreenProps) {
   return (
     <div className="title-wrapper">
       <div className="title-card">
-        <span className="title-kicker">Stage 1 · {STAGE_1.dateLabel}</span>
-        <h1 className="title-heading">Bejgli &amp; Burnout</h1>
+        <div className="title-top-row">
+          <span className="title-kicker">{t(language, 'titleKicker')}</span>
+          <div className="lang-toggle" role="group" aria-label="Language">
+            <button
+              type="button"
+              className={`lang-btn ${language === 'en' ? 'active' : ''}`}
+              onClick={() => onSelectLanguage('en')}
+            >
+              🇬🇧 EN
+            </button>
+            <button
+              type="button"
+              className={`lang-btn ${language === 'hu' ? 'active' : ''}`}
+              onClick={() => onSelectLanguage('hu')}
+            >
+              🇭🇺 HU
+            </button>
+          </div>
+        </div>
+
+        <h1 className="title-heading">{t(language, 'gameTitle')}</h1>
         <p className="title-sub">
-          <strong>Holiday Defense</strong> — Guard your Cozy Home Sanctuary from feral Black Friday
-          carts, coupon drama, and the defrosting Christmas Pop Diva. Choose your humor flavor below:
+          <strong>{t(language, 'gameSubtitleName')}</strong> — {t(language, 'titleSub')}
         </p>
 
-        <h2 className="mode-section-label">Pick Your Comedy Mode (switchable anytime)</h2>
+        <h2 className="mode-section-label">{t(language, 'pickComedyMode')}</h2>
         <div className="mode-grid">
           {COMEDY_MODES.map((m) => {
             const active = comedyMode === m.id;
@@ -31,26 +58,26 @@ export function TitleScreen({ comedyMode, onSelectMode, onStart }: TitleScreenPr
                 onClick={() => onSelectMode(m.id)}
               >
                 <span className="mode-badge" style={{ background: m.accent }}>
-                  {m.badge}
+                  {loc(m.badge, language)}
                 </span>
-                <div className="mode-title">{m.label}</div>
-                <p className="mode-desc">{m.tagline}</p>
-                <div className="mode-sample">{m.sample}</div>
+                <div className="mode-title">{loc(m.label, language)}</div>
+                <p className="mode-desc">{loc(m.tagline, language)}</p>
+                <div className="mode-sample">{loc(m.sample, language)}</div>
               </button>
             );
           })}
         </div>
 
         <div className="title-howto">
-          <span className="howto-pill">🥖 Build &amp; Upgrade 3 Starter Towers</span>
-          <span className="howto-pill">🍷 Forralt Bor Boosts Nearby Towers</span>
-          <span className="howto-pill">🎤 15 Waves + Defrosting Diva Boss</span>
-          <span className="howto-pill">⏩ 1x / 2x / 3x Speed &amp; Hotkeys 1–3</span>
+          <span className="howto-pill">🥖 {t(language, 'howtoTowers')}</span>
+          <span className="howto-pill">🚽 {t(language, 'howtoBattery')}</span>
+          <span className="howto-pill">💳 {t(language, 'howtoCredit')}</span>
+          <span className="howto-pill">🎆 {t(language, 'howtoMiracles')}</span>
         </div>
 
         <div className="title-actions">
           <button type="button" className="primary-btn" onClick={onStart}>
-            Start Stage 1: Premature Mall →
+            {t(language, 'startStageBtn')}
           </button>
         </div>
       </div>

@@ -3,11 +3,18 @@ import type { StageDef } from '../types/game';
 export const STAGE_1: StageDef = {
   id: 'premature_mall',
   stageNumber: 1,
-  dateLabel: 'Early November',
-  name: 'Premature Mall & Black Friday Lot',
-  subtitle: 'Defend your Cozy Home Sanctuary before the decorations even know Halloween ended.',
-  startingBudget: 210,
+  dateLabel: { en: 'Early November', hu: 'November eleje' },
+  name: {
+    en: 'Premature Mall & Black Friday Lot',
+    hu: 'Korai Pláza és Black Friday Parkoló',
+  },
+  subtitle: {
+    en: 'Defend your Cozy Home Sanctuary before the decorations even know Halloween ended.',
+    hu: 'Védd meg az Otthoni Menedéket, mielőtt a díszek rájönnek, hogy alig múlt el október.',
+  },
+  startingBudget: 230,
   startingSanity: 20,
+  startingSpirit: 20,
   path: [
     { x: -30, y: 120 },
     { x: 185, y: 120 },
@@ -31,47 +38,42 @@ export const STAGE_1: StageDef = {
     { x: 965, y: 405 },
   ],
   buildPads: [
-    // Upper-left storefront side
     { x: 115, y: 200 },
     { x: 195, y: 200 },
     { x: 185, y: 305 },
-    // Left lower loop
     { x: 350, y: 195 },
     { x: 355, y: 310 },
     { x: 345, y: 440 },
-    // Bottom parking median
     { x: 255, y: 455 },
     { x: 430, y: 435 },
-    // Central crosswalk islands
     { x: 425, y: 280 },
     { x: 595, y: 245 },
     { x: 595, y: 355 },
     { x: 600, y: 470 },
-    // Right mall exit gauntlet
     { x: 790, y: 220 },
     { x: 795, y: 315 },
   ],
   waves: [
     {
       waveNumber: 1,
-      title: 'The Very First Wreath',
-      rewardBonus: 20,
+      title: { en: 'The Very First Wreath', hu: 'Az Első Korai Koszorú' },
+      rewardBonus: 22,
       groups: [
         { enemyType: 'early_shopper', count: 6, interval: 1.35, delay: 0.2, hpScale: 0.85 },
       ],
     },
     {
       waveNumber: 2,
-      title: 'Loose Shopping Carts',
-      rewardBonus: 22,
+      title: { en: 'Loose Shopping Carts', hu: 'Elszabadult Bevásárlókocsik' },
+      rewardBonus: 24,
       groups: [
         { enemyType: 'feral_cart', count: 8, interval: 0.85, delay: 0.2, hpScale: 0.9 },
       ],
     },
     {
       waveNumber: 3,
-      title: 'Just One Quick Errand',
-      rewardBonus: 25,
+      title: { en: 'Just One Quick Errand', hu: 'Csak Egy Gyors Kör' },
+      rewardBonus: 26,
       groups: [
         { enemyType: 'early_shopper', count: 6, interval: 1.15, delay: 0.2 },
         { enemyType: 'feral_cart', count: 5, interval: 0.8, delay: 3.0 },
@@ -79,8 +81,8 @@ export const STAGE_1: StageDef = {
     },
     {
       waveNumber: 4,
-      title: 'Coupon Binder Appears',
-      rewardBonus: 28,
+      title: { en: 'Coupon Binder Appears', hu: 'Felbukkan a Kuponos Mappa' },
+      rewardBonus: 30,
       groups: [
         { enemyType: 'coupon_karen', count: 2, interval: 2.8, delay: 0.5 },
         { enemyType: 'early_shopper', count: 6, interval: 1.05, delay: 1.5 },
@@ -88,8 +90,8 @@ export const STAGE_1: StageDef = {
     },
     {
       waveNumber: 5,
-      title: 'Scented Candle Surge',
-      rewardBonus: 32,
+      title: { en: 'Scented Candle Surge', hu: 'Illatgyertya-roham' },
+      rewardBonus: 34,
       groups: [
         { enemyType: 'feral_cart', count: 12, interval: 0.68, delay: 0.2, hpScale: 1.08 },
         { enemyType: 'coupon_karen', count: 2, interval: 2.5, delay: 3.5, hpScale: 1.08 },
@@ -97,8 +99,8 @@ export const STAGE_1: StageDef = {
     },
     {
       waveNumber: 6,
-      title: 'Escalator Traffic Jam',
-      rewardBonus: 35,
+      title: { en: 'Escalator Traffic Jam', hu: 'Mozgólépcső Dugó' },
+      rewardBonus: 36,
       groups: [
         { enemyType: 'early_shopper', count: 10, interval: 0.95, delay: 0.2, hpScale: 1.18 },
         { enemyType: 'coupon_karen', count: 3, interval: 2.2, delay: 2.5, hpScale: 1.15 },
@@ -106,8 +108,8 @@ export const STAGE_1: StageDef = {
     },
     {
       waveNumber: 7,
-      title: 'Parking Spot Duel',
-      rewardBonus: 38,
+      title: { en: 'Parking Spot Duel', hu: 'Parkolóhely-párbaj' },
+      rewardBonus: 40,
       groups: [
         { enemyType: 'feral_cart', count: 14, interval: 0.56, delay: 0.2, hpScale: 1.25 },
         { enemyType: 'early_shopper', count: 8, interval: 0.9, delay: 2.2, hpScale: 1.25 },
@@ -115,8 +117,8 @@ export const STAGE_1: StageDef = {
     },
     {
       waveNumber: 8,
-      title: 'Expired 2019 Flyers',
-      rewardBonus: 42,
+      title: { en: 'Expired 2019 Flyers', hu: '2019-es Lejárt Szórólapok' },
+      rewardBonus: 44,
       groups: [
         { enemyType: 'coupon_karen', count: 5, interval: 2.0, delay: 0.3, hpScale: 1.3 },
         { enemyType: 'feral_cart', count: 10, interval: 0.65, delay: 3.0, hpScale: 1.3 },
@@ -124,8 +126,8 @@ export const STAGE_1: StageDef = {
     },
     {
       waveNumber: 9,
-      title: 'Midnight Doorbuster Rehearsal',
-      rewardBonus: 45,
+      title: { en: 'Midnight Doorbuster Rehearsal', hu: 'Éjféli Kapunyitás Főpróba' },
+      rewardBonus: 48,
       groups: [
         { enemyType: 'early_shopper', count: 14, interval: 0.72, delay: 0.2, hpScale: 1.42 },
         { enemyType: 'feral_cart', count: 12, interval: 0.5, delay: 4.0, hpScale: 1.42 },
@@ -133,8 +135,8 @@ export const STAGE_1: StageDef = {
     },
     {
       waveNumber: 10,
-      title: 'Manager Called Twice',
-      rewardBonus: 50,
+      title: { en: 'Manager Called Twice', hu: 'Kétszer Hívták a Főnököt' },
+      rewardBonus: 52,
       groups: [
         { enemyType: 'coupon_karen', count: 6, interval: 1.75, delay: 0.2, hpScale: 1.5 },
         { enemyType: 'early_shopper', count: 10, interval: 0.75, delay: 2.0, hpScale: 1.52 },
@@ -142,8 +144,8 @@ export const STAGE_1: StageDef = {
     },
     {
       waveNumber: 11,
-      title: 'Feral Cart Stampede',
-      rewardBonus: 54,
+      title: { en: 'Feral Cart Stampede', hu: 'Bevásárlókocsi Csorda' },
+      rewardBonus: 56,
       groups: [
         { enemyType: 'feral_cart', count: 22, interval: 0.42, delay: 0.2, hpScale: 1.6 },
         { enemyType: 'coupon_karen', count: 4, interval: 1.9, delay: 2.8, hpScale: 1.6 },
@@ -151,8 +153,8 @@ export const STAGE_1: StageDef = {
     },
     {
       waveNumber: 12,
-      title: 'Speakers Warm Up… Uh Oh',
-      rewardBonus: 58,
+      title: { en: 'Speakers Warm Up… Uh Oh', hu: 'Bemelegítenek a Hangszórók…' },
+      rewardBonus: 60,
       groups: [
         { enemyType: 'early_shopper', count: 16, interval: 0.64, delay: 0.2, hpScale: 1.72 },
         { enemyType: 'coupon_karen', count: 6, interval: 1.65, delay: 1.8, hpScale: 1.72 },
@@ -160,8 +162,8 @@ export const STAGE_1: StageDef = {
     },
     {
       waveNumber: 13,
-      title: 'Black Friday Eve Madness',
-      rewardBonus: 62,
+      title: { en: 'Black Friday Eve Madness', hu: 'Black Friday Előesti Őrület' },
+      rewardBonus: 65,
       groups: [
         { enemyType: 'feral_cart', count: 18, interval: 0.45, delay: 0.2, hpScale: 1.85 },
         { enemyType: 'early_shopper', count: 12, interval: 0.65, delay: 2.2, hpScale: 1.85 },
@@ -170,8 +172,8 @@ export const STAGE_1: StageDef = {
     },
     {
       waveNumber: 14,
-      title: 'Ice Cracking in the Lobby',
-      rewardBonus: 70,
+      title: { en: 'Ice Cracking in the Lobby', hu: 'Reped a Jég az Előtérben' },
+      rewardBonus: 72,
       groups: [
         { enemyType: 'coupon_karen', count: 8, interval: 1.4, delay: 0.2, hpScale: 2.0 },
         { enemyType: 'feral_cart', count: 16, interval: 0.42, delay: 2.0, hpScale: 1.95 },
@@ -179,7 +181,7 @@ export const STAGE_1: StageDef = {
     },
     {
       waveNumber: 15,
-      title: 'BOSS: The Great Defrosting!',
+      title: { en: 'BOSS: The Great Defrosting!', hu: 'FŐNÖK: A Nagy Kiolvadás!' },
       rewardBonus: 120,
       groups: [
         { enemyType: 'early_shopper', count: 8, interval: 0.85, delay: 0.2, hpScale: 1.9 },
@@ -188,9 +190,18 @@ export const STAGE_1: StageDef = {
         { enemyType: 'coupon_karen', count: 4, interval: 2.0, delay: 6.5, hpScale: 1.95 },
       ],
       bossIntro: {
-        sitcom: ['Uh oh… the first piano note just echoed across the parking lot!'],
-        spicy: ['WARNING: The Defrosting Christmas Pop Diva has entered the budget.'],
-        absurdist: ['DEFROSTING COMPLETE! She speeds up nearby shoppers with pure earworm energy!'],
+        sitcom: {
+          en: ['Uh oh… the first piano note just echoed across the parking lot!'],
+          hu: ['Jaj ne… az első zongorahang végigvisszhangzott a parkolón!'],
+        },
+        spicy: {
+          en: ['WARNING: The Defrosting Christmas Pop Diva has entered the budget.'],
+          hu: ['RIADÓ: A Kiolvadó Karácsonyi Popdíva belépett a költségvetésedbe.'],
+        },
+        absurdist: {
+          en: ['DEFROSTING COMPLETE! She boosts nearby shoppers with pure earworm energy!'],
+          hu: ['KIOLVADÁS KÉSZ! Tiszta dallamtapadás-energiával gyorsítja a közelieket!'],
+        },
       },
     },
   ],

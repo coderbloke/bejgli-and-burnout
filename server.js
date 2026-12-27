@@ -13,8 +13,8 @@ app.use(express.json());
 app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
-    stage: 1,
-    version: '0.1.0-stage1',
+    stage: 2,
+    version: '0.2.0-stage2',
   });
 });
 

@@ -1,90 +1,55 @@
-# Architecture & Design Philosophy
+# Architecture & Design Philosophy (Stage 2 Updated)
 
 This document explains *why* the codebase is structured the way it is—so you can follow how we build and scale the game cleanly across 8 stages without spaghetti code.
 
-## 1. Core Architectural Principle: Separate Simulation, Rendering, and UI
-
-In browser games, the most common trap is putting timers, HP math, and canvas drawing inside React components. That makes state hard to debug, causes janky frame rates, and breaks when adding new stages or automated tests.
-
-We use a clean 3-layer separation:
+## 1. Clean 3-Layer Game Architecture
 
 ```
 ┌──────────────────────────────────────────────────────────┐
 │  React UI Layer (src/components/, src/App.tsx)           │
-│  Title screen, HUD, Tower Panel, Boss bar, End Modal     │
-│  Receives immutable GameSnapshot ~12x/sec + on events    │
+│  TitleScreen, GameHud, MiracleBar, CreditCardModal,      │
+│  TowerPanel (8 towers + Tier-3 specs), EndModal          │
 └─────────────────────────▲────────────────────────────────┘
-                          │ snapshots / commands
+                          │ immutable GameSnapshot
 ┌─────────────────────────┴────────────────────────────────┐
 │  Pure Simulation Engine (src/engine/GameEngine.ts)       │
-│  Fixed-dt tick(), wave spawning, targeting, projectiles, │
-│  auras, slow debuffs, chain lightning, comedy quips.     │
-│  Zero DOM / React / Canvas imports -> easy to test!      │
+│  Fixed-dt tick(), Social Battery burnout, Credit Card    │
+│  interest, Holiday Spirit & 4 Miracles, 8 tower behaviors│
+│  (splash, aura, pulse, income, chain, sniper, pierce,    │
+│  barrage, lucky mark, caramel burn DoT, stun, silence).  │
 └─────────────────────────┬────────────────────────────────┘
                           │ reads state directly at 60fps
 ┌─────────────────────────▼────────────────────────────────┐
 │  Storybook Vector Renderer (src/renderer/Storybook...)   │
-│  DPR-scaled HTML5 2D Canvas drawing twilight mall scene, │
-│  animated towers, enemies, comic bubbles, snow, arcs.    │
+│  DPR-scaled HTML5 2D Canvas drawing all 8 tower sprites, │
+│  battery bars, WC! burnout badges, frost & fireworks FX. │
 └──────────────────────────────────────────────────────────┘
 ```
 
-### Why this pays off in Stages 2–8
-- **Stage 2 (Social Battery & Credit Card)**: Pure math additions inside `GameEngine.ts` + new tower entries in `src/data/towers.ts`.
-- **Stage 4–5 (Stages 2–10)**: Pure data entries in `src/data/stages.ts` + themed background helpers in `StorybookRenderer.ts`.
-- **Stage 8 (Automated Tests)**: We can run `GameEngine` directly in Node/Bun without a browser to simulate waves and verify balance!
+## 2. Multi-Language (`en` / `hu`) i18n Architecture (`src/i18n/`)
 
-## 2. Data-Driven Comedy System (`src/data/comedy.ts`)
+All user-facing text now flows through a strongly typed zero-dependency i18n layer:
+- `src/i18n/types.ts` defines `Language = 'en' | 'hu'`, `LocalizedText = { en: string; hu: string }`, and `LocalizedComedyLines`.
+- `src/i18n/translations.ts` holds UI strings (`t(lang, key)`), helper `loc(text, lang)`, `pickLocalizedLine()`, and safe `localStorage` persistence (`bejgli_lang`).
+- TypeScript's `satisfies Record<string, LocalizedText>` guarantees **compile-time parity**—if we forget a Hungarian or English string anywhere, `tsc --noEmit` fails immediately!
+- Switching `EN | HU` updates React UI, canvas badges, shop awnings, active tower quips, visible enemy speech bubbles, and end-screen copy **live without reloading**.
 
-Every piece of humorous copy uses a `ComedyLines` object keyed by all three selectable tones:
-- `sitcom` — **Cozy Sitcom Satire** (warm & cheeky)
-- `spicy` — **Spicy Adult Reality** (dry burnout & wallet humor)
-- `absurdist` — **Absurdist Holiday Chaos** (unhinged cute cartoon logic)
+## 3. Interlocking Stage 2 Economy Loop
 
-Because `GameEngine.setComedyMode(mode)` updates active towers, enemies, and end-screen messages immediately, players can switch humor flavor mid-wave and watch the entire game's personality transform in real time.
+1. **Budget (`€`)**: Earned from soothing stressors, wave bonuses, early-wave calls, **Spreadsheet Elf** passive wave income, **Lucky Lentil** bonus marks, and **Secret Santa Jackpot**.
+2. **Holiday Credit Card (`💳`)**: Borrow `+120€` or `+250€` up to `600€` max debt. At the end of each wave, compound interest (`15%` base, reduced by `-4%` / `-5%` / `-8%` per Spreadsheet Elf down to `3%` min) is deducted from Budget (unpaid amounts roll into debt!).
+3. **Social Battery (`⚡`)**: Combat towers spend battery per shot. At `0%`, they enter ***"Hiding in the Bathroom" (`WC!`)*** burnout (`-50%` fire rate) until recharged to `40%+` by:
+   - **Forralt Bor Stall** passive aura (and `Cozy Recharge Lounge` prevents burnout completely!)
+   - **Antler Golden Retriever** cuddle pulses
+   - **☕ Pep Talk (`15€`)** quick boost
+   - **🤗 Unexpected Hug** Miracle (`+50%` to all towers)
+   - Between-wave rest (`+25%` to all towers)
+4. **Holiday Spirit (`✨ 0–100`)**: Earned from soothing stressors, **Lucky Lentil** marks, and **Antler Puppy** waves/pulses. Spent on **4 Miracle Ultimates** (`Q`, `W`, `E`, `R`).
 
-## 3. Logical Coordinates & DPR Scaling
+## 4. All 8 Towers & Dual Tier-3 Specializations (`src/data/towers.ts`)
+Each tower upgrades Lv. 1 → Lv. 2 → choice of **Tier-3A** or **Tier-3B**, allowing genuinely different strategies on every run (slow vs raw AoE, speed overdrive vs burnout immunity, income wizard vs stapler defender, chain count vs stun, sniper burst vs aura silence, piercing length vs caramel DoT, jackpot farming vs 3-shot barrage).
 
-The game world always runs on a fixed logical grid of **`960 × 600`** units regardless of screen size:
-- Canvas CSS scales smoothly to fit any laptop or tablet viewport (`aspect-ratio: 960 / 600`).
-- Rendering multiplies transforms by `devicePixelRatio` (capped at `2`) so lines, text, and snow stay razor-sharp on Retina displays.
-- Click/hover coordinates map cleanly from screen pixels back to logical `(x, y)` using `getBoundingClientRect()`.
-
-## 4. Production Hosting: Express + Cloud Run (`--no-build`)
-
-Instead of shipping a heavy `Dockerfile` or complex build pipeline:
-- Vite compiles `src/` into a tiny static bundle inside `dist/` (~296 KB uncompressed, ~87 KB gzipped).
-- `server.js` (Express) serves `dist/` with a SPA fallback and provides `GET /api/health` (and later, authenticated backend endpoints in Stage 7).
-- `.gcloudignore` excludes `src/`, `docs/`, `.git/`, and dev metadata while keeping `node_modules/`, `dist/`, `server.js`, and `package.json`.
-- Cloud Run runs `npm start` (`node server.js`) directly on the `nodejs24` runtime base image using `$PORT` (default `8080`), binding to `0.0.0.0` in Cloud Run and `127.0.0.1` locally.
-
-## 5. Folder Map (Stage 1)
-```
-bejgli-and-burnout/
-├── .firebaserc                 # Links active Google Cloud project (bejgli-burnout-td)
-├── .gcloudignore               # Keeps Cloud Run upload slim (~92 MB incl. node_modules)
-├── .gitignore                  # Keeps repo clean (no node_modules / dist)
-├── index.html                  # App entry & rounded storybook Google Fonts
-├── package.json                # Dependencies & scripts (dev, build, start)
-├── server.js                   # Express static + /api/health server
-├── tsconfig.json               # Strict TypeScript settings
-├── vite.config.ts              # Vite bundler config
-├── docs/                       # Engineering roadmap, architecture & stage logs
-└── src/
-    ├── main.tsx                # React mount point
-    ├── App.tsx                 # Wires RAF game loop, input, engine, renderer & UI
-    ├── types/game.ts           # Shared TypeScript contracts
-    ├── data/
-    │   ├── comedy.ts           # 3 Comedy Modes & global quip banks
-    │   ├── towers.ts           # Tower definitions (3 starters × 3 upgrade levels)
-    │   ├── enemies.ts          # Enemy & Boss definitions
-    │   └── stages.ts           # Stage 1 map geometry, 14 build pads & 15 waves
-    ├── engine/GameEngine.ts    # Pure fixed-timestep simulation
-    ├── renderer/StorybookRenderer.ts  # 2D vector illustration renderer
-    ├── styles/theme.css        # Cozy parchment/pine/mulled-wine CSS theme
-    └── components/
-        ├── TitleScreen.tsx     # Comedy mode picker + Stage 1 launcher
-        ├── GameHud.tsx         # Budget, Sanity, Wave, Speed, Pause, Send Wave
-        ├── TowerPanel.tsx      # Build cards + Selected Tower inspector
-        └── EndModal.tsx        # Victory / Burnout summary modal
-```
+## 5. Production Hosting: Express + Cloud Run (`--no-build`)
+- Vite compiles `src/` into `dist/` (~103 KB gzipped JS, ~3.2 KB gzipped CSS).
+- `.gcloudignore` anchors all root-only rules (`/src/`, `/docs/`, `/index.html`, etc.) so `node_modules/` internals and `dist/index.html` are always uploaded cleanly.
+- Pre-deploy verification checks `gcloud meta list-files-for-upload` and post-deploy checks `/api/health`, `/`, and both `/assets/*` bundles.

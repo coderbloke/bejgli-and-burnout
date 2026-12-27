@@ -17,8 +17,8 @@ export const WALKER_DEFS: Record<WalkerType, WalkerDef> = {
       hu: 'Egy picike, elveszett szőrgombóc kölcsönkért sálban. A tornyok sosem bántják — kattints a 👋 jelre!',
     },
     perks: [
-      { en: 'Greet: +10✨ Spirit & cures nearest burnout', hu: 'Köszöntés: +10✨ Lélek + gyógyítja a legközelebbi kiégést' },
-      { en: 'Safe Arrival: +1❤️ Sanity & +8✨ Spirit', hu: 'Hazaérkezés: +1❤️ Józan Ész és +8✨ Lélek' },
+      { en: 'Greet: +10✨ Spirit & cures nearest burnout', hu: 'Köszöntés: +10✨ Varázs + gyógyítja a legközelebbi kiégést' },
+      { en: 'Safe Arrival: +1❤️ Sanity & +8✨ Spirit', hu: 'Hazaérkezés: +1❤️ Józan Ész és +8✨ Varázs' },
     ],
     icon: '🐾',
     speed: 48,
@@ -71,7 +71,7 @@ export const WALKER_DEFS: Record<WalkerType, WalkerDef> = {
     },
     perks: [
       { en: 'Greet: +35%⚡ Battery & cures ALL burnout', hu: 'Köszöntés: +35%⚡ Akksi és MINDEN kiégést gyógyít' },
-      { en: 'Safe Arrival: +12✨ Spirit & +20%⚡ all towers', hu: 'Hazaérkezés: +12✨ Lélek és +20%⚡ mindenkinek' },
+      { en: 'Safe Arrival: +12✨ Spirit & +20%⚡ all towers', hu: 'Hazaérkezés: +12✨ Varázs és +20%⚡ mindenkinek' },
     ],
     icon: '🎶',
     speed: 42,
@@ -177,7 +177,7 @@ export const WALKER_DEFS: Record<WalkerType, WalkerDef> = {
     },
     perks: [
       { en: 'Greet: +45€ Budget & -5s Miracle CDs', hu: 'Köszöntés: +45€ és -5 mp minden Csodán' },
-      { en: 'Safe Arrival: +55€ Budget & +10✨ Spirit', hu: 'Hazaérkezés: +55€ és +10✨ Lélek' },
+      { en: 'Safe Arrival: +55€ Budget & +10✨ Spirit', hu: 'Hazaérkezés: +55€ és +10✨ Varázs' },
     ],
     icon: '🎅',
     speed: 52,
@@ -229,8 +229,8 @@ export const WALKER_DEFS: Record<WalkerType, WalkerDef> = {
       hu: 'Az újévi szerencse jelképe! Érintsd meg a fényes aranygombját, hogy csökkenjen a tartozásod.',
     },
     perks: [
-      { en: 'Greet: +30€, -30€ Card Debt & +12✨ Spirit', hu: 'Köszöntés: +30€, -30€ tartozás, +12✨ Lélek' },
-      { en: 'Safe Arrival: +75€ Budget & +15✨ Spirit', hu: 'Hazaérkezés: +75€ és +15✨ Lélek' },
+      { en: 'Greet: +30€, -30€ Card Debt & +12✨ Spirit', hu: 'Köszöntés: +30€, -30€ tartozás, +12✨ Varázs' },
+      { en: 'Safe Arrival: +75€ Budget & +15✨ Spirit', hu: 'Hazaérkezés: +75€ és +15✨ Varázs' },
     ],
     icon: '🎩',
     speed: 46,

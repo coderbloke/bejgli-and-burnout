@@ -187,6 +187,8 @@ export class GameEngine {
 
   private idCounter = 1;
   private smokeCooldown = 0;
+  private finaleFireworkTimer = 0;
+  midnightCountdown: number | null = null;
   private onSnapshot?: (snap: GameSnapshot) => void;
   private snapshotAccum = 0;
 
@@ -348,6 +350,8 @@ export class GameEngine {
     this.selectedBuildType = 'bejgli_oven';
     this.selectedTowerId = null;
     this.selectedUnit = null;
+    this.midnightCountdown = null;
+    this.finaleFireworkTimer = 0;
     this.stats = this.createInitialStats(this.stage);
     this.endMessage = '';
     this.showBanner(t(this.language, 'bannerStart'), 'warm', 6.5);
@@ -370,6 +374,8 @@ export class GameEngine {
     this.selectedBuildType = null;
     this.selectedTowerId = null;
     this.selectedUnit = null;
+    this.midnightCountdown = null;
+    this.finaleFireworkTimer = 0;
     this.emitSnapshot(true);
   }
 
@@ -1064,6 +1070,16 @@ export class GameEngine {
       }
     }
 
+    if (this.phase === 'victory' && this.stage.theme === 'szilveszter_square') {
+      this.finaleFireworkTimer -= dt;
+      if (this.finaleFireworkTimer <= 0) {
+        this.spawnFinaleFirework();
+        this.finaleFireworkTimer = 0.55 + Math.random() * 0.45;
+      }
+      this.updatePulseRings(dt);
+      this.updateEffectParticles(dt);
+    }
+
     if (this.phase !== 'playing' || this.paused || this.modalPaused || this.activeDilemma) {
       this.snapshotAccum += dt;
       if (this.snapshotAccum >= 0.2) {
@@ -1112,6 +1128,15 @@ export class GameEngine {
     this.updateFloatingTexts(dt); // float texts also stay readable at real-time speed!
     this.updateEffectParticles(simDt);
 
+    // Szilveszter Midnight Countdown tracks final boss HP from 10 down to 1!
+    if (this.stage.theme === 'szilveszter_square' && this.wave >= this.stage.waves.length) {
+      const clockBoss = this.enemies.find((e) => e.type === 'midnight_clock_boss');
+      if (clockBoss) {
+        const ratio = Math.max(0, Math.min(1, clockBoss.hp / Math.max(1, clockBoss.maxHp)));
+        this.midnightCountdown = Math.max(1, Math.min(10, Math.ceil(ratio * 10)));
+      }
+    }
+
     if (this.waveActive && this.pendingSpawns.length === 0 && this.enemies.length === 0) {
       this.completeWave();
     }
@@ -1129,6 +1154,28 @@ export class GameEngine {
     const card = pool[Math.floor(Math.random() * pool.length)];
     this.seenDilemmaIds.add(card.id);
     return card;
+  }
+
+  private spawnFinaleFirework(): void {
+    const fx = 120 + Math.random() * (LOGICAL_WIDTH - 240);
+    const fy = 80 + Math.random() * 290;
+    const color = RAINBOW_COLORS[Math.floor(Math.random() * RAINBOW_COLORS.length)];
+    this.pulseRings.push({
+      x: fx, y: fy, radius: 8, maxRadius: 72 + Math.random() * 38,
+      life: 0.9, maxLife: 0.9, color, kind: 'firework',
+    });
+    for (let i = 0; i < 20; i++) {
+      const ang = (Math.PI * 2 * i) / 20 + Math.random() * 0.2;
+      const spd = 45 + Math.random() * 115;
+      this.particles.push({
+        x: fx, y: fy,
+        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+        radius: 3 + Math.random() * 2.5,
+        color: RAINBOW_COLORS[(i + Math.floor(Math.random() * 3)) % RAINBOW_COLORS.length],
+        life: 0.95 + Math.random() * 0.35, maxLife: 1.3,
+        kind: i % 3 === 0 ? 'spark' : 'confetti',
+      });
+    }
   }
 
   private completeWave(): void {
@@ -1199,6 +1246,11 @@ export class GameEngine {
       if (this.stage.stageNumber >= this.unlockedStageNumber && this.unlockedStageNumber < STAGES.length) {
         this.unlockedStageNumber = this.stage.stageNumber + 1;
         saveUnlockedStage(this.unlockedStageNumber);
+      }
+      if (this.stage.theme === 'szilveszter_square') {
+        this.midnightCountdown = 0;
+        for (let f = 0; f < 5; f++) this.spawnFinaleFirework();
+        this.finaleFireworkTimer = 0.45;
       }
       this.endMessage = pickLine(this.comedyMode, VICTORY_COPY, this.language);
       this.spawnCelebrationConfetti();
@@ -2056,6 +2108,8 @@ export class GameEngine {
             maxHp: boss.maxHp,
           }
         : null,
+      midnightCountdown: this.midnightCountdown,
+      isFinalCampaignStage: this.stage.stageNumber === STAGES.length,
       stats: { ...this.stats, sanityRemaining: this.sanity },
       sellRefundRatio: SELL_REFUND_RATIO,
       pepTalkCost: PEP_TALK_COST,

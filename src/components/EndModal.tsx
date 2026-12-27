@@ -12,16 +12,27 @@ interface EndModalProps {
 export function EndModal({ snap, message, onReplay, onNextStage, onTitle }: EndModalProps) {
   const victory = snap.phase === 'victory';
   const lang = snap.language;
+  const finaleVictory = victory && snap.isFinalCampaignStage;
 
   return (
     <div className="modal-backdrop">
       <div className="modal-card">
         <h2 className={`modal-title ${victory ? 'victory' : ''}`}>
-          {victory
-            ? `🎉 ${lang === 'hu' ? `${snap.stageNumber}. pálya túlélve!` : `Stage ${snap.stageNumber} Survived!`}`
-            : t(lang, 'burnoutTitle')}
+          {finaleVictory
+            ? lang === 'hu'
+              ? '🎆 00:00 Boldog Új Évet! Kampány teljesítve!'
+              : '🎆 00:00 Happy New Year! Campaign Complete!'
+            : victory
+              ? `🎉 ${lang === 'hu' ? `${snap.stageNumber}. pálya túlélve!` : `Stage ${snap.stageNumber} Survived!`}`
+              : t(lang, 'burnoutTitle')}
         </h2>
-        <p className="modal-copy">{message}</p>
+        <p className="modal-copy">
+          {finaleVictory
+            ? lang === 'hu'
+              ? 'Túlélted az egész novemberi plázát, a karácsonyi rohanást és a szilveszteri éjféli káoszt — józan ésszel és egy meleg tál lencsével!'
+              : 'You survived the premature malls, the advent queues, the family debates, and the midnight fireworks — with your sanity intact!'
+            : message}
+        </p>
 
         <div className="end-stats-grid" style={{ gridTemplateColumns: 'repeat(4, 1fr)' }}>
           <div className="end-stat">

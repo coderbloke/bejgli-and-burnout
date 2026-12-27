@@ -76,7 +76,7 @@ export const VICTORY_COPY: LocalizedComedyLines = {
       'The parking lot is quiet, the fairy lights are untangled (mostly), and your sanity made it home in one piece.',
     ],
     hu: [
-      'Túlélted a korai plázát! A boát visszakerült a dobozba… december 1-jéig. Dőlj hátra egy meleg forralt borral!',
+      'Túlélted a korai plázát! A girland visszakerült a dobozba… december 1-jéig. Dőlj hátra egy meleg forralt borral!',
       'Csendes a parkoló, a fényfüzér majdnem ki van bogozva, és a józan eszed is egyben hazaért.',
     ],
   },

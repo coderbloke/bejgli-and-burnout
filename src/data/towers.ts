@@ -17,7 +17,7 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
     name: { en: "Granny's Bejgli Oven", hu: 'Nagyi Bejglisütője' },
     shortName: { en: 'Bejgli Oven', hu: 'Bejglisütő' },
     hotkey: '1',
-    role: { en: 'Splash AoE + Slow', hu: 'Területi + Lassítás' },
+    role: { en: 'Exploding Area + Slow', hu: 'Területi sebzés + Lassítás' },
     accent: '#c85a32',
     icon: '🥖',
     targetMode: 'first',
@@ -34,8 +34,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         slowFactor: 0.3,
         slowDuration: 2.1,
         summary: {
-          en: 'Warm pastry splash slows crowds by 30%.',
-          hu: 'Meleg sütirobbanás, 30%-kal lassít.',
+          en: 'Throws warm pastry that damages a group and slows them by 30%.',
+          hu: 'Meleg sütit dob: területen sebez egy csoportot, és 30%-kal lassít.',
         },
       },
       {
@@ -49,8 +49,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         slowFactor: 0.38,
         slowDuration: 2.4,
         summary: {
-          en: 'Extra-rich filling: 38% food-coma slow.',
-          hu: 'Dupla töltelék: 38% kajakóma-lassítás.',
+          en: 'Bigger, richer pastry explosion: higher area damage & 38% slow.',
+          hu: 'Nagyobb sütirobbanás: erősebb területi sebzés és 38% lassítás.',
         },
       },
     ],
@@ -68,8 +68,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         slowFactor: 0.58,
         slowDuration: 3.4,
         summary: {
-          en: 'Huge poppy-seed cloud: 58% mega-slow!',
-          hu: 'Óriási mákfelhő: 58%-os szuper-lassítás!',
+          en: 'Huge poppy-seed blast slows crowds by 58% for 3.4s!',
+          hu: 'Óriási mákfelhő: nagy területen 58%-kal lassít 3.4 mp-ig!',
         },
       },
       {
@@ -85,8 +85,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         slowFactor: 0.38,
         slowDuration: 2.2,
         summary: {
-          en: 'Dense walnut artillery for massive AoE dmg!',
-          hu: 'Sűrű diós tüzérség brutális területi sebzéssel!',
+          en: 'Dense walnut artillery dealing massive explosion damage to groups!',
+          hu: 'Sűrű diós bombák: hatalmas robbanósebzés az egész csoportra!',
         },
       },
     ],
@@ -111,7 +111,7 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
     name: { en: 'Forralt Bor Stall', hu: 'Forralt Boros Bódé' },
     shortName: { en: 'Forralt Bor', hu: 'Forralt Bor' },
     hotkey: '2',
-    role: { en: 'Speed + Battery Aura', hu: 'Tempó + Akksi Aura' },
+    role: { en: 'Support Aura (No Attack)', hu: 'Segítő aura (nem támad)' },
     accent: '#9b2c3b',
     icon: '🍷',
     targetMode: 'aura',
@@ -128,8 +128,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         buffRange: 0.1,
         batteryRechargePerSec: 6,
         summary: {
-          en: '+22% rate, +10% range, +6/s battery aura.',
-          hu: '+22% tempó, +10% táv, +6/mp akksi aura.',
+          en: 'Support stall (no attack). Boosts nearby towers: +22% speed, +10% range, +6%⚡/s battery.',
+          hu: 'Segítő bódé (nem lő). Szomszédoknak: +22% sebesség, +10% hatótáv, +6%⚡/mp akksitöltés.',
         },
       },
       {
@@ -143,8 +143,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         buffRange: 0.16,
         batteryRechargePerSec: 10,
         summary: {
-          en: '+34% rate, +16% range, +10/s battery aura.',
-          hu: '+34% tempó, +16% táv, +10/mp akksi aura.',
+          en: 'Stronger support aura: +34% speed, +16% range, +10%⚡/s battery recharge.',
+          hu: 'Erősebb segítő aura: +34% sebesség, +16% hatótáv, +10%⚡/mp akksitöltés.',
         },
       },
     ],
@@ -162,8 +162,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         buffRange: 0.25,
         batteryRechargePerSec: 10,
         summary: {
-          en: '+55% fire rate & +25% range overdrive!',
-          hu: '+55% tempó és +25% hatótáv turbó!',
+          en: 'Overdrive aura: nearby towers get +55% attack speed & +25% range!',
+          hu: 'Turbó aura: a szomszédos tornyok +55% tempót és +25% hatótávot kapnak!',
         },
       },
       {
@@ -180,8 +180,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         batteryRechargePerSec: 18,
         preventsBurnout: true,
         summary: {
-          en: '+18/s recharge & PREVENTS burnout nearby!',
-          hu: '+18/mp töltés, és MEGAKADÁLYOZZA a kiégést!',
+          en: 'Recharges +18%⚡/s and STOPS nearby towers from ever burning out (no WC!)!',
+          hu: '+18%⚡/mp töltés, és a közeli tornyok SOSEM égnek ki (nincs több WC!)!',
         },
       },
     ],
@@ -206,7 +206,7 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
     name: { en: 'Antler Golden Retriever', hu: 'Agancsos Golden Retriever' },
     shortName: { en: 'Antler Pup', hu: 'Agancsos Kutyi' },
     hotkey: '3',
-    role: { en: 'Heal Burnout + Calm Pulse', hu: 'Kiégés-gyógyítás + Spirit' },
+    role: { en: 'Area Pulse + Tower Heal', hu: 'Kör-sebzés + Torony-töltő' },
     accent: '#d99b26',
     icon: '🐶',
     targetMode: 'pulse',
@@ -223,8 +223,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         waveSpiritGain: 2,
         silenceSpeed: true,
         summary: {
-          en: 'Cuddle pulse heals burnout & calms speed auras.',
-          hu: 'Ölelés-hullám: gyógyítja a kiégést és nyugtat.',
+          en: 'Shockwave hurts nearby enemies, disables enemy auras, refills neighbor towers (+12%⚡, cures WC!), & gives +2✨ Spirit/wave.',
+          hu: 'Körhullámmal sebzi a közelieket, némítja a főnök auráját, +12%⚡-tal tölti a szomszéd tornyokat (kiveszi a WC!-ből) és +2✨ Varázst ad hullámonként.',
         },
       },
       {
@@ -238,8 +238,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         waveSpiritGain: 4,
         silenceSpeed: true,
         summary: {
-          en: 'Bigger wag: +18 battery, +4 Spirit/wave.',
-          hu: 'Nagyobb farokcsóválás: +18 akksi, +4 Lélek/hullám.',
+          en: 'Stronger wag pulse: higher dmg, +18%⚡ tower recharge (cures WC!), & +4✨ Spirit/wave (fuels Q/W/E/R Miracles).',
+          hu: 'Erősebb hullám: nagyobb sebzés, +18%⚡ toronytöltés (WC! ellen), és +4✨ Varázs/hullám (Q/W/E/R Csodákhoz).',
         },
       },
     ],
@@ -258,8 +258,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         waveSpiritGain: 6,
         silenceSpeed: true,
         summary: {
-          en: '+26 battery cure & +4 Spirit per combat pulse!',
-          hu: '+26 akksi gyógyítás és +4 Lélek minden hullámban!',
+          en: 'Huge healing aura: +26%⚡ recharge per pulse, +4✨ Spirit per enemy hit, & +6✨ Spirit/wave for Miracles!',
+          hu: 'Óriási gyógyító hullám: +26%⚡ töltés impulzusonként, +4✨ Varázs ha eltalál valakit, +6✨/hullám Csodákhoz!',
         },
       },
       {
@@ -277,8 +277,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         waveSpiritGain: 4,
         silenceSpeed: true,
         summary: {
-          en: 'Fast shockwave: heavy calm dmg + 40% slow!',
-          hu: 'Gyors cukisághullám: nagy sebzés + 40% lassítás!',
+          en: 'Fast combat shockwave: heavy area dmg, 40% slow, & +18%⚡ tower recharge!',
+          hu: 'Gyors harci hullám: erős kör-sebzés, 40% lassítás, és +18%⚡ toronytöltés!',
         },
       },
     ],
@@ -303,7 +303,7 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
     name: { en: 'Spreadsheet Elf', hu: 'Táblázatkezelő Manó' },
     shortName: { en: 'Budget Elf', hu: 'Excel Manó' },
     hotkey: '4',
-    role: { en: '€ Income + Low Interest', hu: '€ Bevétel + Kamatcsökkentő' },
+    role: { en: '€ Income + Card Discount', hu: '€ Bevétel + Kamatcsökkentő' },
     accent: '#2d6a4f',
     icon: '📊',
     targetMode: 'aura',
@@ -320,8 +320,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         buffRange: 0.12,
         interestReduction: 0.04,
         summary: {
-          en: '+22€/wave, +12% range aura, -4% card interest.',
-          hu: '+22€/hullám, +12% táv aura, -4% kártyakamat.',
+          en: 'Passive support (no attack). Earns +22€/wave, gives +12% range to nearby towers, & cuts Credit Card interest by 4%.',
+          hu: 'Segítő torony (nem lő). +22€/hullám bevétel, +12% hatótáv a szomszédoknak, és -4% hitelkártya-kamat.',
         },
       },
       {
@@ -335,8 +335,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         buffRange: 0.18,
         interestReduction: 0.05,
         summary: {
-          en: '+38€/wave, +18% range aura, -5% card interest.',
-          hu: '+38€/hullám, +18% táv aura, -5% kártyakamat.',
+          en: 'Bigger budget boost: +38€/wave, +18% range aura, & -5% Credit Card interest.',
+          hu: 'Nagyobb pénzügyi bónusz: +38€/hullám, +18% hatótáv aura, és -5% hitelkártya-kamat.',
         },
       },
     ],
@@ -354,8 +354,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         buffRange: 0.18,
         interestReduction: 0.08,
         summary: {
-          en: '+68€/wave & -8% Credit Card interest!',
-          hu: '+68€/hullám és -8% hitelkártya-kamat!',
+          en: 'Pure economy powerhouse: +68€ after every wave & -8% Credit Card interest!',
+          hu: 'Gazdasági bajnok: +68€ minden hullám végén és -8% hitelkártya-kamat!',
         },
       },
       {
@@ -371,8 +371,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         buffRange: 0.28,
         interestReduction: 0.05,
         summary: {
-          en: '+28% range aura & fires quick stapler darts!',
-          hu: '+28% hatótáv aura + gyors tűzőgép lövedékek!',
+          en: '+28% range aura, +38€/wave, AND fires rapid stapler darts at enemies!',
+          hu: '+28% hatótáv aura, +38€/hullám, ÉS gyors tűzőgép-lövedékekkel támad!',
         },
       },
     ],
@@ -397,7 +397,7 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
     name: { en: 'Tangled Fairy-Light Tesla', hu: 'Fényfüzér Tesla' },
     shortName: { en: 'Fairy Tesla', hu: 'Fényfüzér' },
     hotkey: '5',
-    role: { en: 'Fast Chain Lightning', hu: 'Gyors Lánckisülés' },
+    role: { en: 'Chain Lightning (Multi-Hit)', hu: 'Láncvillám (több célpont)' },
     accent: '#2b6cb0',
     icon: '✨',
     targetMode: 'first',
@@ -413,8 +413,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         chainCount: 2,
         chainRange: 105,
         summary: {
-          en: 'Quick static arcs chain across 2 stressors.',
-          hu: 'Gyors kisülés 2 célpont közt ugrál.',
+          en: 'Fast electric bolt that jumps between 2 nearby enemies.',
+          hu: 'Gyors áramütés, amely 2 közeli ellenség között ugrik át.',
         },
       },
       {
@@ -427,8 +427,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         chainCount: 3,
         chainRange: 120,
         summary: {
-          en: 'Chains across 3 targets with faster zaps.',
-          hu: '3 célpont közt ugrál, gyorsabb ütemben.',
+          en: 'Faster bolts jump across 3 enemies at once.',
+          hu: 'Gyorsabb kisülések: egyszerre 3 ellenségen ugrálnak át.',
         },
       },
     ],
@@ -445,8 +445,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         chainCount: 6,
         chainRange: 150,
         summary: {
-          en: 'Chains wildly across 6 stressors at once!',
-          hu: 'Egyszerre 6 stresszort csap meg láncban!',
+          en: 'Wild lightning chains across 6 enemies at once — shreds swarms!',
+          hu: 'Egyszerre 6 ellenségen pattog végig a villám — imádja a tömeget!',
         },
       },
       {
@@ -462,8 +462,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         chainRange: 132,
         stunDuration: 0.55,
         summary: {
-          en: 'High voltage zaps that STUN for 0.55s!',
-          hu: 'Nagyfeszültség + 0.55 mp bénítás!',
+          en: 'High-voltage zaps that briefly STUN 3 enemies for 0.55s!',
+          hu: 'Nagyfeszültség: 0.55 mp-re lebénít egyszerre 3 ellenséget!',
         },
       },
     ],
@@ -488,7 +488,7 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
     name: { en: 'Sarcastic Polite-Smile Turret', hu: 'Udvarias Mosoly Löveg' },
     shortName: { en: 'Polite Smile', hu: 'Udvarias Mosoly' },
     hotkey: '6',
-    role: { en: 'Sniper vs Boss/Tanks', hu: 'Mesterlövész Főnök Ellen' },
+    role: { en: 'Sniper vs Tanks & Bosses', hu: 'Mesterlövész (Főnök ellen)' },
     accent: '#6d597a',
     icon: '🙂',
     targetMode: 'strongest',
@@ -503,8 +503,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         batteryCost: 4.2,
         bossBonusMult: 1.5,
         summary: {
-          en: 'Long sniper targeting Strongest (1.5× vs tanks/boss).',
-          hu: 'Mesterlövész a legerősebbre (1.5× tank/főnök ellen).',
+          en: 'Long-range sniper targeting the toughest enemy (1.5× dmg vs tanks & bosses).',
+          hu: 'Nagy hatótávú mesterlövész: a legerősebb célpontot lövi (1.5× sebzés tank/főnök ellen).',
         },
       },
       {
@@ -516,8 +516,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         batteryCost: 4.0,
         bossBonusMult: 1.75,
         summary: {
-          en: 'Even colder politeness: 1.75× boss/tank damage.',
-          hu: 'Még hűvösebb mosoly: 1.75× tank/főnök sebzés.',
+          en: 'Stronger sniper shots dealing 1.75× damage to tanks & bosses.',
+          hu: 'Erősebb lövések: 1.75× sebzés tankok és főnökök ellen.',
         },
       },
     ],
@@ -533,8 +533,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         batteryCost: 4.2,
         bossBonusMult: 2.4,
         summary: {
-          en: 'Map-wide sniper dealing 2.4× vs Boss & tanks!',
-          hu: 'Pályaszintű löveg 2.4× főnök és tank ellen!',
+          en: 'Huge map-wide sniper dealing 2.4× damage vs tanks & bosses!',
+          hu: 'Hatalmas hatótáv: 2.4× sebzés tankok és főnökök ellen!',
         },
       },
       {
@@ -551,8 +551,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         slowFactor: 0.32,
         slowDuration: 4.0,
         summary: {
-          en: 'Fast snipes that SILENCE speed buffs & slow 32%!',
-          hu: 'Gyors lövés: ELNÉMÍTJA a gyorsítást + 32% lassítás!',
+          en: 'Fast snipes that SILENCE enemy auras (speed/battery drain) & slow 32%!',
+          hu: 'Gyors lövés: KIKAPCSOLJA az ellenség auráját + 32% lassítás!',
         },
       },
     ],
@@ -577,7 +577,7 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
     name: { en: 'Kürtőskalács Cannon', hu: 'Kürtőskalács Ágyú' },
     shortName: { en: 'Kürtős Cannon', hu: 'Kürtőskalács' },
     hotkey: '7',
-    role: { en: 'Piercing Cinnamon Roll', hu: 'Áthatoló Fahéj-tekercs' },
+    role: { en: 'Piercing Line Shot', hu: 'Sorban áthatoló lövés' },
     accent: '#bc6c25',
     icon: '🌀',
     targetMode: 'first',
@@ -592,8 +592,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         batteryCost: 3.2,
         pierceCount: 4,
         summary: {
-          en: 'Hot spiral pierces up to 4 stressors in a line.',
-          hu: 'Forró tekercs 4 ellenségen is áthatol sorban.',
+          en: 'Fires a hot cinnamon roll straight through up to 4 enemies in a line.',
+          hu: 'Forró kürtőskalácsot lő egyenesen át legfeljebb 4 sorban álló ellenségen.',
         },
       },
       {
@@ -605,8 +605,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         batteryCost: 3.2,
         pierceCount: 5,
         summary: {
-          en: 'Crispier glaze: pierces 5 enemies cleanly.',
-          hu: 'Ropogósabb cukormáz: 5 célponton hatol át.',
+          en: 'Faster, harder roll that pierces through up to 5 enemies.',
+          hu: 'Erősebb, gyorsabb tekercs: 5 ellenségen hatol át sorban.',
         },
       },
     ],
@@ -622,8 +622,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         batteryCost: 3.0,
         pierceCount: 8,
         summary: {
-          en: 'Wide flaming spiral pierces up to 8 enemies!',
-          hu: 'Óriás fahéj-tekercs 8 ellenségen megy át!',
+          en: 'Giant flaming spiral pierces up to 8 enemies in a straight line!',
+          hu: 'Óriási fahéj-tekercs: akár 8 ellenségen megy át egyenes vonalban!',
         },
       },
       {
@@ -641,8 +641,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         burnDps: 18,
         burnDuration: 3.0,
         summary: {
-          en: 'Sticky glaze slows 40% & burns 18 DPS!',
-          hu: 'Ragadós máz: 40% lassítás + 18/mp égés!',
+          en: 'Pierces 6 enemies, slows by 40%, AND burns them for 18 dmg/sec!',
+          hu: '6 ellenségen hatol át, 40%-kal lassít, ÉS 18 sebzés/mp karamell égést okoz!',
         },
       },
     ],
@@ -667,7 +667,7 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
     name: { en: 'Lucky Lentil Mortar', hu: 'Szerencselencse-mozsár' },
     shortName: { en: 'Lentil Mortar', hu: 'Lencsemozsár' },
     hotkey: '8',
-    role: { en: 'AoE + Bonus € & Spirit', hu: 'Területi + Extra € & Lélek' },
+    role: { en: 'Splash Dmg + € & ✨ Loot', hu: 'Robbanó + Extra € és ✨' },
     accent: '#b58318',
     icon: '🎆',
     targetMode: 'first',
@@ -684,8 +684,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         luckyBonusRatio: 0.25,
         luckySpiritBonus: 2,
         summary: {
-          en: 'AoE confetti marks targets: +25% € & +2 Spirit!',
-          hu: 'Konfetti-lencse jelöl: +25% € és +2 Lélek!',
+          en: 'Explodes in an area and adds Lucky Mark: defeated marked foes drop +25% € & +2✨ Spirit (for Miracles)!',
+          hu: 'Területen robbanó lövedék + Szerencsejel: ha a megjelölt ellenség kiesik, +25% €-t és +2✨ Varázst (Csodákhoz!) dob.',
         },
       },
       {
@@ -699,8 +699,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         luckyBonusRatio: 0.35,
         luckySpiritBonus: 2,
         summary: {
-          en: 'Bigger burst: marked targets grant +35% €!',
-          hu: 'Nagyobb robbanás: +35% € a megjelöltekből!',
+          en: 'Larger blast area & stronger Lucky Mark: defeated marked foes drop +35% € & +2✨ Spirit!',
+          hu: 'Nagyobb robbanás + jobb Szerencsejel: a megjelölt ellenségek +35% €-t és +2✨ Varázst adnak!',
         },
       },
     ],
@@ -718,8 +718,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         luckyBonusRatio: 0.55,
         luckySpiritBonus: 3,
         summary: {
-          en: 'Marked enemies drop +55% € & +3 Spirit!',
-          hu: 'A jelöltek +55% €-t és +3 Lelket adnak!',
+          en: 'Giant lucky explosion: defeated marked foes drop +55% € & +3✨ Spirit (for Miracles)!',
+          hu: 'Óriási szerencserobbanás: a megjelölt ellenségek +55% €-t és +3✨ Varázst adnak!',
         },
       },
       {
@@ -736,8 +736,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         luckyBonusRatio: 0.35,
         luckySpiritBonus: 2,
         summary: {
-          en: 'Fires 3 rapid bursts per volley for huge AoE!',
-          hu: '3 gyors lövés sorozatban brutális területre!',
+          en: 'Fires 3 rapid explosive bursts per volley with Lucky Mark (+35% € & +2✨ Spirit)!',
+          hu: '3 gyors robbanó lövés sorozatban + Szerencsejel (+35% € és +2✨ Varázs)!',
         },
       },
     ],

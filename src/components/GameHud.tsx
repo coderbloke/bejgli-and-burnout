@@ -12,6 +12,7 @@ interface GameHudProps {
   onSendWave: () => void;
   onOpenCredit: () => void;
   onOpenHelp: () => void;
+  onOpenFonts: () => void;
   onReturnTitle: () => void;
 }
 
@@ -24,6 +25,7 @@ export function GameHud({
   onSendWave,
   onOpenCredit,
   onOpenHelp,
+  onOpenFonts,
   onReturnTitle,
 }: GameHudProps) {
   return (
@@ -85,6 +87,14 @@ export function GameHud({
       </div>
 
       <div className="hud-controls">
+        <button
+          type="button"
+          className="ctrl-btn font-trigger"
+          onClick={onOpenFonts}
+          title={t(snap.language, 'fontModalTitle')}
+        >
+          Aa
+        </button>
         <button
           type="button"
           className="ctrl-btn help-trigger"

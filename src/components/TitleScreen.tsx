@@ -17,6 +17,7 @@ interface TitleScreenProps {
   onSelectStage: (stageId: string) => void;
   onToggleReviewerUnlock: (val: boolean) => void;
   onOpenHelp: () => void;
+  onOpenFonts: () => void;
   onStart: () => void;
 }
 
@@ -32,6 +33,7 @@ export function TitleScreen({
   onSelectStage,
   onToggleReviewerUnlock,
   onOpenHelp,
+  onOpenFonts,
   onStart,
 }: TitleScreenProps) {
   const selectedStage = STAGES.find((s) => s.id === selectedStageId) ?? STAGES[0];
@@ -41,7 +43,10 @@ export function TitleScreen({
       <div className="title-card wide">
         <div className="title-top-row">
           <span className="title-kicker">{t(language, 'titleKicker')}</span>
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+            <button type="button" className="ctrl-btn font-trigger" onClick={onOpenFonts}>
+              Aa {t(language, 'fontBtnLabel')}
+            </button>
             <button type="button" className="ctrl-btn" onClick={onOpenHelp}>
               ❓ {t(language, 'helpBtnLabel')}
             </button>

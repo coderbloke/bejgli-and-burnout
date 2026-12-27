@@ -73,7 +73,10 @@ export const UI_STRINGS = {
   backToTitle: { en: '← Title', hu: '← Főmenü' },
   budgetTitle: { en: 'Holiday Budget', hu: 'Ünnepi Büdzsé' },
   sanityTitle: { en: 'Remaining Sanity', hu: 'Maradék Józan Ész' },
-  spiritTitle: { en: 'Holiday Spirit (fuels Miracles)', hu: 'Ünnepi Lélek (Csodákhoz)' },
+  spiritTitle: {
+    en: 'Holiday Spirit (fuels Q/W/E/R Miracles)',
+    hu: 'Ünnepi Varázs (Q/W/E/R Csodákhoz)',
+  },
   creditBtn: { en: 'Card', hu: 'Kártya' },
   waveLabel: { en: 'Wave', hu: 'Hullám' },
   readyLot: { en: 'Ready in the Parking Lot', hu: 'Rajtra kész a parkolóban' },
@@ -172,8 +175,8 @@ export const UI_STRINGS = {
   fxExtraWalker: { en: 'Extra friend', hu: 'Extra barát' },
   fxMiracleCd: { en: 'Miracle CDs', hu: 'Csoda újratöltés' },
   titleKicker: {
-    en: 'Holiday Calendar · Stages 1–5 · v0.4',
-    hu: 'Ünnepi Naptár · 1–5. pálya · v0.4',
+    en: 'Holiday Calendar · Stages 1–10 · v0.5',
+    hu: 'Ünnepi Naptár · 1–10. pálya · v0.5',
   },
   stageSelectHeading: {
     en: 'Select Holiday Stage',
@@ -195,7 +198,24 @@ export const UI_STRINGS = {
   helpTabBasics: { en: 'TD 101', hu: 'Alapok' },
   helpTabResources: { en: 'Resources', hu: 'Erőforrások' },
   helpTabStats: { en: 'Stats & Perks', hu: 'Statok és Jelek' },
+  helpTabTowers: { en: 'Towers', hu: 'Tornyok' },
   helpTabFriends: { en: 'Friends & Keys', hu: 'Barátok és Gombok' },
+  fontBtnLabel: { en: 'Fonts', hu: 'Betűk' },
+  fontModalTitle: {
+    en: 'Font Showcase (Ő ő Ű ű Check)',
+    hu: 'Betűtípus-választó (Ő ő Ű ű teszt)',
+  },
+  fontModalSub: {
+    en: 'All 6 pairings natively include Hungarian Ő ő Ű ű glyphs! Tap any card to switch the entire game live.',
+    hu: 'Mind a 6 párosítás tartalmazza a magyar Ő ő Ű ű betűket! Koppints bármelyik kártyára az azonnali cseréhez.',
+  },
+  towerPreviewBadge: { en: 'Build Preview', hu: 'Építés előnézet' },
+  towerPreviewTapHint: {
+    en: 'Tap any glowing (+) pad on the map to build.',
+    hu: 'Koppints egy világító (+) helyre a pályán az építéshez.',
+  },
+  statHealBattery: { en: 'Heal ⚡', hu: 'Töltés ⚡' },
+  statLuckyLoot: { en: 'Lucky', hu: 'Szerencse' },
   inspectorIdleHint: {
     en: 'Tip: Click any enemy, boss, or waving friend on the road to inspect their perks & live stats.',
     hu: 'Tipp: Kattints bármelyik ellenségre, főnökre vagy integető barátra az úton, hogy lásd a képességeit!',
@@ -223,7 +243,7 @@ export const UI_STRINGS = {
   noDebt: { en: 'Debt-free! For now.', hu: 'Tartozásmentes! Egyelőre.' },
   notEnoughBudget: { en: 'Not enough €', hu: 'Nincs elég €' },
   cardMaxed: { en: 'Card limit reached!', hu: 'Hitelkeret betelt!' },
-  needSpirit: { en: 'Need Spirit', hu: 'Kell Lélek' },
+  needSpirit: { en: 'Need Spirit', hu: 'Kell Varázs' },
 } satisfies Record<string, LocalizedText>;
 
 export type UiStringKey = keyof typeof UI_STRINGS;

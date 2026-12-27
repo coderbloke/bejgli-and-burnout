@@ -7,7 +7,12 @@ export type StageTheme =
   | 'advent_market'
   | 'krampus_village'
   | 'office_party'
-  | 'parcel_hub';
+  | 'parcel_hub'
+  | 'kitchen_bakery'
+  | 'living_room_tree'
+  | 'xmas_eve_feast'
+  | 'twixmas_limbo'
+  | 'szilveszter_square';
 
 export type TowerType =
   | 'bejgli_oven'
@@ -52,7 +57,20 @@ export type EnemyType =
   | 'wooden_spoon_boss'
   | 'krampus_boss'
   | 'hr_karaoke_boss'
-  | 'flatpack_boss';
+  | 'flatpack_boss'
+  | 'cracked_bejgli'
+  | 'burnt_cookie'
+  | 'tangled_garland'
+  | 'nosy_relative'
+  | 'cold_halaszle'
+  | 'calendar_fog'
+  | 'couch_leftover'
+  | 'champagne_cork'
+  | 'kitchen_critic_boss'
+  | 'tilting_tree_boss'
+  | 'family_debate_boss'
+  | 'twixmas_void_boss'
+  | 'midnight_clock_boss';
 
 export type WalkerType =
   | 'stray_puppy'
@@ -508,6 +526,8 @@ export interface GameSnapshot {
     hp: number;
     maxHp: number;
   } | null;
+  midnightCountdown: number | null;
+  isFinalCampaignStage: boolean;
   stats: GameStats;
   sellRefundRatio: number;
   pepTalkCost: number;

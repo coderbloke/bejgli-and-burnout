@@ -1,4 +1,5 @@
 import { ENEMY_DEFS } from '../data/enemies';
+import { getActiveFontPreset } from '../data/fonts';
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH, PAD_RADIUS } from '../data/stages';
 import { getTowerStats, TOWER_DEFS } from '../data/towers';
 import { WALKER_DEFS } from '../data/walkers';
@@ -24,6 +25,16 @@ function drawRoundedRect(
 }
 
 export class StorybookRenderer {
+  private displayFont(weight: number, size: number): string {
+    const p = getActiveFontPreset();
+    return `${weight} ${size}px '${p.displayFamily}', ${p.displayFallback}`;
+  }
+
+  private bodyFont(weight: number, size: number): string {
+    const p = getActiveFontPreset();
+    return `${weight} ${size}px '${p.bodyFamily}', ${p.bodyFallback}`;
+  }
+
   private drawPineTree(ctx: CanvasRenderingContext2D, x: number, y: number, s = 1, lights = false, time = 0): void {
     ctx.save();
     ctx.translate(x, y);
@@ -99,7 +110,7 @@ export class StorybookRenderer {
     }
     ctx.globalAlpha = 1;
     ctx.fillStyle = '#fff9f0';
-    ctx.font = '700 8.5px Nunito, sans-serif';
+    ctx.font = this.bodyFont(700, 8.5);
     ctx.textAlign = 'center';
     ctx.fillText(label, x + w / 2, y + 6, w - 8);
     ctx.restore();
@@ -110,7 +121,7 @@ export class StorybookRenderer {
     ctx.fillStyle = bg;
     drawRoundedRect(ctx, x - w / 2, y, w, 20, 8); ctx.fill();
     ctx.fillStyle = '#fff8e8';
-    ctx.font = '700 9.5px Fredoka, sans-serif';
+    ctx.font = this.displayFont(700, 9.5);
     ctx.textAlign = 'center';
     ctx.fillText(text, x, y + 13.5, w - 8);
     ctx.restore();
@@ -133,13 +144,38 @@ export class StorybookRenderer {
       ctx.strokeStyle = '#d8f3dc'; ctx.lineWidth = 3; ctx.stroke();
       ctx.fillStyle = '#74c69d';
       drawRoundedRect(ctx, x + 18, y + 2, 48, 16, 4); ctx.fill();
-      ctx.fillStyle = '#081c15'; ctx.font = '800 10px Fredoka, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#081c15'; ctx.font = this.displayFont(800, 10); ctx.textAlign = 'center';
       ctx.fillText('EXIT', x + 42, y + 14);
-    } else if (engine.stage.theme === 'parcel_hub') {
+    } else if (engine.stage.theme === 'parcel_hub' || engine.stage.theme === 'living_room_tree') {
       // Wrapped Gift Tree Sanctuary
       this.drawPineTree(ctx, x + 42, y + 66, 1.55, true, engine.time);
       ctx.fillStyle = '#e63946'; ctx.fillRect(x + 12, y + 78, 22, 18);
       ctx.fillStyle = '#ffd166'; ctx.fillRect(x + 46, y + 76, 24, 20);
+    } else if (engine.stage.theme === 'kitchen_bakery') {
+      // Warm Bejgli Baking Oven Sanctuary
+      ctx.fillStyle = '#f5e6d3'; drawRoundedRect(ctx, x + 6, y + 20, 72, 76, 10); ctx.fill();
+      ctx.strokeStyle = '#6c4229'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.fillStyle = '#2b211a'; drawRoundedRect(ctx, x + 16, y + 36, 52, 42, 6); ctx.fill();
+      const glow = 0.72 + 0.25 * Math.sin(engine.time * 4);
+      ctx.fillStyle = `rgba(255, 169, 77, ${glow})`; drawRoundedRect(ctx, x + 22, y + 42, 40, 30, 5); ctx.fill();
+      ctx.fillStyle = '#c85a32'; ctx.beginPath(); ctx.ellipse(x + 42, y + 60, 14, 7, 0, 0, Math.PI * 2); ctx.fill();
+    } else if (engine.stage.theme === 'twixmas_limbo') {
+      // Cozy Pajama Couch / Dec 31st Gate
+      ctx.fillStyle = '#5f3dc4'; drawRoundedRect(ctx, x + 4, y + 36, 76, 52, 12); ctx.fill();
+      ctx.strokeStyle = '#d0bfff'; ctx.lineWidth = 2.2; ctx.stroke();
+      ctx.fillStyle = '#7950f2'; drawRoundedRect(ctx, x + 12, y + 52, 60, 26, 8); ctx.fill();
+      ctx.fillStyle = '#ffe066'; ctx.beginPath(); ctx.arc(x + 26, y + 50, 9, 0, Math.PI * 2); ctx.fill();
+    } else if (engine.stage.theme === 'szilveszter_square') {
+      // Midnight Clock Stage Sanctuary
+      ctx.fillStyle = '#1b263b'; drawRoundedRect(ctx, x + 4, y + 10, 76, 86, 12); ctx.fill();
+      ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = '#fff9db'; ctx.beginPath(); ctx.arc(x + 42, y + 48, 25, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#e6a82e'; ctx.lineWidth = 2.5; ctx.stroke();
+      const handAng = engine.midnightCountdown === 0 ? -Math.PI / 2 : -Math.PI / 2 - (engine.midnightCountdown ?? 10) * 0.08;
+      ctx.strokeStyle = '#1b263b'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(x + 42, y + 48); ctx.lineTo(x + 42, y + 28); ctx.stroke();
+      ctx.strokeStyle = '#c92a2a'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x + 42, y + 48); ctx.lineTo(x + 42 + Math.cos(handAng) * 19, y + 48 + Math.sin(handAng) * 19); ctx.stroke();
     } else {
       // Cozy Cottage / Pavilion
       ctx.fillStyle = '#8b453a'; ctx.fillRect(x + 54, y - 16, 16, 30);
@@ -173,6 +209,16 @@ export class StorybookRenderer {
       bgGrad.addColorStop(0, '#364958'); bgGrad.addColorStop(1, '#dde5ed');
     } else if (theme === 'parcel_hub') {
       bgGrad.addColorStop(0, '#25394a'); bgGrad.addColorStop(1, '#e6dcc8');
+    } else if (theme === 'kitchen_bakery') {
+      bgGrad.addColorStop(0, '#5a3921'); bgGrad.addColorStop(0.28, '#8d5b34'); bgGrad.addColorStop(1, '#f3e5d0');
+    } else if (theme === 'living_room_tree') {
+      bgGrad.addColorStop(0, '#1e352f'); bgGrad.addColorStop(0.3, '#2d4f43'); bgGrad.addColorStop(1, '#e9dfd1');
+    } else if (theme === 'xmas_eve_feast') {
+      bgGrad.addColorStop(0, '#3a1c28'); bgGrad.addColorStop(0.3, '#5c2c38'); bgGrad.addColorStop(1, '#efe1cf');
+    } else if (theme === 'twixmas_limbo') {
+      bgGrad.addColorStop(0, '#2b2442'); bgGrad.addColorStop(0.32, '#4a3d6e'); bgGrad.addColorStop(1, '#d8d2e6');
+    } else if (theme === 'szilveszter_square') {
+      bgGrad.addColorStop(0, '#0a0f24'); bgGrad.addColorStop(0.35, '#192347'); bgGrad.addColorStop(1, '#2f3d66');
     } else {
       bgGrad.addColorStop(0, '#1f3652'); bgGrad.addColorStop(0.28, '#2d4b6e'); bgGrad.addColorStop(1, '#dce7f3');
     }
@@ -216,6 +262,52 @@ export class StorybookRenderer {
       this.drawPineTree(ctx, 870, 145, 1.0, true, engine.time);
       this.drawPineTree(ctx, 60, 250, 0.9);
       this.drawPineTree(ctx, 60, 520, 0.9);
+    } else if (theme === 'kitchen_bakery') {
+      ctx.fillStyle = '#f2e4cf'; ctx.fillRect(0, 82, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+      ctx.fillStyle = 'rgba(139, 94, 52, 0.1)';
+      for (let gx = 0; gx < LOGICAL_WIDTH; gx += 48) {
+        for (let gy = 84; gy < LOGICAL_HEIGHT; gy += 48) {
+          if (((gx / 48) + (gy / 48)) % 2 === 0) ctx.fillRect(gx, gy, 48, 48);
+        }
+      }
+      this.drawBuilding(ctx, 125, 18, 180, 66, 'MÁKOS & DIÓS', '#9b2c3b', engine.time);
+      this.drawBuilding(ctx, 375, 18, 175, 66, 'BEJGLI BAR', '#bc6c25', engine.time + 1);
+      this.drawBuilding(ctx, 610, 18, 165, 66, 'PORCUKOR KFT.', '#2d6a4f', engine.time + 2);
+    } else if (theme === 'living_room_tree') {
+      ctx.fillStyle = '#e7dccb'; ctx.fillRect(0, 82, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+      this.drawBuilding(ctx, 150, 18, 170, 64, 'FÉNYFÜZÉR BOX', '#2b6cb0', engine.time);
+      this.drawBuilding(ctx, 395, 18, 180, 64, 'DÍSZDOBOZOK', '#9b2c3b', engine.time + 1.2);
+      this.drawBuilding(ctx, 635, 18, 160, 64, 'FENYŐTALP BT.', '#2d6a4f', engine.time + 2);
+      this.drawPineTree(ctx, 68, 160, 1.0, true, engine.time);
+      this.drawPineTree(ctx, 880, 145, 0.95, true, engine.time + 1);
+    } else if (theme === 'xmas_eve_feast') {
+      ctx.fillStyle = '#ebd9c5'; ctx.fillRect(0, 82, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+      this.drawBuilding(ctx, 125, 18, 175, 66, 'HALÁSZLÉ PULT', '#9b2c3b', engine.time);
+      this.drawBuilding(ctx, 365, 18, 185, 66, 'SZENTESTE ASZTAL', '#8b5e34', engine.time + 1);
+      this.drawBuilding(ctx, 610, 18, 170, 66, 'GYERTYAFÉNY', '#6d597a', engine.time + 2);
+      this.drawPineTree(ctx, 885, 155, 1.0, true, engine.time);
+      this.drawPineTree(ctx, 56, 520, 0.9, true, engine.time + 0.8);
+    } else if (theme === 'twixmas_limbo') {
+      ctx.fillStyle = '#d3cce3'; ctx.fillRect(0, 82, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+      this.drawBuilding(ctx, 130, 18, 180, 66, 'DEC 27? DEC 29?', '#5f3dc4', engine.time);
+      this.drawBuilding(ctx, 375, 18, 185, 66, 'MARADÉK HŰTŐ', '#3b5bdb', engine.time + 1);
+      this.drawBuilding(ctx, 625, 18, 170, 66, 'PIZSAMA ZÓNA', '#7048e8', engine.time + 2);
+      this.drawPineTree(ctx, 875, 140, 0.9, true, engine.time);
+    } else if (theme === 'szilveszter_square') {
+      // Twinkling festive night sky stars
+      for (let i = 0; i < 42; i++) {
+        const sx = (i * 97 + 23) % LOGICAL_WIDTH;
+        const sy = (i * 53 + 12) % 90;
+        ctx.fillStyle = i % 3 === 0 ? '#ffd43b' : '#ffffff';
+        ctx.globalAlpha = 0.4 + 0.55 * Math.sin(engine.time * 3.5 + i);
+        ctx.beginPath(); ctx.arc(sx, sy, i % 4 === 0 ? 2.2 : 1.3, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#243055'; ctx.fillRect(0, 86, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+      this.drawBuilding(ctx, 120, 20, 175, 64, 'BUÉK 2027 TÉR', '#9b2c3b', engine.time);
+      this.drawBuilding(ctx, 365, 18, 195, 66, 'LENCSE & PEZSGŐ', '#b58318', engine.time + 1);
+      this.drawBuilding(ctx, 620, 20, 175, 64, 'TŰZIJÁTÉK BÁZIS', '#364fc7', engine.time + 2);
+      this.drawPineTree(ctx, 880, 150, 0.95, true, engine.time);
     } else {
       ctx.fillStyle = '#e6eff8'; ctx.beginPath();
       ctx.moveTo(0, 88); ctx.quadraticCurveTo(260, 58, 520, 92); ctx.quadraticCurveTo(780, 120, LOGICAL_WIDTH, 82);
@@ -246,7 +338,12 @@ export class StorybookRenderer {
     ctx.strokeStyle =
       theme === 'advent_market' ? '#7a6354' :
       theme === 'office_party' ? '#64748b' :
-      theme === 'parcel_hub' ? '#6c5a49' : '#576574';
+      theme === 'parcel_hub' ? '#6c5a49' :
+      theme === 'kitchen_bakery' ? '#8c6a4a' :
+      theme === 'living_room_tree' ? '#6b705c' :
+      theme === 'xmas_eve_feast' ? '#7b4b54' :
+      theme === 'twixmas_limbo' ? '#5c5470' :
+      theme === 'szilveszter_square' ? '#3d4f7c' : '#576574';
     ctx.lineWidth = 46; ctx.stroke();
     ctx.setLineDash([16, 14]); strokePath();
     ctx.strokeStyle = 'rgba(255, 226, 150, 0.58)'; ctx.lineWidth = 2.5; ctx.stroke();
@@ -386,7 +483,7 @@ export class StorybookRenderer {
       const pulseY = Math.sin(engine.time * 7) * 2.5;
       ctx.save(); ctx.fillStyle = '#fff5f5'; ctx.strokeStyle = '#c92a2a'; ctx.lineWidth = 1.6;
       drawRoundedRect(ctx, tower.x - 19, tower.y - 49 + pulseY, 38, 16, 6); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#a61e4d'; ctx.font = '800 9px Nunito, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#a61e4d'; ctx.font = this.bodyFont(800, 9); ctx.textAlign = 'center';
       ctx.fillText(`🚽 ${t(engine.language, 'canvasBurnoutTag')}`, tower.x, tower.y - 37.5 + pulseY);
       ctx.restore();
     }
@@ -399,7 +496,7 @@ export class StorybookRenderer {
 
     if (tower.barkTimer > 0 && tower.barkText && !tower.burnedOut) {
       ctx.save();
-      ctx.font = '700 9.5px Nunito, sans-serif';
+      ctx.font = this.bodyFont(700, 9.5);
       const bw = Math.min(180, ctx.measureText(tower.barkText).width + 14);
       const bx = Math.max(bw / 2 + 4, Math.min(LOGICAL_WIDTH - bw / 2 - 4, tower.x));
       const by = tower.y - 48;
@@ -464,12 +561,12 @@ export class StorybookRenderer {
       ctx.fillStyle = e.hitFlash > 0.2 ? '#fff' : '#9b2c3b';
       ctx.beginPath(); ctx.moveTo(-11, -10); ctx.lineTo(11, -10); ctx.lineTo(8, 12); ctx.lineTo(-8, 12); ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#fff3bf'; ctx.fillRect(-13, -14, 26, 6);
-      ctx.fillStyle = '#fff'; ctx.font = '800 8px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('9€', 0, 5);
+      ctx.fillStyle = '#fff'; ctx.font = this.bodyFont(800, 8); ctx.textAlign = 'center'; ctx.fillText('9€', 0, 5);
     } else if (e.type === 'secret_santa_mug') {
       ctx.fillStyle = e.hitFlash > 0.2 ? '#fff' : '#e9ecef'; ctx.strokeStyle = '#495057'; ctx.lineWidth = 2.2;
       drawRoundedRect(ctx, -14, -14, 28, 28, 6); ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.arc(15, 0, 6, -Math.PI / 2, Math.PI / 2); ctx.stroke();
-      ctx.fillStyle = '#c1121f'; ctx.font = '800 9px Fredoka, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('#1', 0, 4);
+      ctx.fillStyle = '#c1121f'; ctx.font = this.displayFont(800, 9); ctx.textAlign = 'center'; ctx.fillText('#1', 0, 4);
     } else if (e.type === 'selfie_tourist') {
       ctx.fillStyle = e.hitFlash > 0.2 ? '#fff' : '#2a9d8f'; ctx.beginPath(); ctx.arc(0, 2, 13, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#fde2c4'; ctx.beginPath(); ctx.arc(0, -10, 8, 0, Math.PI * 2); ctx.fill();
@@ -486,18 +583,55 @@ export class StorybookRenderer {
       ctx.fillStyle = e.hitFlash > 0.2 ? '#fff' : '#7b2cbf'; drawRoundedRect(ctx, -16, -10, 32, 26, 12); ctx.fill();
       ctx.fillStyle = '#fcd5b5'; ctx.beginPath(); ctx.arc(0, -14, 9, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#fff3b0'; ctx.fillRect(10, -6, 12, 16);
+    } else if (e.type === 'cracked_bejgli') {
+      ctx.fillStyle = e.hitFlash > 0.2 ? '#fff' : '#b56e35'; ctx.strokeStyle = '#5c3317'; ctx.lineWidth = 2;
+      drawRoundedRect(ctx, -14, -9, 28, 18, 9); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#3b2110'; ctx.beginPath(); ctx.moveTo(-6, -8); ctx.lineTo(0, 0); ctx.lineTo(5, 8); ctx.stroke();
+    } else if (e.type === 'burnt_cookie') {
+      ctx.fillStyle = e.hitFlash > 0.2 ? '#fff' : '#3a2e2a';
+      ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ff922b'; ctx.beginPath(); ctx.arc(-3, -2, 2, 0, Math.PI * 2); ctx.arc(3, -2, 2, 0, Math.PI * 2); ctx.fill();
+    } else if (e.type === 'tangled_garland') {
+      ctx.fillStyle = e.hitFlash > 0.2 ? '#fff' : '#2f9e44'; ctx.strokeStyle = '#ffd43b'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#ff6b6b'; ctx.beginPath(); ctx.moveTo(-9, -6); ctx.lineTo(9, 6); ctx.moveTo(-8, 7); ctx.lineTo(8, -7); ctx.stroke();
+    } else if (e.type === 'nosy_relative') {
+      ctx.fillStyle = e.hitFlash > 0.2 ? '#fff' : '#7c4d69'; ctx.beginPath(); ctx.arc(0, 2, 15, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fde2c4'; ctx.beginPath(); ctx.arc(0, -10, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(-3.5, -10, 2.8, 0, Math.PI * 2); ctx.arc(3.5, -10, 2.8, 0, Math.PI * 2); ctx.stroke();
+    } else if (e.type === 'cold_halaszle') {
+      ctx.fillStyle = e.hitFlash > 0.2 ? '#fff' : '#868e96'; ctx.strokeStyle = '#343a40'; ctx.lineWidth = 2.2;
+      drawRoundedRect(ctx, -16, -9, 32, 22, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#c92a2a'; drawRoundedRect(ctx, -13, -12, 26, 7, 3); ctx.fill();
+    } else if (e.type === 'calendar_fog') {
+      ctx.fillStyle = e.hitFlash > 0.2 ? '#fff' : 'rgba(177, 151, 252, 0.85)';
+      ctx.beginPath(); ctx.arc(-6, 2, 10, 0, Math.PI * 2); ctx.arc(6, 2, 10, 0, Math.PI * 2); ctx.arc(0, -5, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#2b2442'; ctx.font = this.displayFont(700, 9); ctx.textAlign = 'center'; ctx.fillText('??', 0, 3);
+    } else if (e.type === 'couch_leftover') {
+      ctx.fillStyle = e.hitFlash > 0.2 ? '#fff' : '#f76707'; ctx.strokeStyle = '#a61e4d'; ctx.lineWidth = 2.2;
+      drawRoundedRect(ctx, -17, -12, 34, 24, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffe8cc'; drawRoundedRect(ctx, -19, -15, 38, 7, 3); ctx.fill();
+    } else if (e.type === 'champagne_cork') {
+      ctx.fillStyle = e.hitFlash > 0.2 ? '#fff' : '#d4a373'; ctx.strokeStyle = '#6c4830'; ctx.lineWidth = 1.6;
+      drawRoundedRect(ctx, -7, -10, 14, 18, 5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffd43b'; ctx.fillRect(-5, -4, 10, 4);
     } else if (e.isBoss) {
       const bossColor =
         e.type === 'pop_diva_boss' ? '#d00000' :
         e.type === 'wooden_spoon_boss' ? '#8b5e34' :
         e.type === 'krampus_boss' ? '#3d0c11' :
-        e.type === 'hr_karaoke_boss' ? '#5c3d99' : '#1d4ed8';
+        e.type === 'hr_karaoke_boss' ? '#5c3d99' :
+        e.type === 'kitchen_critic_boss' ? '#8c3b1c' :
+        e.type === 'tilting_tree_boss' ? '#1b4332' :
+        e.type === 'family_debate_boss' ? '#7b2cbf' :
+        e.type === 'twixmas_void_boss' ? '#3b2868' :
+        e.type === 'midnight_clock_boss' ? '#0b193d' : '#1d4ed8';
       ctx.fillStyle = e.hitFlash > 0.2 ? '#fff' : 'rgba(255, 224, 130, 0.35)';
       ctx.beginPath(); ctx.arc(0, 2, 31, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = e.hitFlash > 0.2 ? '#fff' : bossColor;
       drawRoundedRect(ctx, -22, -20, 44, 42, 14); ctx.fill();
       ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2.8; ctx.stroke();
-      ctx.font = '700 24px Fredoka, sans-serif'; ctx.textAlign = 'center';
+      ctx.font = this.displayFont(700, 24); ctx.textAlign = 'center';
       ctx.fillText(def.icon, 0, 8);
     }
 
@@ -518,7 +652,7 @@ export class StorybookRenderer {
 
     if (e.speechTimer > 0 && e.speechText) {
       ctx.save();
-      ctx.font = '700 10px Nunito, sans-serif';
+      ctx.font = this.bodyFont(700, 10);
       const bw = Math.min(168, ctx.measureText(e.speechText).width + 14);
       const sx = Math.max(bw / 2 + 4, Math.min(LOGICAL_WIDTH - bw / 2 - 4, e.x));
       const sy = by - 23;
@@ -555,14 +689,14 @@ export class StorybookRenderer {
     ctx.fillStyle = w.greeted ? '#d3f9d8' : '#fff9db';
     ctx.beginPath(); ctx.arc(0, 0, def.radius, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#2f9e44'; ctx.lineWidth = 1.8; ctx.stroke();
-    ctx.font = '700 16px Fredoka, sans-serif'; ctx.textAlign = 'center';
+    ctx.font = this.displayFont(700, 16); ctx.textAlign = 'center';
     ctx.fillText(def.icon, 0, 6);
 
     const tagY = -def.radius - 16 + Math.sin(engine.time * 6) * 2.5;
     ctx.fillStyle = w.greeted ? '#ebfbee' : '#fff9db';
     ctx.strokeStyle = w.greeted ? '#2f9e44' : '#e6a82e'; ctx.lineWidth = 1.6;
     drawRoundedRect(ctx, -12, tagY - 8, 24, 15, 6); ctx.fill(); ctx.stroke();
-    ctx.font = '700 10px Fredoka, sans-serif'; ctx.fillStyle = '#2b211a';
+    ctx.font = this.displayFont(700, 10); ctx.fillStyle = '#2b211a';
     ctx.fillText(w.greeted ? '💚' : '👋', 0, tagY + 3);
     ctx.restore();
 
@@ -573,7 +707,7 @@ export class StorybookRenderer {
 
     if (w.speechTimer > 0 && w.speechText) {
       ctx.save();
-      ctx.font = '700 9.5px Nunito, sans-serif';
+      ctx.font = this.bodyFont(700, 9.5);
       const bw = Math.min(168, ctx.measureText(w.speechText).width + 14);
       const sx = Math.max(bw / 2 + 4, Math.min(LOGICAL_WIDTH - bw / 2 - 4, w.x));
       const sy = w.y - def.radius - 45;
@@ -635,7 +769,7 @@ export class StorybookRenderer {
     for (const pt of engine.particles) {
       ctx.save(); ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
       if (pt.kind === 'heart') {
-        ctx.font = '700 12px Fredoka, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('❤', pt.x, pt.y);
+        ctx.font = this.displayFont(700, 12); ctx.textAlign = 'center'; ctx.fillText('❤', pt.x, pt.y);
       } else if (pt.kind === 'confetti') {
         ctx.fillStyle = pt.color; ctx.fillRect(pt.x - pt.radius / 2, pt.y - pt.radius / 2, pt.radius, pt.radius * 1.6);
       } else {
@@ -653,9 +787,27 @@ export class StorybookRenderer {
       for (const s of engine.snowflakes) { ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill(); }
     }
 
+    if (engine.midnightCountdown !== null) {
+      const label = engine.midnightCountdown === 0
+        ? (engine.language === 'hu' ? '🎆 00:00 BOLDOG ÚJ ÉVET!' : '🎆 00:00 HAPPY NEW YEAR!')
+        : `🕰️ 23:59:${String(60 - engine.midnightCountdown).padStart(2, '0')}  ·  ${engine.midnightCountdown}`;
+      ctx.save();
+      const pulse = 1 + Math.sin(engine.time * 8) * 0.04;
+      ctx.translate(LOGICAL_WIDTH / 2, 46);
+      ctx.scale(pulse, pulse);
+      ctx.fillStyle = engine.midnightCountdown === 0 ? '#9b2c3b' : 'rgba(11, 25, 61, 0.92)';
+      drawRoundedRect(ctx, -140, -20, 280, 38, 18); ctx.fill();
+      ctx.strokeStyle = '#ffd43b'; ctx.lineWidth = 2.6; ctx.stroke();
+      ctx.fillStyle = '#fff3bf';
+      ctx.font = this.displayFont(700, 17);
+      ctx.textAlign = 'center';
+      ctx.fillText(label, 0, 5.5, 260);
+      ctx.restore();
+    }
+
     for (const ft of engine.floatingTexts) {
       ctx.save(); ctx.globalAlpha = Math.min(1, ft.life / 0.5);
-      ctx.font = `700 ${Math.round(14 * ft.scale)}px Fredoka, sans-serif`; ctx.textAlign = 'center';
+      ctx.font = this.displayFont(700, Math.round(14 * ft.scale)); ctx.textAlign = 'center';
       ctx.strokeStyle = 'rgba(25, 20, 16, 0.8)'; ctx.lineWidth = 3.5; ctx.strokeText(ft.text, ft.x, ft.y);
       ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y);
       ctx.restore();

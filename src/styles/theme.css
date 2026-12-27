@@ -13,6 +13,8 @@
   --radius-lg: 18px;
   --radius-md: 12px;
   --shadow-soft: 0 12px 32px rgba(12, 24, 34, 0.34);
+  --font-display: 'Baloo 2', 'Nunito', sans-serif;
+  --font-body: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 * {
@@ -26,7 +28,7 @@ body,
   padding: 0;
   width: 100%;
   height: 100%;
-  font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-body);
   color: var(--ink);
   background: radial-gradient(circle at top, #27475e 0%, #162936 58%, #0f1c26 100%);
 }
@@ -72,7 +74,7 @@ button {
   display: inline-block;
   background: var(--mulled);
   color: #fff8eb;
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--font-display);
   font-size: 0.78rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -82,7 +84,7 @@ button {
 }
 
 .title-heading {
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--font-display);
   font-size: clamp(2rem, 4.4vw, 3.1rem);
   line-height: 1.05;
   margin: 0;
@@ -97,7 +99,7 @@ button {
 }
 
 .mode-section-label {
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--font-display);
   font-size: 0.95rem;
   margin: 0 0 10px;
   color: var(--ink);
@@ -140,7 +142,7 @@ button {
 }
 
 .mode-title {
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--font-display);
   font-size: 1.04rem;
   margin: 0 0 4px;
   color: var(--ink);
@@ -188,7 +190,7 @@ button {
 .primary-btn {
   background: linear-gradient(180deg, #b83749 0%, #8e2231 100%);
   color: #fff9ee;
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--font-display);
   font-size: 1.12rem;
   padding: 13px 28px;
   border-radius: 14px;
@@ -209,7 +211,7 @@ button {
 .secondary-btn {
   background: #efe2cb;
   color: var(--ink);
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--font-display);
   font-size: 0.95rem;
   padding: 10px 18px;
   border-radius: 12px;
@@ -307,7 +309,7 @@ button {
   background: linear-gradient(180deg, #e09f3e 0%, #c87d1f 100%);
   border-color: #9c5f12;
   color: #fffdf8;
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--font-display);
   padding: 6px 14px;
 }
 
@@ -423,7 +425,7 @@ button {
 }
 
 .panel-heading {
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--font-display);
   font-size: 0.96rem;
   margin: 0;
   color: #1f3b4d;
@@ -467,7 +469,7 @@ button {
 }
 
 .tower-card-name {
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--font-display);
   font-size: 0.92rem;
   color: var(--ink);
 }
@@ -524,7 +526,7 @@ button {
   width: 100%;
   background: var(--forest);
   color: #fff;
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--font-display);
   font-size: 0.88rem;
   padding: 8px 10px;
   border-radius: 10px;
@@ -575,7 +577,7 @@ button {
 }
 
 .modal-title {
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--font-display);
   font-size: 2rem;
   margin: 0 0 8px;
   color: var(--mulled);
@@ -607,7 +609,7 @@ button {
 }
 
 .end-stat-val {
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--font-display);
   font-size: 1.35rem;
   color: #1f3b4d;
 }
@@ -726,7 +728,7 @@ button {
 }
 
 .miracle-name {
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--font-display);
   font-size: 0.8rem;
   color: #1f3b4d;
   white-space: nowrap;
@@ -763,7 +765,7 @@ button {
 }
 
 .tower-mini-title {
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--font-display);
   font-size: 0.8rem;
   color: var(--ink);
   white-space: nowrap;
@@ -881,7 +883,7 @@ button {
 .spec-btn-top {
   display: flex;
   justify-content: space-between;
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--font-display);
   font-size: 0.78rem;
   gap: 6px;
 }
@@ -929,7 +931,7 @@ button {
 }
 
 .dilemma-title {
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--font-display);
   font-size: 1.5rem;
   margin: 0 0 8px;
   color: #1f3b4d;
@@ -984,7 +986,7 @@ button {
   border-radius: 999px;
   background: var(--mulled);
   color: #fff;
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--font-display);
   font-size: 0.82rem;
   flex-shrink: 0;
 }
@@ -1117,7 +1119,7 @@ button {
 }
 
 .stage-card-title {
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--font-display);
   font-size: 0.8rem;
   color: #1f3b4d;
   line-height: 1.2;
@@ -1188,7 +1190,7 @@ button {
 }
 
 .unit-insp-name {
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--font-display);
   font-size: 0.92rem;
   color: #1f3b4d;
 }
@@ -1308,7 +1310,7 @@ button {
 .help-tab {
   padding: 6px 13px;
   border-radius: 999px;
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--font-display);
   font-size: 0.85rem;
   background: #efe2cb;
   color: #4b3a30;
@@ -1363,5 +1365,155 @@ button {
   }
   .end-stats-grid {
     grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+/* ===== FONT SHOWCASE MODAL & MOBILE TOWER PREVIEW ===== */
+.ctrl-btn.font-trigger {
+  background: #edf2ff;
+  border-color: #748ffc;
+  color: #2b4595;
+  font-weight: 800;
+}
+
+.font-showcase-card {
+  width: min(780px, 100%);
+  text-align: left;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.font-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.font-sample-card {
+  text-align: left;
+  background: #fffdf8;
+  border: 2px solid #dfd0b6;
+  border-radius: 14px;
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transition: transform 0.1s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.font-sample-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold);
+}
+
+.font-sample-card.active {
+  border-color: var(--mulled);
+  background: #fff4ef;
+  box-shadow: 0 6px 16px rgba(155, 44, 59, 0.18);
+}
+
+.font-sample-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.font-sample-name {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #1f3b4d;
+  line-height: 1.15;
+}
+
+.font-sample-vibe {
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.font-sample-badge {
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #efe2cb;
+  color: #4b3a30;
+  white-space: nowrap;
+}
+
+.font-sample-badge.active {
+  background: var(--mulled);
+  color: #fff8eb;
+}
+
+.font-sample-heading {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #2b211a;
+  line-height: 1.2;
+}
+
+.font-sample-body {
+  font-size: 0.8rem;
+  color: #4a3b31;
+  line-height: 1.35;
+}
+
+.font-sample-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.font-sample-chips span {
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: #f1e6d2;
+  color: #3a2c22;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.tower-preview-box {
+  background: #fff9ec;
+  border: 2px solid #e6a82e;
+}
+
+.tower-preview-desc {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  line-height: 1.38;
+  color: #3b2e24;
+}
+
+.inspector-summary {
+  margin: 0 0 7px;
+  font-size: 0.76rem;
+  line-height: 1.35;
+  color: #2f4858;
+  background: #eef4f8;
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-weight: 700;
+}
+
+.upgrade-btn-sub {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 0.69rem;
+  font-weight: 700;
+  opacity: 0.92;
+  margin-top: 2px;
+}
+
+.title-top-row {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 980px) {
+  .font-showcase-grid {
+    grid-template-columns: 1fr;
   }
 }

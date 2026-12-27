@@ -1,16 +1,18 @@
 import { useState } from 'react';
-import { t } from '../i18n/translations';
+import { TOWER_DEFS, TOWER_ORDER } from '../data/towers';
+import { loc, t } from '../i18n/translations';
 import type { Language } from '../i18n/types';
 
 interface HelpModalProps {
   language: Language;
   onChangeLanguage: (lang: Language) => void;
+  onOpenFonts?: () => void;
   onClose: () => void;
 }
 
-type HelpTab = 'basics' | 'resources' | 'stats' | 'friends';
+type HelpTab = 'basics' | 'resources' | 'stats' | 'towers' | 'friends';
 
-export function HelpModal({ language, onChangeLanguage, onClose }: HelpModalProps) {
+export function HelpModal({ language, onChangeLanguage, onOpenFonts, onClose }: HelpModalProps) {
   const [tab, setTab] = useState<HelpTab>('basics');
   const hu = language === 'hu';
 
@@ -21,12 +23,31 @@ export function HelpModal({ language, onChangeLanguage, onClose }: HelpModalProp
           <h2 className="modal-title" style={{ fontSize: '1.45rem', margin: 0 }}>
             ❓ {t(language, 'helpModalTitle')}
           </h2>
-          <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+            {onOpenFonts && (
+              <button type="button" className="ctrl-btn font-trigger" onClick={onOpenFonts}>
+                Aa {t(language, 'fontBtnLabel')}
+              </button>
+            )}
             <div className="lang-toggle compact">
-              <button type="button" className={`lang-btn ${language === 'en' ? 'active' : ''}`} onClick={() => onChangeLanguage('en')}>EN</button>
-              <button type="button" className={`lang-btn ${language === 'hu' ? 'active' : ''}`} onClick={() => onChangeLanguage('hu')}>HU</button>
+              <button
+                type="button"
+                className={`lang-btn ${language === 'en' ? 'active' : ''}`}
+                onClick={() => onChangeLanguage('en')}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                className={`lang-btn ${language === 'hu' ? 'active' : ''}`}
+                onClick={() => onChangeLanguage('hu')}
+              >
+                HU
+              </button>
             </div>
-            <button type="button" className="ctrl-btn" onClick={onClose}>✕</button>
+            <button type="button" className="ctrl-btn" onClick={onClose}>
+              ✕
+            </button>
           </div>
         </div>
 
@@ -37,16 +58,39 @@ export function HelpModal({ language, onChangeLanguage, onClose }: HelpModalProp
         </p>
 
         <div className="help-tabs">
-          <button type="button" className={`help-tab ${tab === 'basics' ? 'active' : ''}`} onClick={() => setTab('basics')}>
+          <button
+            type="button"
+            className={`help-tab ${tab === 'basics' ? 'active' : ''}`}
+            onClick={() => setTab('basics')}
+          >
             {t(language, 'helpTabBasics')}
           </button>
-          <button type="button" className={`help-tab ${tab === 'resources' ? 'active' : ''}`} onClick={() => setTab('resources')}>
+          <button
+            type="button"
+            className={`help-tab ${tab === 'resources' ? 'active' : ''}`}
+            onClick={() => setTab('resources')}
+          >
             {t(language, 'helpTabResources')}
           </button>
-          <button type="button" className={`help-tab ${tab === 'stats' ? 'active' : ''}`} onClick={() => setTab('stats')}>
+          <button
+            type="button"
+            className={`help-tab ${tab === 'stats' ? 'active' : ''}`}
+            onClick={() => setTab('stats')}
+          >
             {t(language, 'helpTabStats')}
           </button>
-          <button type="button" className={`help-tab ${tab === 'friends' ? 'active' : ''}`} onClick={() => setTab('friends')}>
+          <button
+            type="button"
+            className={`help-tab ${tab === 'towers' ? 'active' : ''}`}
+            onClick={() => setTab('towers')}
+          >
+            {t(language, 'helpTabTowers')}
+          </button>
+          <button
+            type="button"
+            className={`help-tab ${tab === 'friends' ? 'active' : ''}`}
+            onClick={() => setTab('friends')}
+          >
             {t(language, 'helpTabFriends')}
           </button>
         </div>
@@ -58,24 +102,24 @@ export function HelpModal({ language, onChangeLanguage, onClose }: HelpModalProp
                 <strong>🎯 {hu ? 'Mi a cél?' : 'What is Tower Defense?'}</strong>
                 <p>
                   {hu
-                    ? 'Ünnepi stresszorok (bevásárlókocsik, főnökök) menetelnek az úton a Menedéked felé. Építs vicces tornyokat a világító (+) helyekre, hogy megállítsd őket, mielőtt elfogy a Józan Eszed!'
-                    : 'Holiday stressors march along the road toward your Sanctuary. Place funny towers on the glowing (+) pads to soothe/stop them before they reach home and drain your Sanity!'}
+                    ? 'Ünnepi stresszorok (bevásárlókocsik, rokonok, főnökök) menetelnek az úton a Menedéked felé. Építs vicces tornyokat a világító (+) helyekre, hogy megállítsd őket, mielőtt elfogy a Józan Eszed!'
+                    : 'Holiday stressors march along the road toward your Sanctuary. Place funny towers on the glowing (+) pads to stop them before they reach home and drain your Sanity!'}
                 </p>
               </div>
               <div className="help-item">
                 <strong>🏗️ {hu ? 'Építés és Fejlesztés' : 'Build & Upgrade'}</strong>
                 <p>
                   {hu
-                    ? 'Válassz tornyot jobb oldalon (vagy 1–8 gombbal), kattints egy (+) helyre. Kattints egy lerakott toronyra a fejlesztéshez: a 2. szint után két különleges 3. szintű ág közül választhatsz!'
-                    : 'Pick a tower on the right (or press 1–8) and click a (+) pad. Click any placed tower to upgrade: after Lv. 2, choose one of TWO unique Tier-3 specializations!'}
+                    ? 'Koppints egy toronyra az arzenálban (vagy 1–8 gombbal) — mobilon is azonnal megjelenik a leírása! Ezután koppints egy (+) helyre. A lerakott toronyra kattintva fejleszthetsz: a 2. szint után 2 különleges 3. szintű ág közül választhatsz!'
+                    : 'Tap a tower on the right (or press 1–8) to read its Build Preview card, then tap a (+) pad. Click any placed tower to upgrade: after Lv. 2, choose one of TWO unique Tier-3 specializations!'}
                 </p>
               </div>
               <div className="help-item">
                 <strong>🌊 {hu ? 'Hullámok és Főnök' : 'Waves & Bosses'}</strong>
                 <p>
                   {hu
-                    ? 'Minden pálya 15 hullámból áll. A „Következő hullám” gombbal előbb is indíthatod a következőt bónusz €-ért! A 15. hullámban érkezik a pálya egyedi Főnöke.'
-                    : 'Every stage has 15 waves. Click Send Wave early for bonus €! On Wave 15, the stage’s unique Boss arrives with special powers.'}
+                    ? 'Mind a 10 pálya 15 hullámból áll. A „Következő” gombbal előbb is indíthatod a következőt bónusz €-ért! A 15. hullámban érkezik a pálya egyedi Főnöke — a 10. pályán pedig éjféli visszaszámlálással!'
+                    : 'Every stage (1–10) has 15 waves. Tap Send Wave early for bonus €! On Wave 15, the stage’s unique Boss arrives — culminating in the Stage 10 Midnight Countdown!'}
                 </p>
               </div>
               <div className="help-item">
@@ -83,7 +127,7 @@ export function HelpModal({ language, onChangeLanguage, onClose }: HelpModalProp
                 <p>
                   {hu
                     ? 'Kattints bármelyik ellenségre, főnökre vagy barátságos járókelőre az úton — a pálya alatti sávban azonnal látod a képességeit, sebességét és gyengeségeit.'
-                    : 'Click any enemy, boss, or friendly walker on the road to see their funny description, live HP/Cheer, special perks, and active status effects in the bar below the map.'}
+                    : 'Tap any enemy, boss, or friendly walker on the road to see their funny description, live HP/Cheer, special perks, and active status effects in the bar below the map.'}
                 </p>
               </div>
             </div>
@@ -95,7 +139,7 @@ export function HelpModal({ language, onChangeLanguage, onClose }: HelpModalProp
                 <strong>💶 {hu ? 'Ünnepi Büdzsé (€)' : 'Budget (€)'}</strong>
                 <p>
                   {hu
-                    ? 'Tornyok építésére, fejlesztésére és Lelkesítésre (☕) kell. Stresszorokból, hullámbónuszból, Excel Manóból és Szerencselencséből jön.'
+                    ? 'Tornyok építésére, fejlesztésére és Lelkesítésre (☕) kell. Legyőzött stresszorokból, hullámbónuszból, Excel Manóból és Szerencselencséből jön.'
                     : 'Spent on building, upgrading, and Pep Talks (☕). Earned from soothing stressors, wave clears, Spreadsheet Elves, and Lucky Lentils.'}
                 </p>
               </div>
@@ -103,24 +147,36 @@ export function HelpModal({ language, onChangeLanguage, onClose }: HelpModalProp
                 <strong>❤️ {hu ? 'Józan Ész (HP)' : 'Sanity (HP)'}</strong>
                 <p>
                   {hu
-                    ? 'Ha egy ellenség eléri a Menedéket, csökken a Józan Eszed (a főnökök -5-öt sebeznek). Ha 0-ra esik, Ünnepi Kiégés! Gyógyítható: Váratlan Ölelés, Nagyi, Kiskutya.'
+                    ? 'Ha egy ellenség eléri a Menedéket, csökken a Józan Eszed (a főnökök -5-öt sebeznek). Ha 0-ra esik, Ünnepi Kiégés! Gyógyítható: Váratlan Ölelés, Nagyi, Kiskutya, Dilemmák.'
                     : 'Drops when stressors reach your Sanctuary (bosses deal -5). At 0, you hit Holiday Burnout! Healed by Unexpected Hug, Grandma, Puppy, and Dilemmas.'}
                 </p>
               </div>
               <div className="help-item">
-                <strong>⚡ {hu ? 'Szociális Akksi és 🚽 WC!' : 'Social Battery & 🚽 WC! Burnout'}</strong>
+                <strong>
+                  ⚡ {hu ? 'Szociális Akksi és 🚽 WC!' : 'Social Battery & 🚽 WC! Burnout'}
+                </strong>
                 <p>
                   {hu
-                    ? 'A harcoló tornyok lövésenként fáradnak. 0%-nál „WC!-re menekülnek” (-50% tempó). Töltsd vissza Forralt Borral, Agancsos Kutyival, ☕ Lelkesítéssel (15€) vagy Q Csodával!'
-                    : 'Combat towers spend battery each shot. At 0% they hide in the bathroom (WC!, -50% fire rate). Recharge with Forralt Bor, Antler Puppy, ☕ Pep Talk (15€), or the Q Miracle.'}
+                    ? 'A harcoló tornyok lövésenként fáradnak. 0%-nál „kiégnek” és a WC-re szöknek (-50% támadási sebesség). Töltsd vissza Forralt Borral, Agancsos Kutyival, ☕ Lelkesítéssel (15€) vagy Q Csodával!'
+                    : 'Combat towers spend battery each shot. At 0% they burn out and hide in the bathroom (WC!, -50% fire rate). Recharge with Forralt Bor, Antler Pup, ☕ Pep Talk (15€), or the Q Miracle.'}
                 </p>
               </div>
               <div className="help-item">
-                <strong>💳 {hu ? 'Hitelkártya és ✨ Lélek' : 'Credit Card & ✨ Holiday Spirit'}</strong>
+                <strong>
+                  ✨ {hu ? 'Ünnepi Varázs (0–100)' : '✨ Holiday Spirit (0–100)'}
+                </strong>
                 <p>
                   {hu
-                    ? 'A Kártyával kérhetsz gyors kölcsönt (+120€/+250€), de hullám végén kamatot von (15% alap, az Excel Manó akár 3%-ra csökkenti!). A Lélek (0–100) a Q/W/E/R Csodákat tölti.'
-                    : 'Borrow emergency cash (+120€/+250€), but pay wave-end compound interest (15% base, lowered down to 3% by Spreadsheet Elves!). Spirit (0–100) powers your Q/W/E/R Miracles.'}
+                    ? 'Ez a „varázserő” (mana) a pálya alatti 4 Szívmelengető Csoda (Q/W/E/R) elsütéséhez! Ellenségekből, járókelőkből, az Agancsos Kutyiból és a Lencsemozsár Szerencsejeléből töltődik.'
+                    : 'Your mana meter for casting the 4 Heartwarming Miracles (Q/W/E/R) below the map! Earned from enemies, friendly walkers, Antler Pup, and Lentil Mortar Lucky Marks.'}
+                </p>
+              </div>
+              <div className="help-item" style={{ gridColumn: '1 / -1' }}>
+                <strong>💳 {hu ? 'Hitelkártya' : 'Holiday Credit Card'}</strong>
+                <p>
+                  {hu
+                    ? 'Vészhelyzeti kölcsön (+120€ / +250€), de minden hullám végén kamatot von (15% alapértelmezett). Az Excel Manó akár 3%-ig csökkenti a kamatot! A Szerencsés Kéményseprő pedig lefaragja a tartozást.'
+                    : 'Borrow emergency cash (+120€ / +250€), but pay compound interest after each wave (15% base). Spreadsheet Elves lower it down to 3%, and the Chimney Sweep forgives debt!'}
                 </p>
               </div>
             </div>
@@ -128,14 +184,116 @@ export function HelpModal({ language, onChangeLanguage, onClose }: HelpModalProp
 
           {tab === 'stats' && (
             <div className="help-grid">
-              <div className="help-item"><strong>{t(language, 'statDamage')} (Dmg)</strong><p>{hu ? 'Ennyi türelmet (HP-t) vesz le találatonként egy torony.' : 'How much enemy Patience (HP) each shot removes.'}</p></div>
-              <div className="help-item"><strong>{t(language, 'statRange')} (Range)</strong><p>{hu ? 'A kör sugara (pixelben), ameddig a torony ellát vagy az aurája hat.' : 'Radius in map pixels where the tower can shoot or apply support auras.'}</p></div>
-              <div className="help-item"><strong>{t(language, 'statRate')} (Rate)</strong><p>{hu ? 'Másodpercenkénti lövések száma (/s). Magasabb = gyorsabb!' : 'Shots or pulses per second (/s). Higher means faster attacking!'}</p></div>
-              <div className="help-item"><strong>{t(language, 'statSoothed')}</strong><p>{hu ? 'Hány stresszort nyugtatott meg (győzött le) eddig ez a torony.' : 'Total stressors defeated/soothed by this tower so far.'}</p></div>
-              <div className="help-item"><strong>{t(language, 'statSpeedBuff')} / {t(language, 'statRangeBuff')}</strong><p>{hu ? 'Támogató torony bónusza a közelében lévő többi toronynak.' : 'Aura buff granted by this support tower to neighboring towers.'}</p></div>
-              <div className="help-item"><strong>{t(language, 'statWaveIncome')} / {t(language, 'statInterestCut')}</strong><p>{hu ? 'Excel Manó: extra € minden hullám végén, és kamatcsökkentés a Hitelkártyára.' : 'Spreadsheet Elf: bonus € every wave clear and lower Credit Card interest rate.'}</p></div>
-              <div className="help-item"><strong>✨ {hu ? 'Szerencsejel' : 'Lucky Mark'}</strong><p>{hu ? 'A Lencsemozsár jele: ha a megjelölt stresszor kiesik, extra €-t és Lelket ad!' : 'From Lentil Mortar: defeated marked enemies drop bonus € and extra Spirit!'}</p></div>
-              <div className="help-item"><strong>🔇 {hu ? 'Aura némítva / Lassítás' : 'Silenced / Slowed / Burn'}</strong><p>{hu ? 'Némítva = főnök/kolléga aura kikapcsol. Égés = folyamatos karamell sebzés.' : 'Silenced disables enemy speed/drain auras. Burn deals damage over time.'}</p></div>
+              <div className="help-item">
+                <strong>{t(language, 'statDamage')} (Dmg)</strong>
+                <p>
+                  {hu
+                    ? 'Ennyi türelmet (HP-t) vesz le találatonként egy torony az ellenségtől.'
+                    : 'How much enemy Patience (HP) each hit removes.'}
+                </p>
+              </div>
+              <div className="help-item">
+                <strong>{t(language, 'statRange')} (Range)</strong>
+                <p>
+                  {hu
+                    ? 'A kör sugara (pixelben), ameddig a torony ellát, vagy ameddig a segítő aurája hat.'
+                    : 'Radius in map pixels where the tower shoots or applies support auras.'}
+                </p>
+              </div>
+              <div className="help-item">
+                <strong>{t(language, 'statRate')} (Rate /s)</strong>
+                <p>
+                  {hu
+                    ? 'Másodpercenkénti lövések vagy hullámok száma. Magasabb szám = gyorsabb támadás!'
+                    : 'Shots or pulses per second (/s). Higher means faster attacking!'}
+                </p>
+              </div>
+              <div className="help-item">
+                <strong>💥 {hu ? 'Területi / Lánc / Áthatoló' : 'Splash / Chain / Pierce'}</strong>
+                <p>
+                  {hu
+                    ? 'Területi = egy csoportot sebez egyszerre (Bejgli, Lencse). Lánc = átugrik több ellenségre (Fényfüzér). Áthatoló = sorban több ellenségen megy át (Kürtős).'
+                    : 'Splash hits a crowd at once (Bejgli, Lentil). Chain jumps across targets (Fairy Tesla). Pierce flies through enemies in a line (Kürtős).'}
+                </p>
+              </div>
+              <div className="help-item">
+                <strong>
+                  📡 {hu ? 'Aura / Körhullám (Pulse)' : 'Aura / Pulse / Tower Heal'}
+                </strong>
+                <p>
+                  {hu
+                    ? 'Aura = folyamatos bónusz a közeli tornyoknak (Forralt Bor, Excel Manó). Körhullám = időnként körben sebez és visszatölti a tornyok ⚡ akksiját (Agancsos Kutyi).'
+                    : 'Aura passively buffs neighboring towers (Forralt Bor, Budget Elf). Pulse periodically damages nearby foes AND recharges neighbor towers’ ⚡ battery (Antler Pup).'}
+                </p>
+              </div>
+              <div className="help-item">
+                <strong>✨ {hu ? 'Szerencsejel (Lucky Mark)' : 'Lucky Mark'}</strong>
+                <p>
+                  {hu
+                    ? 'A Lencsemozsár jele: amikor a megjelölt ellenség kiesik, extra €-t és extra ✨ Ünnepi Varázst (Csodákhoz!) ad.'
+                    : 'From Lentil Mortar: defeated marked enemies drop bonus € Budget AND bonus ✨ Spirit (for Miracles)!'}
+                </p>
+              </div>
+              <div className="help-item">
+                <strong>
+                  🐌 {hu ? 'Lassítás / Lassítás-ellenállás' : 'Slow & Slow Resist'}
+                </strong>
+                <p>
+                  {hu
+                    ? 'A lassított stresszor lassabban halad. A ragasztószalagos vagy vastag ellenségeknél (pl. 35% ellenállás) a lassítás gyengébben hat.'
+                    : 'Slowed enemies walk slower. Tape-armored/foggy foes with Slow Resist reduce how strongly slows affect them.'}
+                </p>
+              </div>
+              <div className="help-item">
+                <strong>
+                  🔥 {hu ? 'Karamell égés / Aura némítva' : 'Caramel Burn / Aura Silenced'}
+                </strong>
+                <p>
+                  {hu
+                    ? 'Égés = folyamatos sebzés másodpercenként. Némítva = kikapcsolja az ellenség gyorsító vagy akksiszívó auráját.'
+                    : 'Burn deals steady damage over time. Silenced temporarily disables enemy speed or battery-drain auras.'}
+                </p>
+              </div>
+              <div className="help-item">
+                <strong>
+                  ⚡ {hu ? 'Akksi-szívás / Kézműves adó' : 'Battery Drain / Budget Tax'}
+                </strong>
+                <p>
+                  {hu
+                    ? 'Egyes ellenségek és főnökök merítik a tornyok ⚡ akksiját (kolléga, HR, karácsonyfa), vagy €-t vonnak el időnként / bejutáskor (fakanál árus, forralt bor).'
+                    : 'Some enemies/bosses drain nearby tower ⚡ battery (coworker, HR, tree) or steal € periodically/on leak (spoon vendor, €9 wine, Twixmas void).'}
+                </p>
+              </div>
+              <div className="help-item">
+                <strong>
+                  🧬 {hu ? 'Főnök osztódás / Idézés' : 'Boss Split / Minions'}
+                </strong>
+                <p>
+                  {hu
+                    ? 'Néhány főnök 50% életerőnél és halálkor apró ellenségekre bomlik (pl. Plusz Csavarok, Girland, Pezsgősdugó), vagy útközben segédeket hív.'
+                    : 'Some bosses summon helpers mid-fight or burst into fast mini-enemies at 50% HP and defeat (Extra Screws, Garland, Corks).'}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {tab === 'towers' && (
+            <div className="help-grid">
+              {TOWER_ORDER.map((type) => {
+                const def = TOWER_DEFS[type];
+                const base = def.levels[0];
+                return (
+                  <div className="help-item" key={type}>
+                    <strong>
+                      {def.icon} {def.hotkey}. {loc(def.name, language)} ({base.upgradeCost}€)
+                    </strong>
+                    <p style={{ fontWeight: 800, color: '#9b2c3b', fontSize: '0.73rem', marginBottom: 2 }}>
+                      {loc(def.role, language)}
+                    </p>
+                    <p>{loc(base.summary, language)}</p>
+                  </div>
+                );
+              })}
             </div>
           )}
 
@@ -146,7 +304,7 @@ export function HelpModal({ language, onChangeLanguage, onClose }: HelpModalProp
                 <p>
                   {hu
                     ? 'Sárga/zöld fénykörben sétálnak az úton — a tornyok sosem lőnek rájuk! Kattints rájuk a köszöntésért (vagy a Forralt Bor / Agancsos Kutyi automatikusan üdvözli őket!).'
-                    : 'They stroll along the road inside glowing gold/green halos—towers NEVER hurt them! Click waving friends (👋) for instant gifts, or let Forralt Bor / Antler Puppy auto-greet them.'}
+                    : 'They stroll along the road inside glowing gold/green halos—towers NEVER hurt them! Tap waving friends (👋) for instant gifts, or let Forralt Bor / Antler Pup auto-greet them.'}
                 </p>
               </div>
               <div className="help-item">
@@ -177,8 +335,18 @@ export function HelpModal({ language, onChangeLanguage, onClose }: HelpModalProp
           )}
         </div>
 
-        <div style={{ marginTop: 14, textAlign: 'center' }}>
-          <button type="button" className="primary-btn" style={{ padding: '9px 26px', fontSize: '0.98rem' }} onClick={onClose}>
+        <div style={{ marginTop: 14, display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+          {onOpenFonts && (
+            <button type="button" className="secondary-btn" style={{ padding: '9px 18px', fontSize: '0.9rem' }} onClick={onOpenFonts}>
+              Aa {t(language, 'fontModalTitle')}
+            </button>
+          )}
+          <button
+            type="button"
+            className="primary-btn"
+            style={{ padding: '9px 26px', fontSize: '0.98rem' }}
+            onClick={onClose}
+          >
             {t(language, 'closeBtn')}
           </button>
         </div>

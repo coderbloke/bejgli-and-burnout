@@ -23,6 +23,10 @@ export function TowerPanel({
   const currentStats = selected ? getTowerStats(selected) : null;
   const refund = selected ? Math.round(selected.totalSpent * snap.sellRefundRatio) : 0;
 
+  const previewDef =
+    !selected && snap.selectedBuildType ? TOWER_DEFS[snap.selectedBuildType] : null;
+  const previewStats = previewDef ? previewDef.levels[0] : null;
+
   return (
     <aside className="side-panel">
       <h2 className="panel-heading">
@@ -72,6 +76,7 @@ export function TowerPanel({
             <div className="spec-badge">★ {loc(currentStats.specName, lang)}</div>
           )}
           <p className="inspector-quip">“{selected.quipText}”</p>
+          <p className="inspector-summary">{loc(currentStats.summary, lang)}</p>
 
           <div className="inspector-stats">
             {currentStats.damage > 0 && (
@@ -96,6 +101,21 @@ export function TowerPanel({
             {currentStats.buffFireRate && (
               <span>
                 {t(lang, 'statSpeedBuff')}: +{Math.round(currentStats.buffFireRate * 100)}%
+              </span>
+            )}
+            {currentStats.buffRange && (
+              <span>
+                {t(lang, 'statRangeBuff')}: +{Math.round(currentStats.buffRange * 100)}%
+              </span>
+            )}
+            {currentStats.pulseBatteryHeal && (
+              <span>
+                {t(lang, 'statHealBattery')}: +{currentStats.pulseBatteryHeal}%
+              </span>
+            )}
+            {currentStats.luckyBonusRatio && (
+              <span>
+                {t(lang, 'statLuckyLoot')}: +{Math.round(currentStats.luckyBonusRatio * 100)}%€
               </span>
             )}
             {currentStats.waveIncome && (
@@ -159,7 +179,10 @@ export function TowerPanel({
               disabled={snap.budget < selectedDef.levels[1].upgradeCost}
               onClick={() => onUpgrade()}
             >
-              {t(lang, 'upgradeLv2')} ({selectedDef.levels[1].upgradeCost}€)
+              <span>
+                {t(lang, 'upgradeLv2')} ({selectedDef.levels[1].upgradeCost}€)
+              </span>
+              <span className="upgrade-btn-sub">{loc(selectedDef.levels[1].summary, lang)}</span>
             </button>
           )}
 
@@ -191,6 +214,71 @@ export function TowerPanel({
           <button type="button" className="sell-btn" onClick={onSell}>
             {t(lang, 'sellTower')} (+{refund}€)
           </button>
+        </div>
+      ) : previewDef && previewStats ? (
+        <div className="inspector-box tower-preview-box">
+          <h3 className="panel-heading">
+            <span>
+              {previewDef.icon} {loc(previewDef.name, lang)}
+            </span>
+            <span style={{ fontSize: '0.78rem', color: '#9b2c3b' }}>
+              {previewStats.upgradeCost}€
+            </span>
+          </h3>
+          <div className="spec-badge" style={{ background: '#e6a82e', color: '#2b211a' }}>
+            {t(lang, 'towerPreviewBadge')} · {loc(previewDef.role, lang)}
+          </div>
+          <p className="tower-preview-desc">{loc(previewStats.summary, lang)}</p>
+          <div className="inspector-stats">
+            {previewStats.damage > 0 && (
+              <span>
+                {t(lang, 'statDamage')}: {previewStats.damage}
+              </span>
+            )}
+            <span>
+              {t(lang, 'statRange')}: {previewStats.range}
+            </span>
+            {previewStats.fireRate > 0 && (
+              <span>
+                {t(lang, 'statRate')}: {previewStats.fireRate.toFixed(2)}/s
+              </span>
+            )}
+            {previewStats.buffFireRate && (
+              <span>
+                {t(lang, 'statSpeedBuff')}: +{Math.round(previewStats.buffFireRate * 100)}%
+              </span>
+            )}
+            {previewStats.buffRange && (
+              <span>
+                {t(lang, 'statRangeBuff')}: +{Math.round(previewStats.buffRange * 100)}%
+              </span>
+            )}
+            {previewStats.pulseBatteryHeal && (
+              <span>
+                {t(lang, 'statHealBattery')}: +{previewStats.pulseBatteryHeal}%
+              </span>
+            )}
+            {previewStats.luckyBonusRatio && (
+              <span>
+                {t(lang, 'statLuckyLoot')}: +{Math.round(previewStats.luckyBonusRatio * 100)}%€
+              </span>
+            )}
+            {previewStats.waveIncome && (
+              <span>
+                {t(lang, 'statWaveIncome')}: +{previewStats.waveIncome}€
+              </span>
+            )}
+            {previewStats.interestReduction && (
+              <span>
+                {t(lang, 'statInterestCut')}: -{Math.round(previewStats.interestReduction * 100)}%
+              </span>
+            )}
+          </div>
+          <div className="aura-note" style={{ marginTop: 6 }}>
+            {previewDef.canBurnOut
+              ? `⚡ ${t(lang, 'towerPreviewTapHint')}`
+              : `💚 ${t(lang, 'neverBurnsOut')} · ${t(lang, 'towerPreviewTapHint')}`}
+          </div>
         </div>
       ) : (
         <div className="inspector-box" style={{ textAlign: 'center', fontSize: '0.78rem' }}>

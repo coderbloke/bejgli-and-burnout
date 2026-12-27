@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { CreditCardModal } from './components/CreditCardModal';
 import { DilemmaModal } from './components/DilemmaModal';
 import { EndModal } from './components/EndModal';
+import { FontShowcaseModal } from './components/FontShowcaseModal';
 import { GameHud } from './components/GameHud';
 import { HelpModal } from './components/HelpModal';
 import { MiracleBar } from './components/MiracleBar';
 import { TitleScreen } from './components/TitleScreen';
 import { TowerPanel } from './components/TowerPanel';
 import { UnitInspectorBar } from './components/UnitInspectorBar';
+import { applyFontPreset, type FontPresetId, loadInitialFontPreset } from './data/fonts';
 import { MIRACLE_ORDER } from './data/miracles';
 import { TOWER_ORDER } from './data/towers';
 import { GameEngine, LOGICAL_HEIGHT, LOGICAL_WIDTH } from './engine/GameEngine';
@@ -28,6 +30,12 @@ export function App() {
   const [snap, setSnap] = useState<GameSnapshot>(() => new GameEngine().getSnapshot());
   const [creditOpen, setCreditOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [fontOpen, setFontOpen] = useState(false);
+  const [fontPresetId, setFontPresetId] = useState<FontPresetId>(() => loadInitialFontPreset());
+
+  useEffect(() => {
+    applyFontPreset(fontPresetId);
+  }, [fontPresetId]);
 
   useEffect(() => {
     const engine = new GameEngine((nextSnap) => setSnap(nextSnap));
@@ -66,10 +74,10 @@ export function App() {
     return () => cancelAnimationFrame(rafId);
   }, []);
 
-  // Auto-pause simulation whenever Help Cheat Sheet or Credit Card modal is open!
+  // Auto-pause simulation whenever Help, Credit Card, or Font Showcase modal is open!
   useEffect(() => {
-    engineRef.current?.setModalPaused(helpOpen || creditOpen);
-  }, [helpOpen, creditOpen]);
+    engineRef.current?.setModalPaused(helpOpen || creditOpen || fontOpen);
+  }, [helpOpen, creditOpen, fontOpen]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -80,6 +88,10 @@ export function App() {
         return;
       }
       if (e.code === 'Escape') {
+        if (fontOpen) {
+          setFontOpen(false);
+          return;
+        }
         if (helpOpen) {
           setHelpOpen(false);
           return;
@@ -91,7 +103,7 @@ export function App() {
         engine.clearSelection();
         return;
       }
-      if (engine.phase !== 'playing' || helpOpen || creditOpen) return;
+      if (engine.phase !== 'playing' || helpOpen || creditOpen || fontOpen) return;
       if (engine.activeDilemma) {
         const lower = e.key.toLowerCase();
         const idx = lower === 'a' ? 0 : lower === 'b' ? 1 : lower === 'c' ? 2 : -1;
@@ -119,7 +131,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [creditOpen, helpOpen]);
+  }, [creditOpen, helpOpen, fontOpen]);
 
   const toLogicalCoords = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
@@ -135,19 +147,26 @@ export function App() {
   const handleSelectMode = (mode: ComedyMode) => engineRef.current?.setComedyMode(mode);
   const handleSelectStage = (stageId: string) => engineRef.current?.selectStage(stageId);
   const handleToggleReviewerUnlock = (val: boolean) => engineRef.current?.setReviewerUnlockAll(val);
+  const handleSelectFontPreset = (id: FontPresetId) => {
+    applyFontPreset(id);
+    setFontPresetId(id);
+  };
   const handleStart = () => {
     setCreditOpen(false);
     setHelpOpen(false);
+    setFontOpen(false);
     engineRef.current?.startGame();
   };
   const handleNextStage = () => {
     setCreditOpen(false);
     setHelpOpen(false);
+    setFontOpen(false);
     engineRef.current?.startNextStage();
   };
   const handleReturnTitle = () => {
     setCreditOpen(false);
     setHelpOpen(false);
+    setFontOpen(false);
     engineRef.current?.returnToTitle();
   };
   const handleTogglePause = () => engineRef.current?.togglePause();
@@ -176,13 +195,26 @@ export function App() {
           onSelectStage={handleSelectStage}
           onToggleReviewerUnlock={handleToggleReviewerUnlock}
           onOpenHelp={() => setHelpOpen(true)}
+          onOpenFonts={() => setFontOpen(true)}
           onStart={handleStart}
         />
         {helpOpen && (
           <HelpModal
             language={snap.language}
             onChangeLanguage={handleSelectLanguage}
+            onOpenFonts={() => {
+              setHelpOpen(false);
+              setFontOpen(true);
+            }}
             onClose={() => setHelpOpen(false)}
+          />
+        )}
+        {fontOpen && (
+          <FontShowcaseModal
+            language={snap.language}
+            activePresetId={fontPresetId}
+            onSelectPreset={handleSelectFontPreset}
+            onClose={() => setFontOpen(false)}
           />
         )}
       </>
@@ -200,6 +232,7 @@ export function App() {
         onSendWave={handleSendWave}
         onOpenCredit={() => setCreditOpen(true)}
         onOpenHelp={() => setHelpOpen(true)}
+        onOpenFonts={() => setFontOpen(true)}
         onReturnTitle={handleReturnTitle}
       />
 
@@ -276,7 +309,20 @@ export function App() {
         <HelpModal
           language={snap.language}
           onChangeLanguage={handleSelectLanguage}
+          onOpenFonts={() => {
+            setHelpOpen(false);
+            setFontOpen(true);
+          }}
           onClose={() => setHelpOpen(false)}
+        />
+      )}
+
+      {fontOpen && (
+        <FontShowcaseModal
+          language={snap.language}
+          activePresetId={fontPresetId}
+          onSelectPreset={handleSelectFontPreset}
+          onClose={() => setFontOpen(false)}
         />
       )}
 

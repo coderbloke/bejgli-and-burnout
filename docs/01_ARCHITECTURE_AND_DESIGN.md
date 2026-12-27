@@ -1,21 +1,25 @@
-# Architecture & Design Philosophy (Stage 4 Updated)
+# Architecture & Design Philosophy (Stage 5 Updated)
 
 ## 1. Clean 3-Layer Game Architecture
-- **React UI (`src/components/`, `src/App.tsx`)**: TitleScreen w/ World Calendar Stage Select (1–5) & Review Mode unlock toggle, GameHud w/ `? Help` button, non-obstructive `UnitInspectorBar` below canvas, `MiracleBar`, `TowerPanel`, `HelpModal` (4 tabs, auto-pause), `CreditCardModal`, `DilemmaModal`, `EndModal` w/ `Next Stage →`.
-- **Pure Simulation (`src/engine/GameEngine.ts`)**: Fixed-dt `tick()` with **separate real-time decay** for speech bubbles, tower barks, floating texts, and banners (so `2x`/`3x` speed never flashes jokes away too quickly!). Supports `modalPaused` so opening `? Help` or `💳 Credit Card` freezes play without overwriting manual pause.
-- **Renderer (`src/renderer/StorybookRenderer.ts`)**: Theme-dispatched backdrops (`mall`, `advent_market`, `krampus_village`, `office_party`, `parcel_hub`), custom silhouettes for all 15 enemy/boss types & 5 walkers, golden selection reticle, and smooth `0.7s` bubble fade-out tail.
+- **React UI (`src/components/`, `src/App.tsx`)**: TitleScreen w/ full 10-stage World Calendar & Review Mode unlock toggle, GameHud w/ `Aa Fonts` + `? Help`, non-obstructive `UnitInspectorBar` below canvas, mobile-friendly `TowerPanel` (includes tap-to-read **Build Preview Card** + Lv.2 upgrade summaries), `MiracleBar`, 5-tab `HelpModal` (includes 8-tower guide), live `FontShowcaseModal` (6 verified `ŐőŰű` pairings), `CreditCardModal`, `DilemmaModal`, `EndModal` w/ `00:00 Happy New Year!` finale celebration.
+- **Pure Simulation (`src/engine/GameEngine.ts`)**: Fixed-dt `tick()` with separate real-time decay for speech bubbles, tower barks, floating texts, and banners. Adds `midnightCountdown` (linked to Stage 10 boss HP from 10→1, hitting `0` on victory) and continuous celebratory fireworks animation during Stage 10 victory.
+- **Renderer (`src/renderer/StorybookRenderer.ts`)**: Dynamic font helpers reading the active preset from `src/data/fonts.ts` (`getActiveFontPreset()`), theme-dispatched backdrops for all **10 holiday stages** (`mall` → `szilveszter_square`), silhouettes for all **28 enemy/boss types** & **5 walkers**, golden selection reticle, and glowing Szilveszter Midnight Countdown clock badge.
 
-## 2. Campaign Progression & Special Boss Framework
-Instead of hardcoding boss logic inside huge `if/else` chains, `EnemyDef` carries declarative capability fields:
-- `speedAuraRadius` / `speedAuraBonus` (*Pop Diva*)
-- `budgetDrainInterval` / `budgetDrainAmount` (*€18 Wooden Spoon Vendor*)
-- `burnoutSpeedBonus` / `spawnMinionType` (*Grand Krampus*)
-- `batteryDrainRadius` / `batteryDrainPerSec` (*Small-Talk Coworker* & *HR Karaoke Overlord*)
-- `slowResist` (*Tape-Armored Parcel* & *400-Page Manual*)
-- `splitMinionType` / `splitCount` (*400-Page Flat-Pack Manual* splits at 50% HP and defeat!)
-- `leakBudgetLoss` (*Lukewarm €9 Mulled Wine*)
+## 2. Verified Hungarian (`ŐőŰű`) Typography System
+- `src/data/fonts.ts` defines 6 Google Fonts pairings verified directly against TTF `cmap` tables (`U+0150`, `U+0151`, `U+0170`, `U+0171`), replacing `Fredoka` (which lacked native `ŐőŰű` glyphs).
+- `applyFontPreset(id)` persists the user's choice in `localStorage` (`bejgli_font_preset`) and updates CSS custom properties (`--font-display`, `--font-body`) plus the Canvas renderer simultaneously!
 
-Adding **Stages 6–10** in Stage 5 will reuse these exact same building blocks with zero hacks.
+## 3. Campaign Progression & Special Boss Framework (Stages 1–10)
+All 10 stages reuse declarative `EnemyDef` capabilities with zero hacks:
+- `speedAuraRadius` / `speedAuraBonus` (*Pop Diva*, *Baking Critic*, *Midnight Colossus*)
+- `budgetDrainInterval` / `budgetDrainAmount` (*€18 Spoon Vendor*, *Lord Twixmas*)
+- `burnoutSpeedBonus` (*Grand Krampus*, *Dinner Debate*)
+- `batteryDrainRadius` / `batteryDrainPerSec` (*Small-Talk Coworker*, *HR Karaoke*, *Garland Knot*, *Nosy Relative*, *Leaning Pine*, *Dinner Debate*)
+- `slowResist` (*Tape-Armored Parcel*, *Flat-Pack Manual*, *Garland Knot*, *Halászlé Pot*, *Time-Fog*, *Leaning Pine*, *Lord Twixmas*, *Midnight Colossus*)
+- `spawnMinionType` / `splitMinionType` (*Krampus*, *Flat-Pack*, *Baking Critic*, *Leaning Pine*, *Dinner Debate*, *Lord Twixmas*, *Midnight Colossus*)
+- `leakBudgetLoss` (*€9 Mulled Wine*, *Time-Fog*)
 
-## 3. Standalone Multi-Tone Narrative Rule
-Every Dilemma Card prompt (`sitcom`, `spicy`, `absurdist` × `EN`, `HU`) must stand completely on its own—explicitly naming the concrete situation, object, and stakes referenced by the answer choices. Audited and enforced across all 22 cards in Stage 4!
+## 4. Clear, Standalone EN/HU Copy Rule
+- Unified Hungarian Spirit terminology (`Ünnepi Varázs` / `Varázs`, explicitly tied to casting `Q/W/E/R` Miracles).
+- Every tower's `role`, `summary` (Lv.1–3), and mobile Build Preview Card clearly states how it hurts enemies (or buffs allies) without relying on mouse-hover tooltips.
+- Every Dilemma Card prompt stands completely on its own across all 3 comedy tones × 2 languages.

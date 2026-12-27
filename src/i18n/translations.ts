@@ -175,8 +175,8 @@ export const UI_STRINGS = {
   fxExtraWalker: { en: 'Extra friend', hu: 'Extra barát' },
   fxMiracleCd: { en: 'Miracle CDs', hu: 'Csoda újratöltés' },
   titleKicker: {
-    en: 'Holiday Calendar · Stages 1–10 · v0.5',
-    hu: 'Ünnepi Naptár · 1–10. pálya · v0.5',
+    en: 'Holiday Calendar · Stages 1–10 + Endless · v0.6',
+    hu: 'Ünnepi Naptár · 1–10. pálya + Végtelen · v0.6',
   },
   stageSelectHeading: {
     en: 'Select Holiday Stage',
@@ -189,6 +189,24 @@ export const UI_STRINGS = {
   stageClearedBadge: { en: '✓ Cleared', hu: '✓ Kész' },
   stageLockedBadge: { en: '🔒 Locked', hu: '🔒 Zárva' },
   startSelectedStage: { en: 'Start Stage', hu: 'Pálya indítása' },
+  startEndlessBtn: { en: 'Endless Year 2+', hu: 'Végtelen 2. Év+' },
+  continueEndlessBtn: {
+    en: '♾️ Continue into Endless Year 2+!',
+    hu: '♾️ Folytatás: Végtelen 2. Év+!',
+  },
+  bestEndlessLabel: { en: 'Best Endless Wave', hu: 'Végtelen rekord' },
+  endlessYearShort: { en: 'Yr', hu: 'Év' },
+  musicToggleTitle: { en: 'Toggle Music (M)', hu: 'Zene be/ki (M)' },
+  sfxToggleTitle: { en: 'Toggle Sound Effects', hu: 'Hangok be/ki' },
+  downloadReportBtn: {
+    en: '📥 Download Report Card (PNG)',
+    hu: '📥 Túlélő Jelentés letöltése (PNG)',
+  },
+  copySummaryBtn: {
+    en: '📋 Copy Summary',
+    hu: '📋 Összefoglaló másolása',
+  },
+  copiedBtn: { en: '✓ Copied!', hu: '✓ Másolva!' },
   nextStageBtn: { en: 'Next Stage', hu: 'Következő pálya' },
   helpBtnLabel: { en: 'Help', hu: 'Súgó' },
   helpModalTitle: {
@@ -200,15 +218,6 @@ export const UI_STRINGS = {
   helpTabStats: { en: 'Stats & Perks', hu: 'Statok és Jelek' },
   helpTabTowers: { en: 'Towers', hu: 'Tornyok' },
   helpTabFriends: { en: 'Friends & Keys', hu: 'Barátok és Gombok' },
-  fontBtnLabel: { en: 'Fonts', hu: 'Betűk' },
-  fontModalTitle: {
-    en: 'Font Showcase (Ő ő Ű ű Check)',
-    hu: 'Betűtípus-választó (Ő ő Ű ű teszt)',
-  },
-  fontModalSub: {
-    en: 'All 6 pairings natively include Hungarian Ő ő Ű ű glyphs! Tap any card to switch the entire game live.',
-    hu: 'Mind a 6 párosítás tartalmazza a magyar Ő ő Ű ű betűket! Koppints bármelyik kártyára az azonnali cseréhez.',
-  },
   towerPreviewBadge: { en: 'Build Preview', hu: 'Építés előnézet' },
   towerPreviewTapHint: {
     en: 'Tap any glowing (+) pad on the map to build.',

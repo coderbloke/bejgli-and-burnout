@@ -1,31 +1,72 @@
+import { useState } from 'react';
 import { t } from '../i18n/translations';
 import type { GameSnapshot } from '../types/game';
+import {
+  buildShareSummaryText,
+  computeSurvivalRank,
+  downloadReportCardPng,
+} from '../utils/reportCard';
 
 interface EndModalProps {
   snap: GameSnapshot;
   message: string;
   onReplay: () => void;
   onNextStage: () => void;
+  onContinueEndless: () => void;
   onTitle: () => void;
 }
 
-export function EndModal({ snap, message, onReplay, onNextStage, onTitle }: EndModalProps) {
+export function EndModal({
+  snap,
+  message,
+  onReplay,
+  onNextStage,
+  onContinueEndless,
+  onTitle,
+}: EndModalProps) {
+  const [copied, setCopied] = useState(false);
   const victory = snap.phase === 'victory';
   const lang = snap.language;
   const finaleVictory = victory && snap.isFinalCampaignStage;
+  const rank = computeSurvivalRank(snap);
+
+  const handleCopy = async () => {
+    const text = buildShareSummaryText(snap);
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      // fallback via prompt if clipboard blocked
+      window.prompt(lang === 'hu' ? 'Másold ki:' : 'Copy summary:', text);
+    }
+  };
 
   return (
     <div className="modal-backdrop">
       <div className="modal-card">
+        <div className="end-rank-banner">
+          <span className="end-rank-grade" style={{ background: rank.accent }}>
+            {rank.grade}
+          </span>
+          <span className="end-rank-title">{rank.title[lang]}</span>
+        </div>
+
         <h2 className={`modal-title ${victory ? 'victory' : ''}`}>
           {finaleVictory
             ? lang === 'hu'
               ? '🎆 00:00 Boldog Új Évet! Kampány teljesítve!'
               : '🎆 00:00 Happy New Year! Campaign Complete!'
-            : victory
-              ? `🎉 ${lang === 'hu' ? `${snap.stageNumber}. pálya túlélve!` : `Stage ${snap.stageNumber} Survived!`}`
-              : t(lang, 'burnoutTitle')}
+            : snap.endlessMode
+              ? lang === 'hu'
+                ? `♾️ Végtelen ${snap.endlessYear}. Év — ${snap.stats.wavesCompleted}. hullám!`
+                : `♾️ Endless Year ${snap.endlessYear} — Wave ${snap.stats.wavesCompleted}!`
+              : victory
+                ? `🎉 ${lang === 'hu' ? `${snap.stageNumber}. pálya túlélve!` : `Stage ${snap.stageNumber} Survived!`}`
+                : t(lang, 'burnoutTitle')}
         </h2>
+
+        <p className="end-rank-quip">“{rank.quip[lang]}”</p>
         <p className="modal-copy">
           {finaleVictory
             ? lang === 'hu'
@@ -34,10 +75,20 @@ export function EndModal({ snap, message, onReplay, onNextStage, onTitle }: EndM
             : message}
         </p>
 
+        {snap.endlessMode && snap.bestEndlessWave > 0 && (
+          <div style={{ marginBottom: 10 }}>
+            <span className="best-endless-pill">
+              🏆 {t(lang, 'bestEndlessLabel')}: {snap.bestEndlessWave}
+            </span>
+          </div>
+        )}
+
         <div className="end-stats-grid" style={{ gridTemplateColumns: 'repeat(4, 1fr)' }}>
           <div className="end-stat">
             <div className="end-stat-val">
-              {snap.stats.wavesCompleted}/{snap.totalWaves}
+              {snap.endlessMode
+                ? `${snap.stats.wavesCompleted}/∞`
+                : `${snap.stats.wavesCompleted}/${snap.totalWaves}`}
             </div>
             <div className="end-stat-label">{t(lang, 'wavesCleared')}</div>
           </div>
@@ -73,7 +124,29 @@ export function EndModal({ snap, message, onReplay, onNextStage, onTitle }: EndM
           </div>
         </div>
 
+        <div className="report-actions">
+          <button
+            type="button"
+            className="report-btn"
+            onClick={() => downloadReportCardPng(snap)}
+          >
+            {t(lang, 'downloadReportBtn')}
+          </button>
+          <button
+            type="button"
+            className={`report-btn ${copied ? 'copied' : ''}`}
+            onClick={handleCopy}
+          >
+            {copied ? t(lang, 'copiedBtn') : t(lang, 'copySummaryBtn')}
+          </button>
+        </div>
+
         <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+          {victory && !snap.endlessMode && (
+            <button type="button" className="endless-cta-btn" onClick={onContinueEndless}>
+              {t(lang, 'continueEndlessBtn')}
+            </button>
+          )}
           {victory && snap.hasNextStage && (
             <button type="button" className="primary-btn" onClick={onNextStage}>
               {t(lang, 'nextStageBtn')} #{snap.stageNumber + 1} →

@@ -1,6 +1,11 @@
 import { BURNOUT_COPY, pickLine, VICTORY_COPY, WAVE_START_BANNERS } from '../data/comedy';
 import { DILEMMA_CARDS } from '../data/dilemmas';
 import { ENEMY_DEFS } from '../data/enemies';
+import {
+  type ChaosModifierDef,
+  generateEndlessWave,
+  pickNextChaosModifier,
+} from '../data/endless';
 import { MIRACLE_DEFS, MIRACLE_ORDER } from '../data/miracles';
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH, PAD_RADIUS, STAGE_1, STAGES } from '../data/stages';
 import { getTowerStats, TOWER_DEFS } from '../data/towers';
@@ -24,7 +29,9 @@ import type {
   Projectile,
   PulseRing,
   SelectedUnitSnapshot,
+  SoundEventType,
   StageDef,
+  WaveDef,
   TowerInstance,
   TowerLevelStats,
   TowerSpecId,
@@ -58,6 +65,25 @@ const RAINBOW_COLORS = ['#ffe066', '#ff8fa3', '#74c0fc', '#8ce99a', '#e599f7'];
 
 const UNLOCKED_KEY = 'bejgli_unlocked_stage';
 const CLEARED_KEY = 'bejgli_cleared_stages';
+const BEST_ENDLESS_KEY = 'bejgli_best_endless_wave';
+
+function loadBestEndlessWave(): number {
+  try {
+    const val = Number(window.localStorage.getItem(BEST_ENDLESS_KEY));
+    if (Number.isFinite(val) && val > 0) return Math.floor(val);
+  } catch {
+    // ignore storage errors
+  }
+  return 0;
+}
+
+function saveBestEndlessWave(wave: number): void {
+  try {
+    window.localStorage.setItem(BEST_ENDLESS_KEY, String(wave));
+  } catch {
+    // ignore storage errors
+  }
+}
 
 function loadUnlockedStage(): number {
   try {
@@ -126,6 +152,13 @@ export class GameEngine {
   unlockedStageNumber: number = loadUnlockedStage();
   clearedStageIds: string[] = loadClearedStages();
   reviewerUnlockAll = false;
+  endlessMode = false;
+  endlessYear = 1;
+  directEndless = false;
+  bestEndlessWave: number = loadBestEndlessWave();
+  activeModifier: ChaosModifierDef | null = null;
+  currentWaveDef: WaveDef | null = null;
+  private onSound?: (event: SoundEventType) => void;
 
   phase: GamePhase = 'title';
   language: Language = loadInitialLanguage();
@@ -191,6 +224,14 @@ export class GameEngine {
   midnightCountdown: number | null = null;
   private onSnapshot?: (snap: GameSnapshot) => void;
   private snapshotAccum = 0;
+
+  setSoundHandler(handler: (event: SoundEventType) => void): void {
+    this.onSound = handler;
+  }
+
+  private emitSound(event: SoundEventType): void {
+    this.onSound?.(event);
+  }
 
   constructor(onSnapshot?: (snap: GameSnapshot) => void) {
     this.onSnapshot = onSnapshot;
@@ -312,6 +353,11 @@ export class GameEngine {
       const found = STAGES.find((s) => s.id === stageId);
       if (found) this.stage = found;
     }
+    this.endlessMode = false;
+    this.directEndless = false;
+    this.endlessYear = 1;
+    this.activeModifier = null;
+    this.currentWaveDef = null;
     this.phase = 'playing';
     this.budget = this.stage.startingBudget;
     this.sanity = this.stage.startingSanity;
@@ -355,6 +401,42 @@ export class GameEngine {
     this.stats = this.createInitialStats(this.stage);
     this.endMessage = '';
     this.showBanner(t(this.language, 'bannerStart'), 'warm', 6.5);
+    this.emitSnapshot(true);
+  }
+
+  startEndlessGame(stageId?: string): void {
+    this.startGame(stageId);
+    this.endlessMode = true;
+    this.directEndless = true;
+    this.endlessYear = 2;
+    this.budget = Math.max(this.stage.startingBudget, 380);
+    this.spirit = Math.max(this.stage.startingSpirit, 35);
+    this.activeModifier = pickNextChaosModifier();
+    this.showBanner(
+      `♾️ ${this.language === 'hu' ? 'Végtelen 2. Év!' : 'Endless Year 2+!'} ${this.activeModifier.icon} ${loc(this.activeModifier.name, this.language)}`,
+      'boss',
+      6.5,
+    );
+    this.emitSnapshot(true);
+  }
+
+  continueIntoEndless(): void {
+    if (this.phase !== 'victory') return;
+    this.endlessMode = true;
+    this.directEndless = false;
+    this.endlessYear = 2;
+    this.activeModifier = pickNextChaosModifier();
+    this.phase = 'playing';
+    this.paused = false;
+    this.modalPaused = false;
+    this.midnightCountdown = null;
+    this.finaleFireworkTimer = 0;
+    this.waveCountdown = AUTO_WAVE_DELAY;
+    this.showBanner(
+      `♾️ ${this.language === 'hu' ? 'Folytatás: Végtelen 2. Év+!' : 'Continuing into Endless Year 2+!'} ${this.activeModifier.icon} ${loc(this.activeModifier.name, this.language)}`,
+      'boss',
+      6.8,
+    );
     this.emitSnapshot(true);
   }
 
@@ -420,7 +502,8 @@ export class GameEngine {
       const s = getTowerStats(tw);
       if (s.interestReduction) reduction += s.interestReduction;
     }
-    return Math.max(MIN_INTEREST_RATE, BASE_INTEREST_RATE - reduction);
+    const extra = this.activeModifier?.extraInterestRate ?? 0;
+    return Math.max(MIN_INTEREST_RATE, BASE_INTEREST_RATE - reduction + extra);
   }
 
   borrowCredit(amount: 120 | 250): boolean {
@@ -619,6 +702,7 @@ export class GameEngine {
       this.showBanner(`🎆 ${loc(def.name, this.language)}!`, 'boss', 4.5);
     }
 
+    this.emitSound('miracle');
     this.emitSnapshot(true);
     return true;
   }
@@ -652,13 +736,13 @@ export class GameEngine {
   getEarlyWaveBonus(): number {
     if (this.phase !== 'playing' || this.activeDilemma) return 0;
     if (this.wave === 0) return 0;
-    if (this.waveActive || this.wave >= this.stage.waves.length) return 0;
+    if (this.waveActive || (!this.endlessMode && this.wave >= this.stage.waves.length)) return 0;
     return Math.max(5, Math.round(this.waveCountdown * 3));
   }
 
   sendNextWave(): void {
     if (this.phase !== 'playing' || this.activeDilemma) return;
-    if (this.waveActive || this.wave >= this.stage.waves.length) return;
+    if (this.waveActive || (!this.endlessMode && this.wave >= this.stage.waves.length)) return;
 
     const bonus = this.getEarlyWaveBonus();
     if (bonus > 0) {
@@ -676,7 +760,24 @@ export class GameEngine {
     this.nextWaveFireRateBoost = 0;
 
     this.wave += 1;
-    const waveDef = this.stage.waves[this.wave - 1];
+    let waveDef: WaveDef;
+    if (this.endlessMode && (this.directEndless || this.wave > this.stage.waves.length)) {
+      const endlessIdx = this.directEndless ? this.wave : this.wave - this.stage.waves.length;
+      if (!this.activeModifier || (endlessIdx > 1 && (endlessIdx - 1) % 3 === 0)) {
+        this.activeModifier = pickNextChaosModifier(this.activeModifier?.id);
+      }
+      this.endlessYear = 2 + Math.floor(Math.max(0, endlessIdx - 1) / 10);
+      waveDef = generateEndlessWave(
+        this.wave,
+        endlessIdx,
+        this.endlessYear,
+        this.activeModifier,
+        this.directEndless,
+      );
+    } else {
+      waveDef = this.stage.waves[this.wave - 1];
+    }
+    this.currentWaveDef = waveDef;
     this.waveActive = true;
     this.waveTimer = 0;
     this.waveCountdown = 0;
@@ -706,8 +807,10 @@ export class GameEngine {
     this.pendingWalkers.sort((a, b) => a.time - b.time);
 
     if (waveDef.bossIntro) {
+      this.emitSound('boss_spawn');
       this.showBanner(pickLine(this.comedyMode, waveDef.bossIntro, this.language), 'boss', 7.2);
     } else {
+      this.emitSound('wave_start');
       const quip = pickLine(this.comedyMode, WAVE_START_BANNERS, this.language);
       this.showBanner(
         `${t(this.language, 'waveLabel')} ${this.wave}: ${loc(waveDef.title, this.language)} — ${quip}`,
@@ -868,6 +971,7 @@ export class GameEngine {
   }
 
   private greetWalker(walker: WalkerInstance, auto: boolean): void {
+    this.emitSound('walker_greet');
     if (walker.greeted) return;
     walker.greeted = true;
     walker.autoGreeted = auto;
@@ -928,6 +1032,7 @@ export class GameEngine {
     this.selectedTowerId = tower.id;
     this.selectedUnit = null;
     this.recomputeAuras();
+    this.emitSound('build');
 
     for (let i = 0; i < 12; i++) {
       const ang = (Math.PI * 2 * i) / 12;
@@ -971,6 +1076,7 @@ export class GameEngine {
     tower.recoil = 0.65;
     this.triggerTowerBark(tower, 4.8);
     this.recomputeAuras();
+    this.emitSound('upgrade');
 
     for (let i = 0; i < 16; i++) {
       const ang = (Math.PI * 2 * i) / 16;
@@ -1002,6 +1108,7 @@ export class GameEngine {
     this.towers.splice(idx, 1);
     this.selectedTowerId = null;
     this.recomputeAuras();
+    this.emitSound('sell');
 
     this.floatingTexts.push({
       id: this.nextId('txt'),
@@ -1098,11 +1205,11 @@ export class GameEngine {
 
     for (const m of MIRACLE_ORDER) {
       if (this.miracleCooldowns[m] > 0) {
-        this.miracleCooldowns[m] = Math.max(0, this.miracleCooldowns[m] - simDt);
+        this.miracleCooldowns[m] = Math.max(0, this.miracleCooldowns[m] - simDt * (this.activeModifier?.miracleCdMult ?? 1));
       }
     }
 
-    if (!this.waveActive && this.wave > 0 && this.wave < this.stage.waves.length) {
+    if (!this.waveActive && this.wave > 0 && (this.endlessMode || this.wave < this.stage.waves.length)) {
       this.waveCountdown -= simDt;
       if (this.waveCountdown <= 0) this.sendNextWave();
     }
@@ -1179,7 +1286,8 @@ export class GameEngine {
   }
 
   private completeWave(): void {
-    const waveDef = this.stage.waves[this.wave - 1];
+    const waveDef = this.currentWaveDef ?? this.stage.waves[this.wave - 1];
+    this.emitSound('wave_clear');
     this.waveActive = false;
     this.activeWaveFireRateBoost = 0;
     this.stats.wavesCompleted = this.wave;
@@ -1207,8 +1315,9 @@ export class GameEngine {
       });
     }
 
-    if (puppySpirit > 0) {
-      this.spirit = Math.min(this.maxSpirit, this.spirit + puppySpirit);
+    const totalWaveSpirit = puppySpirit + (this.activeModifier?.bonusWaveSpirit ?? 0);
+    if (totalWaveSpirit > 0) {
+      this.spirit = Math.min(this.maxSpirit, this.spirit + totalWaveSpirit);
     }
 
     if (this.creditDebt > 0) {
@@ -1236,7 +1345,23 @@ export class GameEngine {
       color: '#ffd166', life: 2.2, maxLife: 2.2, scale: 1.25,
     });
 
+    if (this.endlessMode) {
+      if (this.wave > this.bestEndlessWave) {
+        this.bestEndlessWave = this.wave;
+        saveBestEndlessWave(this.bestEndlessWave);
+      }
+      const endlessIdx = this.directEndless ? this.wave : this.wave - this.stage.waves.length;
+      if (endlessIdx > 0 && endlessIdx % 3 === 0) {
+        this.activeDilemma = this.drawDilemmaCard();
+        this.emitSound('dilemma');
+      }
+      this.waveCountdown = AUTO_WAVE_DELAY;
+      this.emitSnapshot(true);
+      return;
+    }
+
     if (this.wave >= this.stage.waves.length) {
+      this.emitSound('victory');
       this.phase = 'victory';
       this.stats.sanityRemaining = this.sanity;
       if (!this.clearedStageIds.includes(this.stage.id)) {
@@ -1260,6 +1385,7 @@ export class GameEngine {
 
     if (DILEMMA_WAVES.has(this.wave)) {
       this.activeDilemma = this.drawDilemmaCard();
+      this.emitSound('dilemma');
     }
     this.waveCountdown = AUTO_WAVE_DELAY;
     this.emitSnapshot(true);
@@ -1451,9 +1577,11 @@ export class GameEngine {
 
       e.wobblePhase += dt * (e.isBoss ? 5 : 9);
 
-      let speedMult = 1;
+      let speedMult = this.activeModifier?.enemySpeedMult ?? 1;
       if (e.slowTimer > 0) {
-        const effectiveSlow = e.slowFactor * (1 - (def.slowResist ?? 0));
+        const totalResist = Math.min(0.8, (def.slowResist ?? 0) + (this.activeModifier?.extraSlowResist ?? 0));
+        const boostedSlow = Math.min(0.82, e.slowFactor * (this.activeModifier?.slowBonusMult ?? 1));
+        const effectiveSlow = boostedSlow * (1 - totalResist);
         speedMult *= 1 - effectiveSlow;
       }
       if (e.earwormBoostTimer > 0 && e.silenceTimer <= 0) {
@@ -1500,7 +1628,9 @@ export class GameEngine {
         }
         this.enemies.splice(i, 1);
 
+        this.emitSound('sanity_hit');
         if (this.sanity <= 0) {
+          this.emitSound('burnout_end');
           this.phase = 'burnout';
           this.endMessage = pickLine(this.comedyMode, BURNOUT_COPY, this.language);
           this.emitSnapshot(true);
@@ -1512,9 +1642,11 @@ export class GameEngine {
 
   private spendBattery(tower: TowerInstance, amount: number): void {
     if (amount <= 0 || !TOWER_DEFS[tower.type].canBurnOut || tower.hearthProtected) return;
-    tower.battery = Math.max(0, tower.battery - amount);
+    const scaled = amount * (this.activeModifier?.batteryDrainMult ?? 1);
+    tower.battery = Math.max(0, tower.battery - scaled);
     if (tower.battery <= 0 && !tower.burnedOut) {
       tower.burnedOut = true;
+      this.emitSound('burnout');
       this.triggerTowerBark(tower, 4.4);
       this.floatingTexts.push({
         id: this.nextId('txt'), x: tower.x, y: tower.y - 28, vy: -22,
@@ -1525,7 +1657,8 @@ export class GameEngine {
   }
 
   private updateTowers(dt: number): void {
-    const waveBoostMult = 1 + this.activeWaveFireRateBoost;
+    const waveBoostMult = (1 + this.activeWaveFireRateBoost) * (this.activeModifier?.towerRateMult ?? 1);
+    const modRangeMult = this.activeModifier?.towerRangeMult ?? 1;
 
     for (const sup of this.towers) {
       const sStats = getTowerStats(sup);
@@ -1581,7 +1714,7 @@ export class GameEngine {
 
       if (tower.cooldown > 0) tower.cooldown -= dt;
 
-      const range = stats.range * tower.buffedRange;
+      const range = stats.range * tower.buffedRange * modRangeMult;
       const burnoutMult = tower.burnedOut ? 0.5 : 1;
 
       if (tower.type === 'antler_puppy') {
@@ -1635,7 +1768,8 @@ export class GameEngine {
       this.spendBattery(tower, stats.batteryCost);
 
       if (tower.type === 'bejgli_oven') {
-        this.projectiles.push({
+        this.emitSound('shot');
+    this.projectiles.push({
           id: this.nextId('prj'), kind: 'bejgli',
           x: tower.x, y: tower.y - 10, startX: tower.x, startY: tower.y - 10,
           targetX: target.x, targetY: target.y, vx: 0, vy: 0, targetId: target.id,
@@ -1652,7 +1786,8 @@ export class GameEngine {
       } else if (tower.type === 'polite_smile') {
         const isTanky = target.isBoss || target.type === 'coupon_karen' || target.type === 'secret_santa_mug';
         const dmg = Math.round(stats.damage * (isTanky ? stats.bossBonusMult ?? 1.5 : 1));
-        this.arcs.push({
+        this.emitSound('shot');
+    this.arcs.push({
           id: this.nextId('arc'),
           points: [{ x: tower.x, y: tower.y - 10 }, { x: target.x, y: target.y }],
           life: 0.22, maxLife: 0.22, color: '#f3d9fa', width: 3,
@@ -1667,7 +1802,8 @@ export class GameEngine {
         const dx = target.x - tower.x;
         const dy = target.y - tower.y;
         const len = Math.hypot(dx, dy) || 1;
-        this.projectiles.push({
+        this.emitSound('shot');
+    this.projectiles.push({
           id: this.nextId('prj'), kind: 'kurtos',
           x: tower.x, y: tower.y - 4, startX: tower.x, startY: tower.y - 4,
           targetX: target.x, targetY: target.y,
@@ -1685,7 +1821,8 @@ export class GameEngine {
           tower.barrageTimer = 0.16;
         }
       } else if (tower.type === 'spreadsheet_elf') {
-        this.arcs.push({
+        this.emitSound('shot');
+    this.arcs.push({
           id: this.nextId('arc'),
           points: [{ x: tower.x, y: tower.y - 10 }, { x: target.x, y: target.y }],
           life: 0.1, maxLife: 0.1, color: '#b2f2bb', width: 2,
@@ -1703,6 +1840,7 @@ export class GameEngine {
   ): void {
     const tx = target.x + (jitter ? (Math.random() - 0.5) * 44 : 0);
     const ty = target.y + (jitter ? (Math.random() - 0.5) * 44 : 0);
+    this.emitSound('shot');
     this.projectiles.push({
       id: this.nextId('prj'), kind: 'lentil',
       x: tower.x, y: tower.y - 12, startX: tower.x, startY: tower.y - 12,
@@ -1750,7 +1888,8 @@ export class GameEngine {
     for (let hop = 0; hop < maxTargets && currentTarget; hop++) {
       hitIds.add(currentTarget.id);
       const color = RAINBOW_COLORS[(hop + Math.floor(this.time * 4)) % RAINBOW_COLORS.length];
-      this.arcs.push({
+      this.emitSound('shot');
+    this.arcs.push({
         id: this.nextId('arc'),
         points: makeArcPoints(currentPos, { x: currentTarget.x, y: currentTarget.y }, 5),
         life: 0.17, maxLife: 0.17, color,
@@ -1877,8 +2016,9 @@ export class GameEngine {
     if (enemy.hp <= 0) {
       const isLucky = enemy.luckyTimer > 0;
       const bonusEur = isLucky ? Math.max(2, Math.round(def.reward * enemy.luckyBonusRatio)) : 0;
-      const totalEur = def.reward + bonusEur;
-      const spiritGain = def.spiritReward + (isLucky ? enemy.luckySpiritBonus : 0);
+      const totalEur = Math.max(1, Math.round((def.reward + bonusEur) * (this.activeModifier?.rewardMult ?? 1)));
+      const spiritGain = def.spiritReward + (isLucky ? enemy.luckySpiritBonus : 0) + (this.activeModifier?.bonusKillSpirit ?? 0);
+      this.emitSound('soothe');
 
       // Flat-Pack Manual Boss defeat split!
       if (def.splitMinionType && def.splitCount) {
@@ -2051,9 +2191,10 @@ export class GameEngine {
     const selectedTower = this.towers.find((tw) => tw.id === this.selectedTowerId) ?? null;
     const boss = this.enemies.find((e) => e.isBoss);
     const waveDef =
-      this.wave > 0 && this.wave <= this.stage.waves.length
+      this.currentWaveDef ??
+      (this.wave > 0 && this.wave <= this.stage.waves.length
         ? this.stage.waves[this.wave - 1]
-        : null;
+        : null);
     const stageIdx = STAGES.findIndex((s) => s.id === this.stage.id);
 
     return {
@@ -2067,7 +2208,18 @@ export class GameEngine {
       unlockedStageNumber: this.unlockedStageNumber,
       clearedStageIds: [...this.clearedStageIds],
       reviewerUnlockAll: this.reviewerUnlockAll,
-      hasNextStage: stageIdx >= 0 && stageIdx < STAGES.length - 1,
+      hasNextStage: !this.endlessMode && stageIdx >= 0 && stageIdx < STAGES.length - 1,
+      endlessMode: this.endlessMode,
+      endlessYear: this.endlessYear,
+      bestEndlessWave: this.bestEndlessWave,
+      activeModifier: this.activeModifier
+        ? {
+            id: this.activeModifier.id,
+            icon: this.activeModifier.icon,
+            name: loc(this.activeModifier.name, this.language),
+            description: loc(this.activeModifier.description, this.language),
+          }
+        : null,
       budget: this.budget,
       sanity: this.sanity,
       maxSanity: this.maxSanity,
@@ -2109,7 +2261,7 @@ export class GameEngine {
           }
         : null,
       midnightCountdown: this.midnightCountdown,
-      isFinalCampaignStage: this.stage.stageNumber === STAGES.length,
+      isFinalCampaignStage: !this.endlessMode && this.stage.stageNumber === STAGES.length,
       stats: { ...this.stats, sanityRemaining: this.sanity },
       sellRefundRatio: SELL_REFUND_RATIO,
       pepTalkCost: PEP_TALK_COST,
@@ -2117,7 +2269,7 @@ export class GameEngine {
         this.phase === 'playing' &&
         !this.waveActive &&
         !this.activeDilemma &&
-        this.wave < this.stage.waves.length,
+        (this.endlessMode || this.wave < this.stage.waves.length),
       earlyWaveBonus: this.getEarlyWaveBonus(),
     };
   }

@@ -1,5 +1,4 @@
 import { ENEMY_DEFS } from '../data/enemies';
-import { getActiveFontPreset } from '../data/fonts';
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH, PAD_RADIUS } from '../data/stages';
 import { getTowerStats, TOWER_DEFS } from '../data/towers';
 import { WALKER_DEFS } from '../data/walkers';
@@ -26,13 +25,11 @@ function drawRoundedRect(
 
 export class StorybookRenderer {
   private displayFont(weight: number, size: number): string {
-    const p = getActiveFontPreset();
-    return `${weight} ${size}px '${p.displayFamily}', ${p.displayFallback}`;
+    return `${weight} ${size}px 'Baloo 2', 'Nunito', sans-serif`;
   }
 
   private bodyFont(weight: number, size: number): string {
-    const p = getActiveFontPreset();
-    return `${weight} ${size}px '${p.bodyFamily}', ${p.bodyFallback}`;
+    return `${weight} ${size}px 'Nunito', sans-serif`;
   }
 
   private drawPineTree(ctx: CanvasRenderingContext2D, x: number, y: number, s = 1, lights = false, time = 0): void {

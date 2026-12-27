@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
+import { SoundEngine } from './audio/SoundEngine';
 import { CreditCardModal } from './components/CreditCardModal';
 import { DilemmaModal } from './components/DilemmaModal';
 import { EndModal } from './components/EndModal';
-import { FontShowcaseModal } from './components/FontShowcaseModal';
 import { GameHud } from './components/GameHud';
 import { HelpModal } from './components/HelpModal';
 import { MiracleBar } from './components/MiracleBar';
 import { TitleScreen } from './components/TitleScreen';
 import { TowerPanel } from './components/TowerPanel';
 import { UnitInspectorBar } from './components/UnitInspectorBar';
-import { applyFontPreset, type FontPresetId, loadInitialFontPreset } from './data/fonts';
 import { MIRACLE_ORDER } from './data/miracles';
 import { TOWER_ORDER } from './data/towers';
 import { GameEngine, LOGICAL_HEIGHT, LOGICAL_WIDTH } from './engine/GameEngine';
@@ -27,21 +26,32 @@ import type {
 export function App() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<GameEngine | null>(null);
+  const soundRef = useRef<SoundEngine | null>(null);
   const [snap, setSnap] = useState<GameSnapshot>(() => new GameEngine().getSnapshot());
   const [creditOpen, setCreditOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-  const [fontOpen, setFontOpen] = useState(false);
-  const [fontPresetId, setFontPresetId] = useState<FontPresetId>(() => loadInitialFontPreset());
+  const [musicEnabled, setMusicEnabled] = useState(true);
+  const [sfxEnabled, setSfxEnabled] = useState(true);
 
   useEffect(() => {
-    applyFontPreset(fontPresetId);
-  }, [fontPresetId]);
+    const sound = new SoundEngine();
+    soundRef.current = sound;
+    setMusicEnabled(sound.musicEnabled);
+    setSfxEnabled(sound.sfxEnabled);
 
-  useEffect(() => {
     const engine = new GameEngine((nextSnap) => setSnap(nextSnap));
+    engine.setSoundHandler((ev) => sound.play(ev));
     engineRef.current = engine;
     const renderer = new StorybookRenderer();
     setSnap(engine.getSnapshot());
+
+    const unlockOnce = () => {
+      sound.unlock();
+      window.removeEventListener('pointerdown', unlockOnce);
+      window.removeEventListener('keydown', unlockOnce);
+    };
+    window.addEventListener('pointerdown', unlockOnce);
+    window.addEventListener('keydown', unlockOnce);
 
     let rafId = 0;
     let lastTime = performance.now();
@@ -71,27 +81,31 @@ export function App() {
     };
 
     rafId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(rafId);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('pointerdown', unlockOnce);
+      window.removeEventListener('keydown', unlockOnce);
+    };
   }, []);
 
-  // Auto-pause simulation whenever Help, Credit Card, or Font Showcase modal is open!
+  // Auto-pause simulation whenever Help Cheat Sheet or Credit Card modal is open!
   useEffect(() => {
-    engineRef.current?.setModalPaused(helpOpen || creditOpen || fontOpen);
-  }, [helpOpen, creditOpen, fontOpen]);
+    engineRef.current?.setModalPaused(helpOpen || creditOpen);
+  }, [helpOpen, creditOpen]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const engine = engineRef.current;
       if (!engine) return;
+      if (e.key.toLowerCase() === 'm' && !e.ctrlKey && !e.metaKey) {
+        if (soundRef.current) setMusicEnabled(soundRef.current.toggleMusic());
+        return;
+      }
       if (e.key === '?' || (e.key.toLowerCase() === 'h' && !e.ctrlKey && !e.metaKey)) {
         setHelpOpen((prev) => !prev);
         return;
       }
       if (e.code === 'Escape') {
-        if (fontOpen) {
-          setFontOpen(false);
-          return;
-        }
         if (helpOpen) {
           setHelpOpen(false);
           return;
@@ -103,7 +117,7 @@ export function App() {
         engine.clearSelection();
         return;
       }
-      if (engine.phase !== 'playing' || helpOpen || creditOpen || fontOpen) return;
+      if (engine.phase !== 'playing' || helpOpen || creditOpen) return;
       if (engine.activeDilemma) {
         const lower = e.key.toLowerCase();
         const idx = lower === 'a' ? 0 : lower === 'b' ? 1 : lower === 'c' ? 2 : -1;
@@ -131,7 +145,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [creditOpen, helpOpen, fontOpen]);
+  }, [creditOpen, helpOpen]);
 
   const toLogicalCoords = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
@@ -147,26 +161,39 @@ export function App() {
   const handleSelectMode = (mode: ComedyMode) => engineRef.current?.setComedyMode(mode);
   const handleSelectStage = (stageId: string) => engineRef.current?.selectStage(stageId);
   const handleToggleReviewerUnlock = (val: boolean) => engineRef.current?.setReviewerUnlockAll(val);
-  const handleSelectFontPreset = (id: FontPresetId) => {
-    applyFontPreset(id);
-    setFontPresetId(id);
+  const handleToggleMusic = () => {
+    if (soundRef.current) setMusicEnabled(soundRef.current.toggleMusic());
+  };
+  const handleToggleSfx = () => {
+    if (soundRef.current) setSfxEnabled(soundRef.current.toggleSfx());
   };
   const handleStart = () => {
+    soundRef.current?.unlock();
     setCreditOpen(false);
     setHelpOpen(false);
-    setFontOpen(false);
     engineRef.current?.startGame();
   };
-  const handleNextStage = () => {
+  const handleStartEndless = () => {
+    soundRef.current?.unlock();
     setCreditOpen(false);
     setHelpOpen(false);
-    setFontOpen(false);
+    engineRef.current?.startEndlessGame();
+  };
+  const handleContinueEndless = () => {
+    soundRef.current?.unlock();
+    setCreditOpen(false);
+    setHelpOpen(false);
+    engineRef.current?.continueIntoEndless();
+  };
+  const handleNextStage = () => {
+    soundRef.current?.unlock();
+    setCreditOpen(false);
+    setHelpOpen(false);
     engineRef.current?.startNextStage();
   };
   const handleReturnTitle = () => {
     setCreditOpen(false);
     setHelpOpen(false);
-    setFontOpen(false);
     engineRef.current?.returnToTitle();
   };
   const handleTogglePause = () => engineRef.current?.togglePause();
@@ -190,31 +217,24 @@ export function App() {
           unlockedStageNumber={snap.unlockedStageNumber}
           clearedStageIds={snap.clearedStageIds}
           reviewerUnlockAll={snap.reviewerUnlockAll}
+          bestEndlessWave={snap.bestEndlessWave}
+          musicEnabled={musicEnabled}
+          sfxEnabled={sfxEnabled}
           onSelectLanguage={handleSelectLanguage}
           onSelectMode={handleSelectMode}
           onSelectStage={handleSelectStage}
           onToggleReviewerUnlock={handleToggleReviewerUnlock}
+          onToggleMusic={handleToggleMusic}
+          onToggleSfx={handleToggleSfx}
           onOpenHelp={() => setHelpOpen(true)}
-          onOpenFonts={() => setFontOpen(true)}
           onStart={handleStart}
+          onStartEndless={handleStartEndless}
         />
         {helpOpen && (
           <HelpModal
             language={snap.language}
             onChangeLanguage={handleSelectLanguage}
-            onOpenFonts={() => {
-              setHelpOpen(false);
-              setFontOpen(true);
-            }}
             onClose={() => setHelpOpen(false)}
-          />
-        )}
-        {fontOpen && (
-          <FontShowcaseModal
-            language={snap.language}
-            activePresetId={fontPresetId}
-            onSelectPreset={handleSelectFontPreset}
-            onClose={() => setFontOpen(false)}
           />
         )}
       </>
@@ -225,14 +245,17 @@ export function App() {
     <div className="app-shell">
       <GameHud
         snap={snap}
+        musicEnabled={musicEnabled}
+        sfxEnabled={sfxEnabled}
         onChangeLanguage={handleSelectLanguage}
         onChangeMode={handleSelectMode}
         onTogglePause={handleTogglePause}
         onSetSpeed={handleSetSpeed}
         onSendWave={handleSendWave}
+        onToggleMusic={handleToggleMusic}
+        onToggleSfx={handleToggleSfx}
         onOpenCredit={() => setCreditOpen(true)}
         onOpenHelp={() => setHelpOpen(true)}
-        onOpenFonts={() => setFontOpen(true)}
         onReturnTitle={handleReturnTitle}
       />
 
@@ -309,20 +332,7 @@ export function App() {
         <HelpModal
           language={snap.language}
           onChangeLanguage={handleSelectLanguage}
-          onOpenFonts={() => {
-            setHelpOpen(false);
-            setFontOpen(true);
-          }}
           onClose={() => setHelpOpen(false)}
-        />
-      )}
-
-      {fontOpen && (
-        <FontShowcaseModal
-          language={snap.language}
-          activePresetId={fontPresetId}
-          onSelectPreset={handleSelectFontPreset}
-          onClose={() => setFontOpen(false)}
         />
       )}
 
@@ -341,8 +351,9 @@ export function App() {
         <EndModal
           snap={snap}
           message={engineRef.current?.endMessage ?? ''}
-          onReplay={handleStart}
+          onReplay={snap.endlessMode ? handleStartEndless : handleStart}
           onNextStage={handleNextStage}
+          onContinueEndless={handleContinueEndless}
           onTitle={handleReturnTitle}
         />
       )}

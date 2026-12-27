@@ -6,13 +6,12 @@ import type { Language } from '../i18n/types';
 interface HelpModalProps {
   language: Language;
   onChangeLanguage: (lang: Language) => void;
-  onOpenFonts?: () => void;
   onClose: () => void;
 }
 
 type HelpTab = 'basics' | 'resources' | 'stats' | 'towers' | 'friends';
 
-export function HelpModal({ language, onChangeLanguage, onOpenFonts, onClose }: HelpModalProps) {
+export function HelpModal({ language, onChangeLanguage, onClose }: HelpModalProps) {
   const [tab, setTab] = useState<HelpTab>('basics');
   const hu = language === 'hu';
 
@@ -24,11 +23,6 @@ export function HelpModal({ language, onChangeLanguage, onOpenFonts, onClose }: 
             ❓ {t(language, 'helpModalTitle')}
           </h2>
           <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
-            {onOpenFonts && (
-              <button type="button" className="ctrl-btn font-trigger" onClick={onOpenFonts}>
-                Aa {t(language, 'fontBtnLabel')}
-              </button>
-            )}
             <div className="lang-toggle compact">
               <button
                 type="button"
@@ -327,8 +321,16 @@ export function HelpModal({ language, onChangeLanguage, onOpenFonts, onClose }: 
                 <strong>⌨️ {hu ? 'Gyorsbillentyűk' : 'Keyboard Shortcuts'}</strong>
                 <p>
                   {hu
-                    ? '1–8: tornyok · Q/W/E/R: Csodák · Szóköz: Szünet · H / ?: Súgó · A/B/C: Dilemma · Esc: bezárás.'
-                    : '1–8: Towers · Q/W/E/R: Miracles · Space: Pause · H / ?: Help · A/B/C: Dilemma choice · Esc: cancel/close.'}
+                    ? '1–8: tornyok · Q/W/E/R: Csodák · M: Zene be/ki · Szóköz: Szünet · H / ?: Súgó · A/B/C: Dilemma · Esc: bezárás.'
+                    : '1–8: Towers · Q/W/E/R: Miracles · M: Music toggle · Space: Pause · H / ?: Help · A/B/C: Dilemma · Esc: close.'}
+                </p>
+              </div>
+              <div className="help-item" style={{ gridColumn: '1 / -1' }}>
+                <strong>♾️ {hu ? 'Végtelen 2. Év+ és Káosz-módosítók' : 'Endless Year 2+ & Chaos Modifiers'}</strong>
+                <p>
+                  {hu
+                    ? 'Indítsd el a főmenüből vagy bármelyik győzelem után! A hullámok végtelenül jönnek, 3 hullámonként új Káosz-módosító aktiválódik, és minden 5. hullámban visszatér egy ünnepi főnök.'
+                    : 'Launch from the Title Screen or after any Victory! Waves scale infinitely, a new Chaos Modifier rotates every 3 waves, and a returning Holiday Boss crashes every 5th wave.'}
                 </p>
               </div>
             </div>
@@ -336,11 +338,6 @@ export function HelpModal({ language, onChangeLanguage, onOpenFonts, onClose }: 
         </div>
 
         <div style={{ marginTop: 14, display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
-          {onOpenFonts && (
-            <button type="button" className="secondary-btn" style={{ padding: '9px 18px', fontSize: '0.9rem' }} onClick={onOpenFonts}>
-              Aa {t(language, 'fontModalTitle')}
-            </button>
-          )}
           <button
             type="button"
             className="primary-btn"

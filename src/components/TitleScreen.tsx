@@ -12,13 +12,18 @@ interface TitleScreenProps {
   unlockedStageNumber: number;
   clearedStageIds: string[];
   reviewerUnlockAll: boolean;
+  bestEndlessWave: number;
+  musicEnabled: boolean;
+  sfxEnabled: boolean;
   onSelectLanguage: (lang: Language) => void;
   onSelectMode: (mode: ComedyMode) => void;
   onSelectStage: (stageId: string) => void;
   onToggleReviewerUnlock: (val: boolean) => void;
+  onToggleMusic: () => void;
+  onToggleSfx: () => void;
   onOpenHelp: () => void;
-  onOpenFonts: () => void;
   onStart: () => void;
+  onStartEndless: () => void;
 }
 
 export function TitleScreen({
@@ -28,13 +33,18 @@ export function TitleScreen({
   unlockedStageNumber,
   clearedStageIds,
   reviewerUnlockAll,
+  bestEndlessWave,
+  musicEnabled,
+  sfxEnabled,
   onSelectLanguage,
   onSelectMode,
   onSelectStage,
   onToggleReviewerUnlock,
+  onToggleMusic,
+  onToggleSfx,
   onOpenHelp,
-  onOpenFonts,
   onStart,
+  onStartEndless,
 }: TitleScreenProps) {
   const selectedStage = STAGES.find((s) => s.id === selectedStageId) ?? STAGES[0];
 
@@ -44,8 +54,21 @@ export function TitleScreen({
         <div className="title-top-row">
           <span className="title-kicker">{t(language, 'titleKicker')}</span>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-            <button type="button" className="ctrl-btn font-trigger" onClick={onOpenFonts}>
-              Aa {t(language, 'fontBtnLabel')}
+            <button
+              type="button"
+              className={`ctrl-btn audio-btn ${musicEnabled ? '' : 'muted'}`}
+              onClick={onToggleMusic}
+              title={t(language, 'musicToggleTitle')}
+            >
+              🎵
+            </button>
+            <button
+              type="button"
+              className={`ctrl-btn audio-btn ${sfxEnabled ? '' : 'muted'}`}
+              onClick={onToggleSfx}
+              title={t(language, 'sfxToggleTitle')}
+            >
+              {sfxEnabled ? '🔊' : '🔇'}
             </button>
             <button type="button" className="ctrl-btn" onClick={onOpenHelp}>
               ❓ {t(language, 'helpBtnLabel')}
@@ -75,9 +98,16 @@ export function TitleScreen({
         </p>
 
         <div className="stage-header-row">
-          <h2 className="mode-section-label" style={{ margin: 0 }}>
-            📅 {t(language, 'stageSelectHeading')}
-          </h2>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <h2 className="mode-section-label" style={{ margin: 0 }}>
+              📅 {t(language, 'stageSelectHeading')}
+            </h2>
+            {bestEndlessWave > 0 && (
+              <span className="best-endless-pill">
+                🏆 {t(language, 'bestEndlessLabel')}: {bestEndlessWave}
+              </span>
+            )}
+          </div>
           <label className="reviewer-toggle">
             <input
               type="checkbox"
@@ -148,6 +178,9 @@ export function TitleScreen({
         <div className="title-actions">
           <button type="button" className="primary-btn" onClick={onStart}>
             {t(language, 'startSelectedStage')} #{selectedStage.stageNumber}: {loc(selectedStage.name, language)} →
+          </button>
+          <button type="button" className="endless-cta-btn" onClick={onStartEndless}>
+            ♾️ {t(language, 'startEndlessBtn')}
           </button>
         </div>
       </div>

@@ -479,6 +479,30 @@ export interface GameStats {
   elapsedSeconds: number;
 }
 
+export type SoundEventType =
+  | 'build'
+  | 'upgrade'
+  | 'sell'
+  | 'shot'
+  | 'soothe'
+  | 'walker_greet'
+  | 'burnout'
+  | 'miracle'
+  | 'wave_start'
+  | 'wave_clear'
+  | 'boss_spawn'
+  | 'sanity_hit'
+  | 'dilemma'
+  | 'victory'
+  | 'burnout_end';
+
+export interface ChaosModifierSnapshot {
+  id: string;
+  icon: string;
+  name: string;
+  description: string;
+}
+
 export interface GameSnapshot {
   phase: GamePhase;
   language: Language;
@@ -491,6 +515,10 @@ export interface GameSnapshot {
   clearedStageIds: string[];
   reviewerUnlockAll: boolean;
   hasNextStage: boolean;
+  endlessMode: boolean;
+  endlessYear: number;
+  bestEndlessWave: number;
+  activeModifier: ChaosModifierSnapshot | null;
   budget: number;
   sanity: number;
   maxSanity: number;

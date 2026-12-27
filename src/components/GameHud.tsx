@@ -5,27 +5,33 @@ import type { ComedyMode, GameSnapshot, GameSpeed } from '../types/game';
 
 interface GameHudProps {
   snap: GameSnapshot;
+  musicEnabled: boolean;
+  sfxEnabled: boolean;
   onChangeLanguage: (lang: Language) => void;
   onChangeMode: (mode: ComedyMode) => void;
   onTogglePause: () => void;
   onSetSpeed: (speed: GameSpeed) => void;
   onSendWave: () => void;
+  onToggleMusic: () => void;
+  onToggleSfx: () => void;
   onOpenCredit: () => void;
   onOpenHelp: () => void;
-  onOpenFonts: () => void;
   onReturnTitle: () => void;
 }
 
 export function GameHud({
   snap,
+  musicEnabled,
+  sfxEnabled,
   onChangeLanguage,
   onChangeMode,
   onTogglePause,
   onSetSpeed,
   onSendWave,
+  onToggleMusic,
+  onToggleSfx,
   onOpenCredit,
   onOpenHelp,
-  onOpenFonts,
   onReturnTitle,
 }: GameHudProps) {
   return (
@@ -39,9 +45,16 @@ export function GameHud({
         >
           {t(snap.language, 'backToTitle')}
         </button>
-        <div className="stat-chip stage-pill-hud" title={snap.stageName}>
-          <span>📅</span>
-          <span>#{snap.stageNumber}</span>
+        <div
+          className={`stat-chip ${snap.endlessMode ? 'endless-pill' : 'stage-pill-hud'}`}
+          title={snap.stageName}
+        >
+          <span>{snap.endlessMode ? '♾️' : '📅'}</span>
+          <span>
+            {snap.endlessMode
+              ? `${t(snap.language, 'endlessYearShort')} ${snap.endlessYear}`
+              : `#${snap.stageNumber}`}
+          </span>
         </div>
         <div className="stat-chip budget" title={t(snap.language, 'budgetTitle')}>
           <span>💶</span>
@@ -73,9 +86,19 @@ export function GameHud({
         <div className="stat-chip wave" title={snap.waveTitle}>
           <span>🎄</span>
           <span>
-            {t(snap.language, 'waveLabel')} {snap.wave}/{snap.totalWaves}
+            {t(snap.language, 'waveLabel')} {snap.wave}/
+            {snap.endlessMode ? '∞' : snap.totalWaves}
           </span>
         </div>
+        {snap.activeModifier && (
+          <div
+            className="stat-chip modifier-chip"
+            title={`${snap.activeModifier.name}: ${snap.activeModifier.description}`}
+          >
+            <span>{snap.activeModifier.icon}</span>
+            <span>{snap.activeModifier.name}</span>
+          </div>
+        )}
         {(snap.activeWaveFireRateBoost > 0 || snap.nextWaveFireRateBoost > 0) && (
           <div className="stat-chip boost-chip">
             <span>🔥</span>
@@ -89,11 +112,19 @@ export function GameHud({
       <div className="hud-controls">
         <button
           type="button"
-          className="ctrl-btn font-trigger"
-          onClick={onOpenFonts}
-          title={t(snap.language, 'fontModalTitle')}
+          className={`ctrl-btn audio-btn ${musicEnabled ? '' : 'muted'}`}
+          onClick={onToggleMusic}
+          title={t(snap.language, 'musicToggleTitle')}
         >
-          Aa
+          🎵
+        </button>
+        <button
+          type="button"
+          className={`ctrl-btn audio-btn ${sfxEnabled ? '' : 'muted'}`}
+          onClick={onToggleSfx}
+          title={t(snap.language, 'sfxToggleTitle')}
+        >
+          {sfxEnabled ? '🔊' : '🔇'}
         </button>
         <button
           type="button"

@@ -1,12 +1,15 @@
 import { BURNOUT_COPY, pickLine, VICTORY_COPY, WAVE_START_BANNERS } from '../data/comedy';
+import { DILEMMA_CARDS } from '../data/dilemmas';
 import { ENEMY_DEFS } from '../data/enemies';
 import { MIRACLE_DEFS, MIRACLE_ORDER } from '../data/miracles';
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH, PAD_RADIUS, STAGE_1 } from '../data/stages';
 import { getTowerStats, TOWER_DEFS } from '../data/towers';
+import { WALKER_DEFS } from '../data/walkers';
 import { loadInitialLanguage, loc, saveLanguage, t } from '../i18n/translations';
 import type { Language } from '../i18n/types';
 import type {
   ComedyMode,
+  DilemmaCardDef,
   EnemyInstance,
   EnemyType,
   FloatingText,
@@ -25,12 +28,20 @@ import type {
   TowerLevelStats,
   TowerSpecId,
   TowerType,
+  WalkerInstance,
+  WalkerReward,
+  WalkerType,
 } from '../types/game';
 
 interface PendingSpawn {
   time: number;
   enemyType: EnemyType;
   hpScale: number;
+}
+
+interface PendingWalker {
+  time: number;
+  walkerType: WalkerType;
 }
 
 const SELL_REFUND_RATIO = 0.75;
@@ -41,6 +52,7 @@ const BASE_INTEREST_RATE = 0.15;
 const MIN_INTEREST_RATE = 0.03;
 const PEP_TALK_COST = 15;
 const PEP_TALK_COOLDOWN = 4.0;
+const DILEMMA_WAVES = new Set([2, 4, 6, 8, 10, 12, 14]);
 const RAINBOW_COLORS = ['#ffe066', '#ff8fa3', '#74c0fc', '#8ce99a', '#e599f7'];
 
 function dist(a: Point, b: Point): number {
@@ -84,6 +96,13 @@ export class GameEngine {
   waveTimer = 0;
   waveCountdown = 0;
   pendingSpawns: PendingSpawn[] = [];
+  pendingWalkers: PendingWalker[] = [];
+
+  activeDilemma: DilemmaCardDef | null = null;
+  seenDilemmaIds: Set<string> = new Set();
+  nextWaveFireRateBoost = 0;
+  activeWaveFireRateBoost = 0;
+  bonusWalkerNextWave: WalkerType | null = null;
 
   paused = false;
   speed: GameSpeed = 1;
@@ -92,6 +111,7 @@ export class GameEngine {
 
   towers: TowerInstance[] = [];
   enemies: EnemyInstance[] = [];
+  walkers: WalkerInstance[] = [];
   projectiles: Projectile[] = [];
   arcs: LightningArc[] = [];
   pulseRings: PulseRing[] = [];
@@ -136,6 +156,9 @@ export class GameEngine {
       maxSanity: STAGE_1.startingSanity,
       miraclesCast: 0,
       interestPaid: 0,
+      walkersGreeted: 0,
+      walkersSaved: 0,
+      dilemmasResolved: 0,
       bossDefeated: false,
       elapsedSeconds: 0,
     };
@@ -158,15 +181,28 @@ export class GameEngine {
     }
   }
 
+  private triggerTowerBark(tower: TowerInstance, duration = 2.6): void {
+    const quip = pickLine(this.comedyMode, TOWER_DEFS[tower.type].quips, this.language);
+    tower.quipText = quip;
+    tower.barkText = quip;
+    tower.barkTimer = duration;
+  }
+
   setLanguage(lang: Language): void {
     this.language = lang;
     saveLanguage(lang);
     for (const tower of this.towers) {
       tower.quipText = pickLine(this.comedyMode, TOWER_DEFS[tower.type].quips, lang);
+      if (tower.barkTimer > 0) tower.barkText = tower.quipText;
     }
     for (const enemy of this.enemies) {
       if (enemy.speechTimer > 0) {
         enemy.speechText = pickLine(this.comedyMode, ENEMY_DEFS[enemy.type].quips, lang);
+      }
+    }
+    for (const walker of this.walkers) {
+      if (walker.speechTimer > 0) {
+        walker.speechText = pickLine(this.comedyMode, WALKER_DEFS[walker.type].greetQuips, lang);
       }
     }
     if (this.phase === 'victory') {
@@ -181,12 +217,18 @@ export class GameEngine {
     this.comedyMode = mode;
     for (const tower of this.towers) {
       tower.quipText = pickLine(mode, TOWER_DEFS[tower.type].quips, this.language);
+      if (tower.barkTimer > 0) tower.barkText = tower.quipText;
     }
     for (const enemy of this.enemies) {
       if (enemy.speechTimer > 0) {
         enemy.speechText = pickLine(mode, ENEMY_DEFS[enemy.type].quips, this.language);
       }
       enemy.speechMode = mode;
+    }
+    for (const walker of this.walkers) {
+      if (walker.speechTimer > 0) {
+        walker.speechText = pickLine(mode, WALKER_DEFS[walker.type].greetQuips, this.language);
+      }
     }
     if (this.phase === 'victory') {
       this.endMessage = pickLine(mode, VICTORY_COPY, this.language);
@@ -209,11 +251,18 @@ export class GameEngine {
     this.waveTimer = 0;
     this.waveCountdown = 0;
     this.pendingSpawns = [];
+    this.pendingWalkers = [];
+    this.activeDilemma = null;
+    this.seenDilemmaIds = new Set();
+    this.nextWaveFireRateBoost = 0;
+    this.activeWaveFireRateBoost = 0;
+    this.bonusWalkerNextWave = null;
     this.paused = false;
     this.speed = 1;
     this.silentNightTimer = 0;
     this.towers = [];
     this.enemies = [];
+    this.walkers = [];
     this.projectiles = [];
     this.arcs = [];
     this.pulseRings = [];
@@ -235,6 +284,7 @@ export class GameEngine {
 
   returnToTitle(): void {
     this.phase = 'title';
+    this.activeDilemma = null;
     this.selectedBuildType = null;
     this.selectedTowerId = null;
     this.emitSnapshot(true);
@@ -331,6 +381,59 @@ export class GameEngine {
       maxLife: 1.2,
       scale: 1.1,
     });
+    this.emitSnapshot(true);
+    return true;
+  }
+
+  resolveDilemma(choiceId: string): boolean {
+    if (!this.activeDilemma) return false;
+    const choice = this.activeDilemma.choices.find((c) => c.id === choiceId);
+    if (!choice) return false;
+
+    const fx = choice.effects;
+    if (fx.budgetDelta) {
+      if (fx.budgetDelta > 0) {
+        this.budget += fx.budgetDelta;
+        this.stats.budgetEarned += fx.budgetDelta;
+      } else {
+        this.budget = Math.max(0, this.budget + fx.budgetDelta);
+        this.stats.budgetSpent += Math.abs(fx.budgetDelta);
+      }
+    }
+    if (fx.sanityDelta) {
+      this.sanity = Math.max(1, Math.min(this.maxSanity, this.sanity + fx.sanityDelta));
+      this.stats.sanityRemaining = this.sanity;
+    }
+    if (fx.spiritDelta) {
+      this.spirit = Math.max(0, Math.min(this.maxSpirit, this.spirit + fx.spiritDelta));
+    }
+    if (fx.debtDelta) {
+      this.creditDebt = Math.max(0, Math.min(MAX_CREDIT_DEBT, this.creditDebt + fx.debtDelta));
+    }
+    if (fx.batteryAllDelta) {
+      for (const tw of this.towers) {
+        if (!TOWER_DEFS[tw.type].canBurnOut) continue;
+        tw.battery = Math.max(5, Math.min(100, tw.battery + fx.batteryAllDelta));
+        if (tw.battery >= 40) tw.burnedOut = false;
+      }
+    }
+    if (fx.fireRateBoostNextWave) {
+      this.nextWaveFireRateBoost += fx.fireRateBoostNextWave;
+    }
+    if (fx.spawnWalkerNextWave) {
+      this.bonusWalkerNextWave = fx.spawnWalkerNextWave;
+    }
+    if (fx.reduceMiracleCooldowns) {
+      for (const m of MIRACLE_ORDER) {
+        this.miracleCooldowns[m] = Math.max(0, this.miracleCooldowns[m] - fx.reduceMiracleCooldowns);
+      }
+    }
+
+    this.stats.dilemmasResolved += 1;
+    const reaction = pickLine(this.comedyMode, choice.reaction, this.language);
+    this.showBanner(`${this.activeDilemma.icon} ${reaction}`, 'warm', 4.6);
+    this.activeDilemma = null;
+    this.waveCountdown = AUTO_WAVE_DELAY;
     this.emitSnapshot(true);
     return true;
   }
@@ -474,7 +577,7 @@ export class GameEngine {
     tower.burnedOut = false;
     tower.pepTalkCooldown = PEP_TALK_COOLDOWN;
     tower.recoil = 0.55;
-    tower.quipText = pickLine(this.comedyMode, TOWER_DEFS[tower.type].quips, this.language);
+    this.triggerTowerBark(tower, 2.4);
 
     this.pulseRings.push({
       x: tower.x,
@@ -502,14 +605,14 @@ export class GameEngine {
   }
 
   getEarlyWaveBonus(): number {
-    if (this.phase !== 'playing') return 0;
+    if (this.phase !== 'playing' || this.activeDilemma) return 0;
     if (this.wave === 0) return 0;
     if (this.waveActive || this.wave >= this.stage.waves.length) return 0;
     return Math.max(5, Math.round(this.waveCountdown * 3));
   }
 
   sendNextWave(): void {
-    if (this.phase !== 'playing') return;
+    if (this.phase !== 'playing' || this.activeDilemma) return;
     if (this.waveActive || this.wave >= this.stage.waves.length) return;
 
     const bonus = this.getEarlyWaveBonus();
@@ -529,12 +632,16 @@ export class GameEngine {
       });
     }
 
+    this.activeWaveFireRateBoost = this.nextWaveFireRateBoost;
+    this.nextWaveFireRateBoost = 0;
+
     this.wave += 1;
     const waveDef = this.stage.waves[this.wave - 1];
     this.waveActive = true;
     this.waveTimer = 0;
     this.waveCountdown = 0;
     this.pendingSpawns = [];
+    this.pendingWalkers = [];
 
     for (const group of waveDef.groups) {
       for (let i = 0; i < group.count; i++) {
@@ -546,6 +653,17 @@ export class GameEngine {
       }
     }
     this.pendingSpawns.sort((a, b) => a.time - b.time);
+
+    if (waveDef.walkers) {
+      for (const ws of waveDef.walkers) {
+        this.pendingWalkers.push({ time: ws.delay, walkerType: ws.walkerType });
+      }
+    }
+    if (this.bonusWalkerNextWave) {
+      this.pendingWalkers.push({ time: 1.1, walkerType: this.bonusWalkerNextWave });
+      this.bonusWalkerNextWave = null;
+    }
+    this.pendingWalkers.sort((a, b) => a.time - b.time);
 
     if (waveDef.bossIntro) {
       this.showBanner(pickLine(this.comedyMode, waveDef.bossIntro, this.language), 'boss', 6.0);
@@ -569,6 +687,15 @@ export class GameEngine {
     return null;
   }
 
+  findWalkerAt(x: number, y: number): WalkerInstance | null {
+    for (const w of this.walkers) {
+      if (!w.greeted && dist({ x, y }, w) <= 34) {
+        return w;
+      }
+    }
+    return null;
+  }
+
   handlePointerMove(x: number, y: number): void {
     this.pointerPos = { x, y };
     const pad = this.findPadAt(x, y);
@@ -579,7 +706,15 @@ export class GameEngine {
   }
 
   handleCanvasClick(x: number, y: number): void {
-    if (this.phase !== 'playing') return;
+    if (this.phase !== 'playing' || this.activeDilemma) return;
+
+    // Prioritize clicking Friendly Cute Walkers to greet them!
+    const walker = this.findWalkerAt(x, y);
+    if (walker) {
+      this.greetWalker(walker, false);
+      return;
+    }
+
     const padIndex = this.findPadAt(x, y);
     if (padIndex === null) {
       this.selectedTowerId = null;
@@ -598,6 +733,114 @@ export class GameEngine {
     if (this.selectedBuildType) {
       this.buildTower(padIndex, this.selectedBuildType);
     }
+  }
+
+  private applyWalkerReward(reward: WalkerReward, x: number, y: number, prefix: string): void {
+    const parts: string[] = [];
+    if (reward.budget) {
+      this.budget += reward.budget;
+      this.stats.budgetEarned += reward.budget;
+      parts.push(`+${reward.budget}€`);
+    }
+    if (reward.sanity) {
+      this.sanity = Math.min(this.maxSanity, this.sanity + reward.sanity);
+      this.stats.sanityRemaining = this.sanity;
+      parts.push(`+${reward.sanity}❤️`);
+    }
+    if (reward.spirit) {
+      this.spirit = Math.min(this.maxSpirit, this.spirit + reward.spirit);
+      parts.push(`+${reward.spirit}✨`);
+    }
+    if (reward.batteryAll) {
+      for (const tw of this.towers) {
+        if (!TOWER_DEFS[tw.type].canBurnOut) continue;
+        tw.battery = Math.min(100, tw.battery + reward.batteryAll);
+        if (tw.battery >= 40) tw.burnedOut = false;
+      }
+      parts.push(`+${reward.batteryAll}%⚡`);
+    }
+    if (reward.cureAllBurnout) {
+      for (const tw of this.towers) {
+        tw.burnedOut = false;
+      }
+    } else if (reward.cureNearestBurnout) {
+      let nearest: TowerInstance | null = null;
+      let bestD = Infinity;
+      for (const tw of this.towers) {
+        if (tw.burnedOut || tw.battery < 90) {
+          const d = dist({ x, y }, tw);
+          if (d < bestD) {
+            bestD = d;
+            nearest = tw;
+          }
+        }
+      }
+      if (nearest) {
+        nearest.burnedOut = false;
+        nearest.battery = Math.min(100, nearest.battery + 45);
+      }
+    }
+    if (reward.debtDelta && this.creditDebt > 0) {
+      const reduced = Math.min(this.creditDebt, Math.abs(reward.debtDelta));
+      this.creditDebt -= reduced;
+      parts.push(`-${reduced}€💳`);
+    }
+    if (reward.reduceMiracleCooldowns) {
+      for (const m of MIRACLE_ORDER) {
+        this.miracleCooldowns[m] = Math.max(0, this.miracleCooldowns[m] - reward.reduceMiracleCooldowns);
+      }
+      parts.push(`-${reward.reduceMiracleCooldowns}s CD`);
+    }
+
+    this.floatingTexts.push({
+      id: this.nextId('txt'),
+      x,
+      y: y - 24,
+      vy: -30,
+      text: `${prefix} ${parts.join(' ')}`,
+      color: '#a9e34b',
+      life: 1.5,
+      maxLife: 1.5,
+      scale: 1.08,
+    });
+  }
+
+  private greetWalker(walker: WalkerInstance, auto: boolean): void {
+    if (walker.greeted) return;
+    walker.greeted = true;
+    walker.autoGreeted = auto;
+    this.stats.walkersGreeted += 1;
+
+    const def = WALKER_DEFS[walker.type];
+    walker.speechText = pickLine(this.comedyMode, def.greetQuips, this.language);
+    walker.speechTimer = 3.2;
+
+    this.applyWalkerReward(def.greetReward, walker.x, walker.y, `${def.icon}`);
+    this.pulseRings.push({
+      x: walker.x,
+      y: walker.y,
+      radius: 10,
+      maxRadius: 60,
+      life: 0.5,
+      maxLife: 0.5,
+      color: '#8ce99a',
+      kind: 'walker',
+    });
+    for (let i = 0; i < 8; i++) {
+      const ang = (Math.PI * 2 * i) / 8;
+      this.particles.push({
+        x: walker.x,
+        y: walker.y - 6,
+        vx: Math.cos(ang) * (24 + Math.random() * 28),
+        vy: Math.sin(ang) * (24 + Math.random() * 28) - 18,
+        radius: 3.5,
+        color: i % 2 === 0 ? '#ff8fa3' : '#ffe066',
+        life: 0.85,
+        maxLife: 0.85,
+        kind: 'heart',
+      });
+    }
+    this.emitSnapshot(true);
   }
 
   buildTower(padIndex: number, type: TowerType): boolean {
@@ -650,7 +893,10 @@ export class GameEngine {
       damageDealt: 0,
       auraPulse: Math.random() * Math.PI * 2,
       quipText: pickLine(this.comedyMode, def.quips, this.language),
+      barkText: '',
+      barkTimer: 0,
     };
+    this.triggerTowerBark(tower, 2.5);
     this.towers.push(tower);
     this.selectedTowerId = tower.id;
     this.recomputeAuras();
@@ -708,7 +954,7 @@ export class GameEngine {
     tower.battery = Math.min(100, tower.battery + 35);
     tower.burnedOut = false;
     tower.recoil = 0.65;
-    tower.quipText = pickLine(this.comedyMode, def.quips, this.language);
+    this.triggerTowerBark(tower, 2.8);
     this.recomputeAuras();
 
     for (let i = 0; i < 16; i++) {
@@ -823,7 +1069,7 @@ export class GameEngine {
       }
     }
 
-    if (this.phase !== 'playing' || this.paused) {
+    if (this.phase !== 'playing' || this.paused || this.activeDilemma) {
       this.snapshotAccum += dt;
       if (this.snapshotAccum >= 0.25) {
         this.snapshotAccum = 0;
@@ -861,9 +1107,17 @@ export class GameEngine {
         const next = this.pendingSpawns.shift()!;
         this.spawnEnemy(next.enemyType, next.hpScale);
       }
+      while (
+        this.pendingWalkers.length > 0 &&
+        this.pendingWalkers[0].time <= this.waveTimer
+      ) {
+        const nextW = this.pendingWalkers.shift()!;
+        this.spawnWalker(nextW.walkerType);
+      }
     }
 
     this.updateEnemies(simDt);
+    this.updateWalkers(simDt);
     this.updateTowers(simDt);
     this.updateProjectiles(simDt);
     this.updateArcs(simDt);
@@ -882,21 +1136,28 @@ export class GameEngine {
     }
   }
 
+  private drawDilemmaCard(): DilemmaCardDef {
+    const unseen = DILEMMA_CARDS.filter((c) => !this.seenDilemmaIds.has(c.id));
+    const pool = unseen.length > 0 ? unseen : DILEMMA_CARDS;
+    const card = pool[Math.floor(Math.random() * pool.length)];
+    this.seenDilemmaIds.add(card.id);
+    return card;
+  }
+
   private completeWave(): void {
     const waveDef = this.stage.waves[this.wave - 1];
     this.waveActive = false;
+    this.activeWaveFireRateBoost = 0;
     this.stats.wavesCompleted = this.wave;
     this.budget += waveDef.rewardBonus;
     this.stats.budgetEarned += waveDef.rewardBonus;
 
-    // Spreadsheet Elf income & Antler Puppy Spirit gain
     let elfIncome = 0;
     let puppySpirit = 0;
     for (const tw of this.towers) {
       const s = getTowerStats(tw);
       if (s.waveIncome) elfIncome += s.waveIncome;
       if (s.waveSpiritGain) puppySpirit += s.waveSpiritGain;
-      // Between-wave battery recovery
       tw.battery = Math.min(100, tw.battery + 25);
       if (tw.battery >= 40) tw.burnedOut = false;
     }
@@ -921,7 +1182,6 @@ export class GameEngine {
       this.spirit = Math.min(this.maxSpirit, this.spirit + puppySpirit);
     }
 
-    // Holiday Credit Card compound interest
     if (this.creditDebt > 0) {
       const rate = this.getEffectiveInterestRate();
       const interest = Math.max(1, Math.ceil(this.creditDebt * rate));
@@ -966,8 +1226,35 @@ export class GameEngine {
       return;
     }
 
-    this.waveCountdown = AUTO_WAVE_DELAY;
+    if (DILEMMA_WAVES.has(this.wave)) {
+      this.activeDilemma = this.drawDilemmaCard();
+      this.waveCountdown = AUTO_WAVE_DELAY;
+    } else {
+      this.waveCountdown = AUTO_WAVE_DELAY;
+    }
     this.emitSnapshot(true);
+  }
+
+  private spawnWalker(type: WalkerType): void {
+    const def = WALKER_DEFS[type];
+    const start = this.stage.path[0];
+    this.walkers.push({
+      id: this.nextId('wlk'),
+      type,
+      x: start.x,
+      y: start.y,
+      segmentIndex: 0,
+      distanceAlongPath: 0,
+      speed: def.speed,
+      cheer: def.maxCheer,
+      maxCheer: def.maxCheer,
+      greeted: false,
+      autoGreeted: false,
+      wobblePhase: Math.random() * Math.PI * 2,
+      speechText: loc(def.name, this.language),
+      speechTimer: 2.4,
+      hurtCooldown: 0,
+    });
   }
 
   private spawnEnemy(type: EnemyType, hpScale: number): void {
@@ -975,7 +1262,7 @@ export class GameEngine {
     const maxHp = Math.round(def.maxHp * hpScale);
     const start = this.stage.path[0];
     const showBubble = def.isBoss || Math.random() < 0.34;
-    const enemy: EnemyInstance = {
+    this.enemies.push({
       id: this.nextId('enm'),
       type,
       x: start.x,
@@ -1002,12 +1289,72 @@ export class GameEngine {
       speechTimer: showBubble ? (def.isBoss ? 5.0 : 2.6) : 0,
       speechMode: this.comedyMode,
       isBoss: Boolean(def.isBoss),
-    };
-    this.enemies.push(enemy);
+    });
+  }
+
+  private updateWalkers(dt: number): void {
+    for (let i = this.walkers.length - 1; i >= 0; i--) {
+      const w = this.walkers[i];
+      w.wobblePhase += dt * 7;
+      if (w.speechTimer > 0) w.speechTimer -= dt;
+      if (w.hurtCooldown > 0) w.hurtCooldown = Math.max(0, w.hurtCooldown - dt);
+
+      // Gentle protection mechanic: hostile stressors bumping a walker lower cheer
+      if (w.hurtCooldown <= 0 && this.silentNightTimer <= 0) {
+        const bumper = this.enemies.find((e) => e.stunTimer <= 0 && dist(w, e) <= 32);
+        if (bumper) {
+          w.cheer = Math.max(0, w.cheer - 26);
+          w.hurtCooldown = 1.45;
+          w.speechText = pickLine(this.comedyMode, WALKER_DEFS[w.type].startledQuips, this.language);
+          w.speechTimer = 2.0;
+          if (w.cheer <= 0) {
+            this.floatingTexts.push({
+              id: this.nextId('txt'),
+              x: w.x,
+              y: w.y - 20,
+              vy: -24,
+              text: `${WALKER_DEFS[w.type].icon} ${t(this.language, 'walkerRetreated')}`,
+              color: '#ffe0b2',
+              life: 1.5,
+              maxLife: 1.5,
+              scale: 0.95,
+            });
+            this.walkers.splice(i, 1);
+            continue;
+          }
+        }
+      }
+
+      let remainingMove = w.speed * dt;
+      while (remainingMove > 0 && w.segmentIndex < this.stage.path.length - 1) {
+        const nextPt = this.stage.path[w.segmentIndex + 1];
+        const dx = nextPt.x - w.x;
+        const dy = nextPt.y - w.y;
+        const segDist = Math.hypot(dx, dy);
+        if (segDist <= remainingMove) {
+          w.x = nextPt.x;
+          w.y = nextPt.y;
+          w.distanceAlongPath += segDist;
+          remainingMove -= segDist;
+          w.segmentIndex += 1;
+        } else {
+          w.x += (dx / segDist) * remainingMove;
+          w.y += (dy / segDist) * remainingMove;
+          w.distanceAlongPath += remainingMove;
+          remainingMove = 0;
+        }
+      }
+
+      if (w.segmentIndex >= this.stage.path.length - 1) {
+        const def = WALKER_DEFS[w.type];
+        this.stats.walkersSaved += 1;
+        this.applyWalkerReward(def.arrivalReward, 865, 350, `💚 ${def.icon}`);
+        this.walkers.splice(i, 1);
+      }
+    }
   }
 
   private updateEnemies(dt: number): void {
-    // Boss earworm speed aura (disabled when silenced or Silent Night active)
     if (this.silentNightTimer <= 0) {
       for (const boss of this.enemies) {
         if (!boss.isBoss || boss.silenceTimer > 0) continue;
@@ -1033,7 +1380,6 @@ export class GameEngine {
       if (e.luckyTimer > 0) e.luckyTimer = Math.max(0, e.luckyTimer - dt);
       if (e.earwormBoostTimer > 0) e.earwormBoostTimer = Math.max(0, e.earwormBoostTimer - dt);
 
-      // Caramel burn DoT
       if (e.burnTimer > 0) {
         e.burnTimer = Math.max(0, e.burnTimer - dt);
         this.applyDamage(e, e.burnDps * dt, null);
@@ -1111,6 +1457,7 @@ export class GameEngine {
     tower.battery = Math.max(0, tower.battery - amount);
     if (tower.battery <= 0 && !tower.burnedOut) {
       tower.burnedOut = true;
+      this.triggerTowerBark(tower, 2.2);
       this.floatingTexts.push({
         id: this.nextId('txt'),
         x: tower.x,
@@ -1126,9 +1473,20 @@ export class GameEngine {
   }
 
   private updateTowers(dt: number): void {
-    // Passive Forralt Bor battery recharge + steam
+    const waveBoostMult = 1 + this.activeWaveFireRateBoost;
+
     for (const sup of this.towers) {
       const sStats = getTowerStats(sup);
+
+      // Antler Puppy & Forralt Bor auto-greet passing Friendly Walkers!
+      if (sup.type === 'forralt_bor' || sup.type === 'antler_puppy') {
+        for (const w of this.walkers) {
+          if (!w.greeted && dist(sup, w) <= sStats.range) {
+            this.greetWalker(w, true);
+          }
+        }
+      }
+
       if (sup.type === 'forralt_bor') {
         const recharge = sStats.batteryRechargePerSec ?? 0;
         if (recharge > 0) {
@@ -1166,11 +1524,12 @@ export class GameEngine {
       if (tower.pepTalkCooldown > 0) {
         tower.pepTalkCooldown = Math.max(0, tower.pepTalkCooldown - dt);
       }
+      if (tower.barkTimer > 0) {
+        tower.barkTimer = Math.max(0, tower.barkTimer - dt);
+      }
 
-      // Passive-only towers (forralt_bor, non-logistics spreadsheet_elf)
       if (stats.fireRate <= 0) continue;
 
-      // Rapid barrage follow-up shots for Szilveszter Barrage
       if (tower.barrageRemaining > 0) {
         tower.barrageTimer -= dt;
         if (tower.barrageTimer <= 0) {
@@ -1198,7 +1557,7 @@ export class GameEngine {
         if (!hasEnemyInRange && !hasTiredTower) continue;
         if (tower.cooldown > 0) continue;
 
-        tower.cooldown = 1 / (stats.fireRate * tower.buffedFireRate);
+        tower.cooldown = 1 / (stats.fireRate * tower.buffedFireRate * waveBoostMult);
         tower.recoil = 1;
         this.pulseRings.push({
           x: tower.x,
@@ -1243,7 +1602,7 @@ export class GameEngine {
       tower.angle = Math.atan2(target.y - tower.y, target.x - tower.x);
       if (tower.cooldown > 0) continue;
 
-      tower.cooldown = 1 / (stats.fireRate * tower.buffedFireRate * burnoutMult);
+      tower.cooldown = 1 / (stats.fireRate * tower.buffedFireRate * burnoutMult * waveBoostMult);
       tower.recoil = 1;
       this.spendBattery(tower, stats.batteryCost);
 
@@ -1299,9 +1658,7 @@ export class GameEngine {
           color: '#f3d9fa',
           width: 3,
         });
-        if (stats.silenceSpeed) {
-          target.silenceTimer = Math.max(target.silenceTimer, 4.0);
-        }
+        if (stats.silenceSpeed) target.silenceTimer = Math.max(target.silenceTimer, 4.0);
         if (stats.slowFactor) {
           target.slowFactor = Math.max(target.slowFactor, stats.slowFactor);
           target.slowTimer = Math.max(target.slowTimer, stats.slowDuration ?? 4.0);
@@ -1568,9 +1925,7 @@ export class GameEngine {
     if (enemy.hp <= 0) return;
     enemy.hp -= amount;
     enemy.hitFlash = 1;
-    if (source) {
-      source.damageDealt += amount;
-    }
+    if (source) source.damageDealt += amount;
     if (enemy.hp <= 0) {
       const def = ENEMY_DEFS[enemy.type];
       const isLucky = enemy.luckyTimer > 0;
@@ -1582,10 +1937,13 @@ export class GameEngine {
       this.stats.budgetEarned += totalEur;
       this.spirit = Math.min(this.maxSpirit, this.spirit + spiritGain);
       this.stats.enemiesSoothed += 1;
-      if (source) source.kills += 1;
-      if (def.isBoss) {
-        this.stats.bossDefeated = true;
+      if (source) {
+        source.kills += 1;
+        if (source.kills % 10 === 0 && source.barkTimer <= 0) {
+          this.triggerTowerBark(source, 2.2);
+        }
       }
+      if (def.isBoss) this.stats.bossDefeated = true;
 
       this.floatingTexts.push({
         id: this.nextId('txt'),
@@ -1732,9 +2090,12 @@ export class GameEngine {
       waveTitle: waveDef ? loc(waveDef.title, this.language) : t(this.language, 'readyLot'),
       waveCountdown: Math.max(0, this.waveCountdown),
       enemiesRemaining: this.enemies.length + this.pendingSpawns.length,
+      activeWalkersCount: this.walkers.length,
       paused: this.paused,
       speed: this.speed,
       silentNightActive: this.silentNightTimer > 0,
+      nextWaveFireRateBoost: this.nextWaveFireRateBoost,
+      activeWaveFireRateBoost: this.activeWaveFireRateBoost,
       selectedBuildType: this.selectedBuildType,
       selectedTower: selectedTower ? { ...selectedTower } : null,
       hoveredPadIndex: this.hoveredPadIndex,
@@ -1743,6 +2104,7 @@ export class GameEngine {
         cooldownRemaining: Math.ceil(this.miracleCooldowns[type]),
         ready: this.miracleCooldowns[type] <= 0 && this.spirit >= MIRACLE_DEFS[type].cost,
       })),
+      activeDilemma: this.activeDilemma,
       activeBanner: this.activeBanner
         ? { text: this.activeBanner.text, tone: this.activeBanner.tone }
         : null,
@@ -1759,6 +2121,7 @@ export class GameEngine {
       canSendEarly:
         this.phase === 'playing' &&
         !this.waveActive &&
+        !this.activeDilemma &&
         this.wave < this.stage.waves.length,
       earlyWaveBonus: this.getEarlyWaveBonus(),
     };

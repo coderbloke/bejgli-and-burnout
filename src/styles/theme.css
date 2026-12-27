@@ -899,6 +899,131 @@ button {
   color: #2d6a4f;
 }
 
+/* ===== STAGE 3 STYLES ===== */
+.stat-chip.boost-chip {
+  color: #9c4221;
+  background: #fff4e6;
+  border-color: #ffa94d;
+}
+
+.dilemma-card {
+  width: min(580px, 100%);
+  text-align: left;
+}
+
+.dilemma-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.dilemma-kicker {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.dilemma-title {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1.5rem;
+  margin: 0 0 8px;
+  color: #1f3b4d;
+}
+
+.dilemma-prompt {
+  font-size: 0.96rem;
+  line-height: 1.45;
+  color: var(--ink);
+  background: #fffaf0;
+  border-left: 4px solid var(--gold);
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin: 0 0 14px;
+}
+
+.dilemma-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.dilemma-choice-btn {
+  width: 100%;
+  text-align: left;
+  background: #fffdf8;
+  border: 2px solid #d9c5a2;
+  border-radius: 14px;
+  padding: 10px 12px;
+  transition: transform 0.1s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.dilemma-choice-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--mulled);
+  background: #fff6f2;
+}
+
+.dilemma-choice-top {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 6px;
+}
+
+.dilemma-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--mulled);
+  color: #fff;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.82rem;
+  flex-shrink: 0;
+}
+
+.dilemma-choice-label {
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+.dilemma-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-left: 33px;
+}
+
+.fx-pill {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.fx-pill.pos {
+  background: #d3f9d8;
+  color: #1b4332;
+}
+
+.fx-pill.neg {
+  background: #ffe3e3;
+  color: #9b2226;
+}
+
+.fx-pill.neu {
+  background: #fff3bf;
+  color: #7c4d00;
+}
+
 @media (max-width: 980px) {
   .game-main {
     grid-template-columns: 1fr;
@@ -908,5 +1033,8 @@ button {
   }
   .miracle-bar {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .end-stats-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
   }
 }

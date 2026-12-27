@@ -69,6 +69,7 @@ export const STAGE_1: StageDef = {
       groups: [
         { enemyType: 'feral_cart', count: 8, interval: 0.85, delay: 0.2, hpScale: 0.9 },
       ],
+      walkers: [{ walkerType: 'stray_puppy', delay: 2.2 }],
     },
     {
       waveNumber: 3,
@@ -87,6 +88,7 @@ export const STAGE_1: StageDef = {
         { enemyType: 'coupon_karen', count: 2, interval: 2.8, delay: 0.5 },
         { enemyType: 'early_shopper', count: 6, interval: 1.05, delay: 1.5 },
       ],
+      walkers: [{ walkerType: 'grandma_bejgli', delay: 2.8 }],
     },
     {
       waveNumber: 5,
@@ -105,6 +107,7 @@ export const STAGE_1: StageDef = {
         { enemyType: 'early_shopper', count: 10, interval: 0.95, delay: 0.2, hpScale: 1.18 },
         { enemyType: 'coupon_karen', count: 3, interval: 2.2, delay: 2.5, hpScale: 1.15 },
       ],
+      walkers: [{ walkerType: 'carolers', delay: 2.0 }],
     },
     {
       waveNumber: 7,
@@ -123,6 +126,7 @@ export const STAGE_1: StageDef = {
         { enemyType: 'coupon_karen', count: 5, interval: 2.0, delay: 0.3, hpScale: 1.3 },
         { enemyType: 'feral_cart', count: 10, interval: 0.65, delay: 3.0, hpScale: 1.3 },
       ],
+      walkers: [{ walkerType: 'mikulas_helper', delay: 2.4 }],
     },
     {
       waveNumber: 9,
@@ -141,6 +145,7 @@ export const STAGE_1: StageDef = {
         { enemyType: 'coupon_karen', count: 6, interval: 1.75, delay: 0.2, hpScale: 1.5 },
         { enemyType: 'early_shopper', count: 10, interval: 0.75, delay: 2.0, hpScale: 1.52 },
       ],
+      walkers: [{ walkerType: 'chimney_sweep', delay: 2.0 }],
     },
     {
       waveNumber: 11,
@@ -159,6 +164,7 @@ export const STAGE_1: StageDef = {
         { enemyType: 'early_shopper', count: 16, interval: 0.64, delay: 0.2, hpScale: 1.72 },
         { enemyType: 'coupon_karen', count: 6, interval: 1.65, delay: 1.8, hpScale: 1.72 },
       ],
+      walkers: [{ walkerType: 'stray_puppy', delay: 1.6 }, { walkerType: 'carolers', delay: 5.5 }],
     },
     {
       waveNumber: 13,
@@ -178,6 +184,7 @@ export const STAGE_1: StageDef = {
         { enemyType: 'coupon_karen', count: 8, interval: 1.4, delay: 0.2, hpScale: 2.0 },
         { enemyType: 'feral_cart', count: 16, interval: 0.42, delay: 2.0, hpScale: 1.95 },
       ],
+      walkers: [{ walkerType: 'grandma_bejgli', delay: 2.2 }],
     },
     {
       waveNumber: 15,
@@ -189,6 +196,7 @@ export const STAGE_1: StageDef = {
         { enemyType: 'feral_cart', count: 14, interval: 0.55, delay: 4.0, hpScale: 1.85 },
         { enemyType: 'coupon_karen', count: 4, interval: 2.0, delay: 6.5, hpScale: 1.95 },
       ],
+      walkers: [{ walkerType: 'chimney_sweep', delay: 3.5 }],
       bossIntro: {
         sitcom: {
           en: ['Uh oh… the first piano note just echoed across the parking lot!'],

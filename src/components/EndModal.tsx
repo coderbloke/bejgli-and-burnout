@@ -20,7 +20,7 @@ export function EndModal({ snap, message, onReplay, onTitle }: EndModalProps) {
         </h2>
         <p className="modal-copy">{message}</p>
 
-        <div className="end-stats-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+        <div className="end-stats-grid" style={{ gridTemplateColumns: 'repeat(4, 1fr)' }}>
           <div className="end-stat">
             <div className="end-stat-val">
               {snap.stats.wavesCompleted}/{snap.totalWaves}
@@ -48,6 +48,14 @@ export function EndModal({ snap, message, onReplay, onTitle }: EndModalProps) {
           <div className="end-stat">
             <div className="end-stat-val">{snap.stats.interestPaid}€</div>
             <div className="end-stat-label">{t(lang, 'interestPaidLabel')}</div>
+          </div>
+          <div className="end-stat">
+            <div className="end-stat-val">{snap.stats.walkersGreeted}</div>
+            <div className="end-stat-label">{t(lang, 'walkersGreetedLabel')}</div>
+          </div>
+          <div className="end-stat">
+            <div className="end-stat-val">{snap.stats.dilemmasResolved}</div>
+            <div className="end-stat-label">{t(lang, 'dilemmasLabel')}</div>
           </div>
         </div>
 

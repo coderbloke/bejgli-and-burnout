@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CreditCardModal } from './components/CreditCardModal';
+import { DilemmaModal } from './components/DilemmaModal';
 import { EndModal } from './components/EndModal';
 import { GameHud } from './components/GameHud';
 import { MiracleBar } from './components/MiracleBar';
@@ -66,6 +67,14 @@ export function App() {
     const onKeyDown = (e: KeyboardEvent) => {
       const engine = engineRef.current;
       if (!engine || engine.phase !== 'playing') return;
+      if (engine.activeDilemma) {
+        const lower = e.key.toLowerCase();
+        const idx = lower === 'a' ? 0 : lower === 'b' ? 1 : lower === 'c' ? 2 : -1;
+        if (idx >= 0 && engine.activeDilemma.choices[idx]) {
+          engine.resolveDilemma(engine.activeDilemma.choices[idx].id);
+        }
+        return;
+      }
       if (e.code === 'Space') {
         e.preventDefault();
         engine.togglePause();
@@ -211,6 +220,17 @@ export function App() {
           onBorrow={handleBorrow}
           onRepay={handleRepay}
           onClose={() => setCreditOpen(false)}
+        />
+      )}
+
+      {snap.activeDilemma && (
+        <DilemmaModal
+          card={snap.activeDilemma}
+          language={snap.language}
+          comedyMode={snap.comedyMode}
+          onChoose={(choiceId) => engineRef.current?.resolveDilemma(choiceId)}
+          onChangeLanguage={handleSelectLanguage}
+          onChangeMode={handleSelectMode}
         />
       )}
 

@@ -1,9 +1,10 @@
 import { ENEMY_DEFS } from '../data/enemies';
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH, PAD_RADIUS } from '../data/stages';
 import { getTowerStats, TOWER_DEFS } from '../data/towers';
+import { WALKER_DEFS } from '../data/walkers';
 import { t } from '../i18n/translations';
 import type { GameEngine } from '../engine/GameEngine';
-import type { EnemyInstance, Point, TowerInstance } from '../types/game';
+import type { EnemyInstance, Point, TowerInstance, WalkerInstance } from '../types/game';
 
 function drawRoundedRect(
   ctx: CanvasRenderingContext2D,
@@ -686,6 +687,28 @@ export class StorybookRenderer {
       ctx.fill();
       ctx.stroke();
     }
+
+    // Comic bark bubble on build / upgrade / burnout / milestones
+    if (tower.barkTimer > 0 && tower.barkText && !tower.burnedOut) {
+      ctx.save();
+      ctx.font = '700 9.5px Nunito, sans-serif';
+      const tw = ctx.measureText(tower.barkText).width;
+      const bw = Math.min(168, tw + 14);
+      const bh = 18;
+      const bx = Math.max(bw / 2 + 4, Math.min(LOGICAL_WIDTH - bw / 2 - 4, tower.x));
+      const by = tower.y - 46;
+      ctx.globalAlpha = Math.min(1, tower.barkTimer * 1.4);
+      ctx.fillStyle = '#fff9e6';
+      drawRoundedRect(ctx, bx - bw / 2, by, bw, bh, 7);
+      ctx.fill();
+      ctx.strokeStyle = def.accent;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = '#2b211a';
+      ctx.textAlign = 'center';
+      ctx.fillText(tower.barkText, bx, by + 12.2, bw - 10);
+      ctx.restore();
+    }
   }
 
   private drawEnemy(ctx: CanvasRenderingContext2D, e: EnemyInstance, engine: GameEngine): void {
@@ -877,6 +900,178 @@ export class StorybookRenderer {
     }
   }
 
+  private drawWalker(ctx: CanvasRenderingContext2D, w: WalkerInstance, engine: GameEngine): void {
+    const def = WALKER_DEFS[w.type];
+    const bob = Math.sin(w.wobblePhase) * 2.8;
+
+    ctx.save();
+    ctx.translate(w.x, w.y + bob);
+
+    // Warm emerald/gold friendly halo
+    const halo = ctx.createRadialGradient(0, 0, 4, 0, 0, 28);
+    halo.addColorStop(0, w.greeted ? 'rgba(140, 233, 154, 0.52)' : 'rgba(255, 224, 102, 0.62)');
+    halo.addColorStop(1, 'rgba(255, 224, 102, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(0, 0, 28, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Friendly dashed ring
+    ctx.beginPath();
+    ctx.arc(0, 0, def.radius + 5, 0, Math.PI * 2);
+    ctx.strokeStyle = w.greeted ? '#40c057' : '#ffd43b';
+    ctx.lineWidth = 2.2;
+    ctx.setLineDash([5, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Custom cute storybook silhouette per Friendly Walker
+    if (w.type === 'stray_puppy') {
+      ctx.fillStyle = '#fff5e4';
+      ctx.strokeStyle = '#6c4830';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(0, 3, 11, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, -6, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // Cozy red scarf
+      ctx.fillStyle = '#e03131';
+      ctx.fillRect(-7, -1, 14, 4);
+      ctx.fillStyle = '#2b211a';
+      ctx.beginPath();
+      ctx.arc(-2.5, -7, 1.4, 0, Math.PI * 2);
+      ctx.arc(2.5, -7, 1.4, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (w.type === 'carolers') {
+      // Cozy caroler duo with lantern/songbook
+      const colors = ['#2d6a4f', '#9b2c3b'];
+      for (let i = 0; i < 2; i++) {
+        const ox = i === 0 ? -6 : 6;
+        ctx.fillStyle = colors[i];
+        ctx.beginPath();
+        ctx.arc(ox, 4, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fde2c4';
+        ctx.beginPath();
+        ctx.arc(ox, -6, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#fff3bf';
+      ctx.fillRect(-5, 0, 10, 8);
+    } else if (w.type === 'grandma_bejgli') {
+      ctx.fillStyle = '#b56576';
+      ctx.beginPath();
+      ctx.arc(0, 3, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#5c2a3a';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.fillStyle = '#fde2c4';
+      ctx.beginPath();
+      ctx.arc(0, -9, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      // White bun
+      ctx.fillStyle = '#e9ecef';
+      ctx.beginPath();
+      ctx.arc(0, -16, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      // Fresh bejgli tray
+      ctx.fillStyle = '#d49a5a';
+      drawRoundedRect(ctx, -11, 2, 22, 7, 3);
+      ctx.fill();
+    } else if (w.type === 'mikulas_helper') {
+      ctx.fillStyle = '#c1121f';
+      ctx.beginPath();
+      ctx.arc(0, 3, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fde2c4';
+      ctx.beginPath();
+      ctx.arc(0, -8, 7, 0, Math.PI * 2);
+      ctx.fill();
+      // Pointy red cap w/ fluffy trim
+      ctx.fillStyle = '#c1121f';
+      ctx.beginPath();
+      ctx.moveTo(-7, -12);
+      ctx.lineTo(0, -23);
+      ctx.lineTo(7, -12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(-8, -14, 16, 3.5);
+    } else {
+      // Lucky Chimney Sweep (black coat, top hat, shiny gold buttons)
+      ctx.fillStyle = '#2b2d42';
+      ctx.beginPath();
+      ctx.arc(0, 3, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffd43b';
+      ctx.beginPath();
+      ctx.arc(0, 1, 1.8, 0, Math.PI * 2);
+      ctx.arc(0, 6, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fde2c4';
+      ctx.beginPath();
+      ctx.arc(0, -8, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#1b1d2e';
+      ctx.fillRect(-9, -15, 18, 3);
+      ctx.fillRect(-6, -24, 12, 10);
+    }
+
+    // Bobbing clickable greet badge or greeted heart
+    const tagY = -def.radius - 16 + Math.sin(engine.time * 6) * 2.5;
+    ctx.fillStyle = w.greeted ? '#ebfbee' : '#fff9db';
+    ctx.strokeStyle = w.greeted ? '#2f9e44' : '#e6a82e';
+    ctx.lineWidth = 1.6;
+    drawRoundedRect(ctx, -12, tagY - 8, 24, 15, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.font = '700 10px Fredoka, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#2b211a';
+    ctx.fillText(w.greeted ? '💚' : '👋', 0, tagY + 3);
+
+    ctx.restore();
+
+    // Cheer bar if damaged
+    if (w.cheer < w.maxCheer) {
+      const bw = 30;
+      const bh = 4;
+      const bx = w.x - bw / 2;
+      const by = w.y + def.radius + 7;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.fillStyle = '#69db7c';
+      ctx.fillRect(bx + 0.5, by + 0.5, Math.max(0, (bw - 1) * (w.cheer / w.maxCheer)), bh - 1);
+    }
+
+    // Walker speech bubble
+    if (w.speechTimer > 0 && w.speechText) {
+      ctx.save();
+      ctx.font = '700 9.5px Nunito, sans-serif';
+      const tw = ctx.measureText(w.speechText).width;
+      const bw = Math.min(156, tw + 14);
+      const bh = 18;
+      const sx = Math.max(bw / 2 + 4, Math.min(LOGICAL_WIDTH - bw / 2 - 4, w.x));
+      const sy = w.y - def.radius - 44;
+      ctx.globalAlpha = Math.min(1, w.speechTimer * 1.6);
+      ctx.fillStyle = '#ebfbee';
+      drawRoundedRect(ctx, sx - bw / 2, sy, bw, bh, 7);
+      ctx.fill();
+      ctx.strokeStyle = '#2f9e44';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.fillStyle = '#1b4332';
+      ctx.textAlign = 'center';
+      ctx.fillText(w.speechText, sx, sy + 12.2, bw - 10);
+      ctx.restore();
+    }
+  }
+
   render(ctx: CanvasRenderingContext2D, engine: GameEngine): void {
     ctx.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
 
@@ -923,7 +1118,6 @@ export class StorybookRenderer {
     this.drawRangePreviews(ctx, engine);
     this.drawBuildPads(ctx, engine);
 
-    // Expanding pulse rings (puppy cuddles, fireworks, hugs, silent night)
     for (const r of engine.pulseRings) {
       ctx.save();
       ctx.globalAlpha = Math.max(0, r.life / r.maxLife);
@@ -938,10 +1132,12 @@ export class StorybookRenderer {
     const sortedTowers = [...engine.towers].sort((a, b) => a.y - b.y);
     for (const tower of sortedTowers) this.drawTower(ctx, tower, engine);
 
+    const sortedWalkers = [...engine.walkers].sort((a, b) => a.y - b.y);
+    for (const walker of sortedWalkers) this.drawWalker(ctx, walker, engine);
+
     const sortedEnemies = [...engine.enemies].sort((a, b) => a.y - b.y);
     for (const enemy of sortedEnemies) this.drawEnemy(ctx, enemy, engine);
 
-    // Lightning arcs & sniper tracer beams
     for (const arc of engine.arcs) {
       ctx.save();
       ctx.globalAlpha = Math.max(0, arc.life / arc.maxLife);
@@ -958,7 +1154,6 @@ export class StorybookRenderer {
       ctx.restore();
     }
 
-    // Projectiles (Bejgli, piercing Kürtőskalács spirals, Lucky Lentil mortar shells)
     for (const p of engine.projectiles) {
       ctx.save();
       if (p.kind === 'kurtos') {
@@ -1014,18 +1209,22 @@ export class StorybookRenderer {
     for (const pt of engine.particles) {
       ctx.save();
       ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
-      ctx.fillStyle = pt.color;
-      ctx.beginPath();
-      if (pt.kind === 'confetti') {
+      if (pt.kind === 'heart') {
+        ctx.font = '700 12px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('❤', pt.x, pt.y);
+      } else if (pt.kind === 'confetti') {
+        ctx.fillStyle = pt.color;
         ctx.fillRect(pt.x - pt.radius / 2, pt.y - pt.radius / 2, pt.radius, pt.radius * 1.6);
       } else {
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
         ctx.arc(pt.x, pt.y, pt.radius, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
     }
 
-    // Silent Night frosty hush tint overlay
     if (engine.silentNightTimer > 0) {
       ctx.save();
       ctx.fillStyle = 'rgba(116, 192, 252, 0.22)';

@@ -68,6 +68,14 @@ export function GameHud({
             {t(snap.language, 'waveLabel')} {snap.wave}/{snap.totalWaves}
           </span>
         </div>
+        {(snap.activeWaveFireRateBoost > 0 || snap.nextWaveFireRateBoost > 0) && (
+          <div className="stat-chip boost-chip">
+            <span>🔥</span>
+            <span>
+              +{Math.round((snap.activeWaveFireRateBoost || snap.nextWaveFireRateBoost) * 100)}%
+            </span>
+          </div>
+        )}
       </div>
 
       <div className="hud-controls">

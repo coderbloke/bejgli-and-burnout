@@ -36,6 +36,21 @@ export type EnemyType =
   | 'coupon_karen'
   | 'pop_diva_boss';
 
+export type WalkerType =
+  | 'stray_puppy'
+  | 'carolers'
+  | 'grandma_bejgli'
+  | 'mikulas_helper'
+  | 'chimney_sweep';
+
+export type DilemmaCategory =
+  | 'economic'
+  | 'social'
+  | 'psychological'
+  | 'logistical'
+  | 'cute'
+  | 'culinary';
+
 export type MiracleType =
   | 'unexpected_hug'
   | 'silent_night'
@@ -127,6 +142,8 @@ export interface TowerInstance {
   damageDealt: number;
   auraPulse: number;
   quipText: string;
+  barkText: string;
+  barkTimer: number;
 }
 
 export interface EnemyDef {
@@ -171,6 +188,75 @@ export interface EnemyInstance {
   speechTimer: number;
   speechMode: ComedyMode;
   isBoss: boolean;
+}
+
+export interface WalkerReward {
+  budget?: number;
+  sanity?: number;
+  spirit?: number;
+  batteryAll?: number;
+  cureNearestBurnout?: boolean;
+  cureAllBurnout?: boolean;
+  debtDelta?: number; // negative forgives debt
+  reduceMiracleCooldowns?: number; // seconds
+}
+
+export interface WalkerDef {
+  type: WalkerType;
+  name: LocalizedText;
+  icon: string;
+  speed: number;
+  maxCheer: number;
+  radius: number;
+  greetReward: WalkerReward;
+  arrivalReward: WalkerReward;
+  greetQuips: LocalizedComedyLines;
+  startledQuips: LocalizedComedyLines;
+}
+
+export interface WalkerInstance {
+  id: string;
+  type: WalkerType;
+  x: number;
+  y: number;
+  segmentIndex: number;
+  distanceAlongPath: number;
+  speed: number;
+  cheer: number;
+  maxCheer: number;
+  greeted: boolean;
+  autoGreeted: boolean;
+  wobblePhase: number;
+  speechText: string;
+  speechTimer: number;
+  hurtCooldown: number;
+}
+
+export interface DilemmaEffect {
+  budgetDelta?: number;
+  sanityDelta?: number;
+  spiritDelta?: number;
+  debtDelta?: number;
+  batteryAllDelta?: number;
+  fireRateBoostNextWave?: number; // e.g., 0.2 = +20%
+  spawnWalkerNextWave?: WalkerType;
+  reduceMiracleCooldowns?: number;
+}
+
+export interface DilemmaChoice {
+  id: string;
+  label: LocalizedText;
+  reaction: LocalizedComedyLines;
+  effects: DilemmaEffect;
+}
+
+export interface DilemmaCardDef {
+  id: string;
+  category: DilemmaCategory;
+  icon: string;
+  title: LocalizedText;
+  prompt: LocalizedComedyLines;
+  choices: DilemmaChoice[];
 }
 
 export interface Projectile {
@@ -219,7 +305,7 @@ export interface PulseRing {
   life: number;
   maxLife: number;
   color: string;
-  kind: 'puppy' | 'firework' | 'hug' | 'silent';
+  kind: 'puppy' | 'firework' | 'hug' | 'silent' | 'walker';
 }
 
 export interface FloatingText {
@@ -271,11 +357,17 @@ export interface WaveSpawnGroup {
   hpScale?: number;
 }
 
+export interface WaveWalkerSpawn {
+  walkerType: WalkerType;
+  delay: number;
+}
+
 export interface WaveDef {
   waveNumber: number;
   title: LocalizedText;
   rewardBonus: number;
   groups: WaveSpawnGroup[];
+  walkers?: WaveWalkerSpawn[];
   bossIntro?: LocalizedComedyLines;
 }
 
@@ -302,6 +394,9 @@ export interface GameStats {
   maxSanity: number;
   miraclesCast: number;
   interestPaid: number;
+  walkersGreeted: number;
+  walkersSaved: number;
+  dilemmasResolved: number;
   bossDefeated: boolean;
   elapsedSeconds: number;
 }
@@ -327,13 +422,17 @@ export interface GameSnapshot {
   waveTitle: string;
   waveCountdown: number;
   enemiesRemaining: number;
+  activeWalkersCount: number;
   paused: boolean;
   speed: GameSpeed;
   silentNightActive: boolean;
+  nextWaveFireRateBoost: number;
+  activeWaveFireRateBoost: number;
   selectedBuildType: TowerType | null;
   selectedTower: TowerInstance | null;
   hoveredPadIndex: number | null;
   miracles: MiracleState[];
+  activeDilemma: DilemmaCardDef | null;
   activeBanner: {
     text: string;
     tone: 'info' | 'boss' | 'warm';

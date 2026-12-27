@@ -1,10 +1,14 @@
-.git/
-.gitignore
+/.git/
+/.gitignore
 .env
 .env.*
 /src/
 /docs/
 /scripts/
+/tsconfig.json
+/vite.config.ts
+/index.html
+/README.md
 *.map
 *.d.ts
 *.tsbuildinfo
@@ -12,7 +16,3 @@ node_modules/.cache/
 .cache/
 .turbo/
 coverage/
-tsconfig.json
-vite.config.ts
-index.html
-README.md

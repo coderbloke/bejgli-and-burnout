@@ -58,11 +58,20 @@ Our first Cloud Run revision exited with:
 Error: Cannot find module '/workspace/node_modules/debug/src/index.js'
 ```
 **Root cause**: `.gcloudignore` had an **unanchored** `src/` rule, which works like `.gitignore` and excluded *every* `src/` folder anywhere in the tree—including `node_modules/debug/src/` inside Express's dependencies!
-**Fix**: Anchored the root folders with leading slashes (`/src/`, `/docs/`, `/scripts/`). Redeployed immediately!
+**Fix**: Anchored the root folders with leading slashes (`/src/`, `/docs/`, `/scripts/`).
+
+### Real Bug #2 Caught During User Review (`v0.1.1-stage1`)!
+After the server booted and `/api/health` returned `200`, visiting `/` returned `404 Not Found` (`Error: ENOENT: no such file or directory, stat '/workspace/dist/index.html'`).
+**Root cause**: The exact same unanchored `.gcloudignore` trap! Having `index.html` without a leading `/` excluded `dist/index.html` too.
+**Fix**: Anchored *every* root-only entry (`/index.html`, `/tsconfig.json`, `/vite.config.ts`, `/README.md`, `/.git/`, `/.gitignore`) and verified the real upload manifest before deploying using:
+```bash
+gcloud meta list-files-for-upload | grep -E "^dist/|^server\.js$|^package\.json$"
+```
 
 ## 5. Key Takeaways You Can Reuse
 - Keep **game logic**, **canvas rendering**, and **UI controls** decoupled from Day 1.
 - Prefer **data-driven definitions** (towers, enemies, waves, comedy lines) so new content requires data edits, not engine rewrites.
 - Always run **strict typechecking** + a **local health smoke test** before deploying.
-- Always **anchor root ignore patterns** (`/src/` instead of `src/`) in `.gcloudignore` when shipping `node_modules/`.
-- Use **Git tags** (`v0.1.0-stage1`) at every milestone so you can always inspect diffs or roll back cleanly.
+- Always **anchor root ignore patterns** (`/src/`, `/index.html`) in `.gcloudignore` AND run `gcloud meta list-files-for-upload` to double-check built artifacts are actually uploaded.
+- Always smoke-check the live `/` HTML **and** its bundled JS/CSS assets after deploy—not just `/api/health`.
+- Use **Git tags** (`v0.1.0-stage1`, `v0.1.1-stage1`) at every milestone so you can always inspect diffs or roll back cleanly.

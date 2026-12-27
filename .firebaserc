@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "bejgli-burnout-td",
+    "production": "bejgli-burnout-td"
+  }
+}

@@ -5,6 +5,7 @@
 /src/
 /docs/
 /scripts/
+/assets-work/
 /tsconfig.json
 /vite.config.ts
 /index.html

@@ -1,3 +1,4 @@
+import type { ArtStyleId } from '../data/artStyles';
 import type { Language, LocalizedComedyLines, LocalizedText } from '../i18n/types';
 
 export type ComedyMode = 'sitcom' | 'spicy' | 'absurdist';
@@ -506,6 +507,7 @@ export interface ChaosModifierSnapshot {
 export interface GameSnapshot {
   phase: GamePhase;
   language: Language;
+  artStyle: ArtStyleId;
   comedyMode: ComedyMode;
   stageId: string;
   stageNumber: number;

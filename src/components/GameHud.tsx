@@ -16,6 +16,7 @@ interface GameHudProps {
   onToggleSfx: () => void;
   onOpenCredit: () => void;
   onOpenHelp: () => void;
+  onOpenSettings: () => void;
   onReturnTitle: () => void;
 }
 
@@ -32,6 +33,7 @@ export function GameHud({
   onToggleSfx,
   onOpenCredit,
   onOpenHelp,
+  onOpenSettings,
   onReturnTitle,
 }: GameHudProps) {
   return (
@@ -125,6 +127,15 @@ export function GameHud({
           title={t(snap.language, 'sfxToggleTitle')}
         >
           {sfxEnabled ? '🔊' : '🔇'}
+        </button>
+        <button
+          type="button"
+          className="ctrl-btn settings-btn"
+          onClick={onOpenSettings}
+          title={t(snap.language, 'settingsBtnLabel')}
+          aria-label={t(snap.language, 'settingsBtnLabel')}
+        >
+          ⚙️
         </button>
         <button
           type="button"

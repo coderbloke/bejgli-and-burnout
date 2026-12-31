@@ -6,13 +6,17 @@ import { EndModal } from './components/EndModal';
 import { GameHud } from './components/GameHud';
 import { HelpModal } from './components/HelpModal';
 import { MiracleBar } from './components/MiracleBar';
+import { SettingsModal } from './components/SettingsModal';
 import { TitleScreen } from './components/TitleScreen';
 import { TowerPanel } from './components/TowerPanel';
 import { UnitInspectorBar } from './components/UnitInspectorBar';
+import { applyArtStyle, type ArtStyleId } from './data/artStyles';
 import { MIRACLE_ORDER } from './data/miracles';
 import { TOWER_ORDER } from './data/towers';
+import { WALKER_ORDER } from './data/walkers';
 import { GameEngine, LOGICAL_HEIGHT, LOGICAL_WIDTH } from './engine/GameEngine';
 import type { Language } from './i18n/types';
+import { spriteManager } from './renderer/SpriteManager';
 import { StorybookRenderer } from './renderer/StorybookRenderer';
 import type {
   ComedyMode,
@@ -30,6 +34,7 @@ export function App() {
   const [snap, setSnap] = useState<GameSnapshot>(() => new GameEngine().getSnapshot());
   const [creditOpen, setCreditOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [musicEnabled, setMusicEnabled] = useState(true);
   const [sfxEnabled, setSfxEnabled] = useState(true);
 
@@ -43,7 +48,10 @@ export function App() {
     engine.setSoundHandler((ev) => sound.play(ev));
     engineRef.current = engine;
     const renderer = new StorybookRenderer();
-    setSnap(engine.getSnapshot());
+    const initialSnap = engine.getSnapshot();
+    applyArtStyle(initialSnap.artStyle);
+    spriteManager.preloadStyle(initialSnap.artStyle, TOWER_ORDER, WALKER_ORDER);
+    setSnap(initialSnap);
 
     const unlockOnce = () => {
       sound.unlock();
@@ -88,10 +96,10 @@ export function App() {
     };
   }, []);
 
-  // Auto-pause simulation whenever Help Cheat Sheet or Credit Card modal is open!
+  // Auto-pause simulation whenever Help Cheat Sheet, Settings, or Credit Card modal is open!
   useEffect(() => {
-    engineRef.current?.setModalPaused(helpOpen || creditOpen);
-  }, [helpOpen, creditOpen]);
+    engineRef.current?.setModalPaused(helpOpen || creditOpen || settingsOpen);
+  }, [helpOpen, creditOpen, settingsOpen]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -106,6 +114,10 @@ export function App() {
         return;
       }
       if (e.code === 'Escape') {
+        if (settingsOpen) {
+          setSettingsOpen(false);
+          return;
+        }
         if (helpOpen) {
           setHelpOpen(false);
           return;
@@ -117,7 +129,7 @@ export function App() {
         engine.clearSelection();
         return;
       }
-      if (engine.phase !== 'playing' || helpOpen || creditOpen) return;
+      if (engine.phase !== 'playing' || helpOpen || creditOpen || settingsOpen) return;
       if (engine.activeDilemma) {
         const lower = e.key.toLowerCase();
         const idx = lower === 'a' ? 0 : lower === 'b' ? 1 : lower === 'c' ? 2 : -1;
@@ -145,7 +157,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [creditOpen, helpOpen]);
+  }, [creditOpen, helpOpen, settingsOpen]);
 
   const toLogicalCoords = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
@@ -158,6 +170,11 @@ export function App() {
   };
 
   const handleSelectLanguage = (lang: Language) => engineRef.current?.setLanguage(lang);
+  const handleSelectArtStyle = (style: ArtStyleId) => {
+    applyArtStyle(style);
+    spriteManager.preloadStyle(style, TOWER_ORDER, WALKER_ORDER);
+    engineRef.current?.setArtStyle(style);
+  };
   const handleSelectMode = (mode: ComedyMode) => engineRef.current?.setComedyMode(mode);
   const handleSelectStage = (stageId: string) => engineRef.current?.selectStage(stageId);
   const handleToggleReviewerUnlock = (val: boolean) => engineRef.current?.setReviewerUnlockAll(val);
@@ -171,29 +188,34 @@ export function App() {
     soundRef.current?.unlock();
     setCreditOpen(false);
     setHelpOpen(false);
+    setSettingsOpen(false);
     engineRef.current?.startGame();
   };
   const handleStartEndless = () => {
     soundRef.current?.unlock();
     setCreditOpen(false);
     setHelpOpen(false);
+    setSettingsOpen(false);
     engineRef.current?.startEndlessGame();
   };
   const handleContinueEndless = () => {
     soundRef.current?.unlock();
     setCreditOpen(false);
     setHelpOpen(false);
+    setSettingsOpen(false);
     engineRef.current?.continueIntoEndless();
   };
   const handleNextStage = () => {
     soundRef.current?.unlock();
     setCreditOpen(false);
     setHelpOpen(false);
+    setSettingsOpen(false);
     engineRef.current?.startNextStage();
   };
   const handleReturnTitle = () => {
     setCreditOpen(false);
     setHelpOpen(false);
+    setSettingsOpen(false);
     engineRef.current?.returnToTitle();
   };
   const handleTogglePause = () => engineRef.current?.togglePause();
@@ -212,6 +234,7 @@ export function App() {
       <>
         <TitleScreen
           language={snap.language}
+          artStyle={snap.artStyle}
           comedyMode={snap.comedyMode}
           selectedStageId={snap.stageId}
           unlockedStageNumber={snap.unlockedStageNumber}
@@ -221,6 +244,7 @@ export function App() {
           musicEnabled={musicEnabled}
           sfxEnabled={sfxEnabled}
           onSelectLanguage={handleSelectLanguage}
+          onSelectArtStyle={handleSelectArtStyle}
           onSelectMode={handleSelectMode}
           onSelectStage={handleSelectStage}
           onToggleReviewerUnlock={handleToggleReviewerUnlock}
@@ -233,6 +257,7 @@ export function App() {
         {helpOpen && (
           <HelpModal
             language={snap.language}
+            artStyle={snap.artStyle}
             onChangeLanguage={handleSelectLanguage}
             onClose={() => setHelpOpen(false)}
           />
@@ -256,6 +281,7 @@ export function App() {
         onToggleSfx={handleToggleSfx}
         onOpenCredit={() => setCreditOpen(true)}
         onOpenHelp={() => setHelpOpen(true)}
+        onOpenSettings={() => setSettingsOpen(true)}
         onReturnTitle={handleReturnTitle}
       />
 
@@ -331,8 +357,25 @@ export function App() {
       {helpOpen && (
         <HelpModal
           language={snap.language}
+          artStyle={snap.artStyle}
           onChangeLanguage={handleSelectLanguage}
           onClose={() => setHelpOpen(false)}
+        />
+      )}
+
+      {settingsOpen && (
+        <SettingsModal
+          language={snap.language}
+          artStyle={snap.artStyle}
+          comedyMode={snap.comedyMode}
+          musicEnabled={musicEnabled}
+          sfxEnabled={sfxEnabled}
+          onSelectArtStyle={handleSelectArtStyle}
+          onSelectLanguage={handleSelectLanguage}
+          onSelectComedyMode={handleSelectMode}
+          onToggleMusic={handleToggleMusic}
+          onToggleSfx={handleToggleSfx}
+          onClose={() => setSettingsOpen(false)}
         />
       )}
 

@@ -1,5 +1,8 @@
+import { useState } from 'react';
+import type { ArtStyleId } from '../data/artStyles';
 import { getTowerStats, TOWER_DEFS, TOWER_ORDER } from '../data/towers';
 import { loc, t } from '../i18n/translations';
+import { spriteManager } from '../renderer/SpriteManager';
 import type { GameSnapshot, TowerSpecId, TowerType } from '../types/game';
 
 interface TowerPanelProps {
@@ -8,6 +11,41 @@ interface TowerPanelProps {
   onUpgrade: (specId?: TowerSpecId) => void;
   onPepTalk: () => void;
   onSell: () => void;
+}
+
+function TowerPortrait({
+  styleId,
+  type,
+  icon,
+  alt,
+  className,
+}: {
+  styleId: ArtStyleId;
+  type: TowerType;
+  icon: string;
+  alt: string;
+  className: string;
+}) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const src = spriteManager.getTowerPortraitUrl(styleId, type);
+
+  if (failedSrc === src) {
+    return (
+      <span className={`${className} portrait-fallback`} aria-hidden="true">
+        {icon}
+      </span>
+    );
+  }
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className={className}
+      loading="lazy"
+      decoding="async"
+      onError={() => setFailedSrc(src)}
+    />
+  );
 }
 
 export function TowerPanel({
@@ -31,7 +69,7 @@ export function TowerPanel({
     <aside className="side-panel">
       <h2 className="panel-heading">
         <span>{t(lang, 'arsenalHeading')}</span>
-        <span style={{ fontSize: '0.72rem', color: '#6c5b4f' }}>{snap.stageDateLabel}</span>
+        <span style={{ fontSize: '0.72rem', opacity: 0.78 }}>{snap.stageDateLabel}</span>
       </h2>
 
       <div className="tower-grid">
@@ -50,8 +88,15 @@ export function TowerPanel({
               title={`${loc(def.name, lang)} — ${loc(base.summary, lang)}`}
             >
               <div className="tower-card-top">
-                <span className="tower-card-name">
-                  {def.icon} {def.hotkey}
+                <span className="tower-card-portrait-row">
+                  <TowerPortrait
+                    styleId={snap.artStyle}
+                    type={type}
+                    icon={def.icon}
+                    alt={loc(def.shortName, lang)}
+                    className="tower-portrait-img"
+                  />
+                  <span className="tower-hotkey-pill">{def.hotkey}</span>
                 </span>
                 <span className="tower-cost">{base.upgradeCost}€</span>
               </div>
@@ -65,10 +110,17 @@ export function TowerPanel({
       {selected && selectedDef && currentStats ? (
         <div className="inspector-box">
           <h3 className="panel-heading">
-            <span>
-              {selectedDef.icon} {loc(selectedDef.shortName, lang)}
+            <span className="inspector-title-with-img">
+              <TowerPortrait
+                styleId={snap.artStyle}
+                type={selected.type}
+                icon={selectedDef.icon}
+                alt={loc(selectedDef.shortName, lang)}
+                className="tower-preview-portrait"
+              />
+              <span>{loc(selectedDef.shortName, lang)}</span>
             </span>
-            <span style={{ fontSize: '0.78rem', color: '#9b2c3b' }}>
+            <span className="inspector-level-tag">
               Lv.{selected.level}/3
             </span>
           </h3>
@@ -218,10 +270,17 @@ export function TowerPanel({
       ) : previewDef && previewStats ? (
         <div className="inspector-box tower-preview-box">
           <h3 className="panel-heading">
-            <span>
-              {previewDef.icon} {loc(previewDef.name, lang)}
+            <span className="inspector-title-with-img">
+              <TowerPortrait
+                styleId={snap.artStyle}
+                type={previewDef.type}
+                icon={previewDef.icon}
+                alt={loc(previewDef.name, lang)}
+                className="tower-preview-portrait"
+              />
+              <span>{loc(previewDef.name, lang)}</span>
             </span>
-            <span style={{ fontSize: '0.78rem', color: '#9b2c3b' }}>
+            <span className="inspector-level-tag">
               {previewStats.upgradeCost}€
             </span>
           </h3>

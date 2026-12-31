@@ -1,4 +1,6 @@
+import { applyArtStyle, type ArtStyleId, loadInitialArtStyle } from '../data/artStyles';
 import { BURNOUT_COPY, pickLine, VICTORY_COPY, WAVE_START_BANNERS } from '../data/comedy';
+import { buildSmoothPath, type SmoothPathData } from './pathSpline';
 import { DILEMMA_CARDS } from '../data/dilemmas';
 import { ENEMY_DEFS } from '../data/enemies';
 import {
@@ -149,6 +151,8 @@ function makeArcPoints(from: Point, to: Point, segments = 5): Point[] {
 
 export class GameEngine {
   stage: StageDef = STAGE_1;
+  smoothPath: SmoothPathData = buildSmoothPath(STAGE_1.path);
+  artStyle: ArtStyleId = loadInitialArtStyle();
   unlockedStageNumber: number = loadUnlockedStage();
   clearedStageIds: string[] = loadClearedStages();
   reviewerUnlockAll = false;
@@ -235,6 +239,7 @@ export class GameEngine {
 
   constructor(onSnapshot?: (snap: GameSnapshot) => void) {
     this.onSnapshot = onSnapshot;
+    applyArtStyle(this.artStyle);
     this.seedSnow();
   }
 
@@ -295,6 +300,13 @@ export class GameEngine {
     if (!found) return;
     if (!this.reviewerUnlockAll && found.stageNumber > this.unlockedStageNumber) return;
     this.stage = found;
+    this.smoothPath = buildSmoothPath(this.stage.path);
+    this.emitSnapshot(true);
+  }
+
+  setArtStyle(style: ArtStyleId): void {
+    applyArtStyle(style);
+    this.artStyle = style;
     this.emitSnapshot(true);
   }
 
@@ -351,7 +363,10 @@ export class GameEngine {
   startGame(stageId?: string): void {
     if (stageId) {
       const found = STAGES.find((s) => s.id === stageId);
-      if (found) this.stage = found;
+      if (found) {
+        this.stage = found;
+        this.smoothPath = buildSmoothPath(this.stage.path);
+      }
     }
     this.endlessMode = false;
     this.directEndless = false;
@@ -1393,7 +1408,7 @@ export class GameEngine {
 
   private spawnWalker(type: WalkerType): void {
     const def = WALKER_DEFS[type];
-    const start = this.stage.path[0];
+    const start = this.smoothPath.points[0];
     this.walkers.push({
       id: this.nextId('wlk'), type, x: start.x, y: start.y,
       segmentIndex: 0, distanceAlongPath: 0, speed: def.speed,
@@ -1412,7 +1427,7 @@ export class GameEngine {
   ): void {
     const def = ENEMY_DEFS[type];
     const maxHp = Math.round(def.maxHp * hpScale);
-    const start = atPos ?? this.stage.path[0];
+    const start = atPos ?? this.smoothPath.points[0];
     const showBubble = def.isBoss || Boolean(atPos) || Math.random() < 0.36;
     this.enemies.push({
       id: this.nextId('enm'), type, x: start.x, y: start.y,
@@ -1459,8 +1474,8 @@ export class GameEngine {
       }
 
       let remainingMove = w.speed * dt;
-      while (remainingMove > 0 && w.segmentIndex < this.stage.path.length - 1) {
-        const nextPt = this.stage.path[w.segmentIndex + 1];
+      while (remainingMove > 0 && w.segmentIndex < this.smoothPath.points.length - 1) {
+        const nextPt = this.smoothPath.points[w.segmentIndex + 1];
         const dx = nextPt.x - w.x;
         const dy = nextPt.y - w.y;
         const segDist = Math.hypot(dx, dy);
@@ -1473,7 +1488,7 @@ export class GameEngine {
         }
       }
 
-      if (w.segmentIndex >= this.stage.path.length - 1) {
+      if (w.segmentIndex >= this.smoothPath.points.length - 1) {
         const def = WALKER_DEFS[w.type];
         this.stats.walkersSaved += 1;
         this.applyWalkerReward(def.arrivalReward, 865, 350, `💚 ${def.icon}`);
@@ -1592,8 +1607,8 @@ export class GameEngine {
       }
 
       let remainingMove = e.baseSpeed * speedMult * dt;
-      while (remainingMove > 0 && e.segmentIndex < this.stage.path.length - 1) {
-        const nextPt = this.stage.path[e.segmentIndex + 1];
+      while (remainingMove > 0 && e.segmentIndex < this.smoothPath.points.length - 1) {
+        const nextPt = this.smoothPath.points[e.segmentIndex + 1];
         const dx = nextPt.x - e.x;
         const dy = nextPt.y - e.y;
         const segDist = Math.hypot(dx, dy);
@@ -1606,7 +1621,7 @@ export class GameEngine {
         }
       }
 
-      if (e.segmentIndex >= this.stage.path.length - 1) {
+      if (e.segmentIndex >= this.smoothPath.points.length - 1) {
         const dmg = def.sanityDamage;
         this.sanity = Math.max(0, this.sanity - dmg);
         this.stats.sanityRemaining = this.sanity;
@@ -2200,6 +2215,7 @@ export class GameEngine {
     return {
       phase: this.phase,
       language: this.language,
+      artStyle: this.artStyle,
       comedyMode: this.comedyMode,
       stageId: this.stage.id,
       stageNumber: this.stage.stageNumber,

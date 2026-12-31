@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "project": "Bejgli & Burnout: Holiday Defense",
+  "notes": "Reusable multi-style AI sticker-sheet manifest. Run scripts/art-pipeline/slice_sheet.py to slice raw sheets in assets-work/<style>/raw/ into transparent PNG cutouts in public/assets/styles/<style>/<category>/.",
+  "categories": {
+    "towers": {
+      "cols": 4,
+      "rows": 2,
+      "size": 220,
+      "aspectRatio": "16:9",
+      "ids": [
+        "bejgli_oven",
+        "forralt_bor",
+        "antler_puppy",
+        "spreadsheet_elf",
+        "fairy_lights",
+        "polite_smile",
+        "kurtos_cannon",
+        "lentil_mortar"
+      ],
+      "slotPrompt": "Strict 4 columns by 2 rows grid layout (8 separate isolated objects, wide pure white empty margins between every single object, ZERO grid lines, ZERO frames, ZERO text, ZERO labels, ZERO numbers). Top row left to right: (1) cozy brick pastry baking oven with warm glowing fire and rolled walnut bejgli pastry on a small round base, (2) festive wooden Christmas mulled wine stall with red awning and steaming copper cauldron, (3) adorable smiling Golden Retriever puppy wearing cute reindeer antlers sitting cheerfully, (4) cute smiling Christmas elf wearing round glasses holding a glowing spreadsheet tablet and rolled ledger. Bottom row left to right: (5) tangled glowing Christmas fairy-light Tesla coil tower sparkling with tiny electric arcs, (6) comical fancy polite-smiling ceramic snow-gentleman sniper turret holding a monocle and steaming teacup, (7) festive brass cannon loaded with a golden spiral cinnamon chimney cake (kurtoskalacs), (8) ornate festive mortar cannon launching golden lucky lentils and colorful New Year confetti sparks."
+    },
+    "walkers": {
+      "cols": 5,
+      "rows": 1,
+      "size": 192,
+      "aspectRatio": "16:9",
+      "ids": [
+        "stray_puppy",
+        "carolers",
+        "grandma_bejgli",
+        "mikulas_helper",
+        "chimney_sweep"
+      ],
+      "slotPrompt": "Strict 5 columns by 1 single horizontal row layout (5 separate isolated cute friendly holiday characters, generous pure white empty space between every character, ZERO grid lines, ZERO frames, ZERO text, ZERO numbers). Left to right: (1) tiny shivering cute puppy wrapped in a red knitted scarf, (2) cheerful pair of cozy winter village carolers holding glowing songbooks, (3) sweet smiling grandmother holding a warm tray of freshly baked bejgli pastries, (4) cute quick holiday helper elf carrying a shiny polished winter boot and wrapped candies, (5) lucky Central European chimney sweep wearing a classic black top hat with shiny golden coat buttons and tiny brush."
+    },
+    "bosses": {
+      "cols": 5,
+      "rows": 2,
+      "size": 240,
+      "aspectRatio": "16:9",
+      "ids": [
+        "pop_diva_boss",
+        "wooden_spoon_boss",
+        "krampus_boss",
+        "hr_karaoke_boss",
+        "flatpack_boss",
+        "kitchen_critic_boss",
+        "tilting_tree_boss",
+        "family_debate_boss",
+        "twixmas_void_boss",
+        "midnight_clock_boss"
+      ],
+      "slotPrompt": "WAVE 2 QUEUE — 5 columns by 2 rows grid of all 10 funny holiday Stage Bosses isolated on pure #FFFFFF white."
+    }
+  },
+  "styles": {
+    "storybook": {
+      "code": "A",
+      "label": {
+        "en": "Watercolor Storybook",
+        "hu": "Mesekönyv Akvarell"
+      },
+      "promptStyle": "Cozy Central European watercolor and gouache storybook illustration, inspired by the hand-painted animation warmth of Klaus, delicate dark-brown colored-pencil ink linework, warm golden amber glow, charming gouache brush texture.",
+      "waves": {
+        "towers": "done",
+        "walkers": "done",
+        "bosses": "queued_wave_2"
+      }
+    },
+    "diorama": {
+      "code": "C",
+      "label": {
+        "en": "Clay & Felt Diorama",
+        "hu": "Gyurma és Nemez"
+      },
+      "promptStyle": "Handcrafted tactile polymer-clay and needle-felted wool miniature diorama figurine style, inspired by Wallace and Gromit stop-motion tabletop miniatures, soft studio lighting, sculpted clay textures, cozy fuzzy wool accents.",
+      "waves": {
+        "towers": "done",
+        "walkers": "done",
+        "bosses": "queued_wave_2"
+      }
+    },
+    "folk": {
+      "code": "G",
+      "label": {
+        "en": "Hungarian Folk Print",
+        "hu": "Magyar Népmese"
+      },
+      "promptStyle": "1960s Central European folk screenprint and mid-century vintage picture-book illustration, inspired by classic Hungarian Magyar Nepmesek folk art and Miroslav Sasek posters, bold flat geometric gouache shapes, subtle print grain, charming tulip-and-dot painted folk motifs, rich vermilion red, golden ochre, deep winter teal, and warm cream palette.",
+      "waves": {
+        "towers": "done",
+        "walkers": "done",
+        "bosses": "queued_wave_2"
+      }
+    },
+    "stained_glass": {
+      "code": "H",
+      "label": {
+        "en": "Stained Glass & Gold",
+        "hu": "Ólomüveg és Arany"
+      },
+      "promptStyle": "Luminous Art Nouveau stained-glass Advent window and gleaming gold cloisonne enamel illustration, jewel-toned ruby emerald sapphire and amber translucent glass segments, crisp dark-lead and metallic gold contour outlines.",
+      "waves": {
+        "towers": "done",
+        "walkers": "done",
+        "bosses": "queued_wave_2"
+      }
+    },
+    "_template_new_style": {
+      "code": "X",
+      "label": {
+        "en": "Template Style Name",
+        "hu": "Új Stílus Neve"
+      },
+      "promptStyle": "Describe the art medium, linework, texture, and palette here. Always append pure solid #FFFFFF background rules from ART_STYLE_PIPELINE_GUIDE.md.",
+      "waves": {
+        "towers": "template",
+        "walkers": "template",
+        "bosses": "template"
+      }
+    }
+  }
+}

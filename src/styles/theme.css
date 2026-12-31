@@ -1534,3 +1534,724 @@ button {
   border-color: #2f9e44;
   color: #1b4332;
 }
+
+/* ===== STAGE 7: OPTION 3A STYLE-SYNCED UI CHROME & AI PORTRAITS ===== */
+
+/* --- New Stage 7 UI Components --- */
+.art-style-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.art-style-grid.compact {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 0;
+}
+
+.art-style-card {
+  position: relative;
+  text-align: left;
+  background: #fffdf8;
+  border: 2.5px solid #dfd0b6;
+  border-radius: 15px;
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--ink);
+  transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.art-style-card:hover {
+  transform: translateY(-2px);
+}
+
+.art-style-card.active {
+  border-color: var(--mulled);
+  background: #fff6f2;
+  box-shadow: 0 6px 16px rgba(155, 44, 59, 0.2);
+}
+
+.style-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.style-code-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--mulled);
+  color: #fff8eb;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.style-swatches {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.style-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(0, 0, 0, 0.22);
+}
+
+.style-card-name {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.style-card-desc {
+  font-size: 0.74rem;
+  line-height: 1.28;
+  color: var(--muted);
+}
+
+.style-active-pill {
+  align-self: flex-start;
+  margin-top: 2px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--forest);
+  color: #fff;
+}
+
+.ctrl-btn.settings-btn {
+  padding: 5px 8px;
+  min-width: 34px;
+}
+
+.settings-modal-card {
+  width: min(640px, 100%);
+  text-align: left;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.settings-note {
+  margin: 0 0 12px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.settings-section {
+  margin-bottom: 12px;
+}
+
+.settings-section-title {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  margin-bottom: 7px;
+  color: var(--ink);
+}
+
+.settings-row-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.settings-toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.settings-comedy-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.settings-toggle-btn {
+  background: #efe2cb;
+  border: 2px solid #d5c1a0;
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 7px 11px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  transition: transform 0.1s ease, background 0.12s ease, border-color 0.12s ease;
+}
+
+.settings-toggle-btn.active {
+  background: var(--forest);
+  border-color: var(--gold);
+  color: #fff;
+}
+
+.tower-card-portrait-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tower-portrait-img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  border-radius: 8px;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.22));
+}
+
+.tower-portrait-img.portrait-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+}
+
+.tower-hotkey-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.08);
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.inspector-title-with-img {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.tower-preview-portrait {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.24));
+}
+
+.tower-preview-portrait.portrait-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+}
+
+.inspector-level-tag {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--mulled);
+  flex-shrink: 0;
+}
+
+.help-tower-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.help-tower-portrait {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.22));
+}
+
+.help-tower-portrait.portrait-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+}
+
+.help-tower-copy {
+  min-width: 0;
+}
+
+.help-tower-role {
+  font-weight: 800;
+  color: var(--mulled);
+  font-size: 0.73rem;
+  margin-bottom: 2px !important;
+}
+
+@media (max-width: 980px) {
+  .art-style-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .settings-row-split,
+  .settings-comedy-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==================================================================
+   STYLE C: CLAY & FELT DIORAMA (Warm tabletop, wool cream, wood trim)
+   ================================================================== */
+:root[data-art-style='diorama'] {
+  --bg-pine: #4a3424;
+  --bg-pine-deep: #2c1e14;
+  --parchment: #f5ece0;
+  --parchment-dark: #e6d5bf;
+  --mulled: #c05621;
+  --mulled-dark: #933e16;
+  --gold: #c98a4b;
+  --gold-soft: #f5dcc0;
+  --forest: #3d6b4d;
+  --ink: #35251a;
+  --muted: #6c5340;
+  --shadow-soft: 0 12px 0 rgba(36, 22, 12, 0.26), 0 18px 34px rgba(18, 10, 6, 0.42);
+}
+
+:root[data-art-style='diorama'] body,
+:root[data-art-style='diorama'] #root {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 228, 196, 0.03) 0px,
+      rgba(255, 228, 196, 0.03) 18px,
+      transparent 18px,
+      transparent 38px
+    ),
+    radial-gradient(circle at top, #6b4b34 0%, #442e20 55%, #26180f 100%);
+}
+
+:root[data-art-style='diorama'] .title-card,
+:root[data-art-style='diorama'] .modal-card,
+:root[data-art-style='diorama'] .hud-bar,
+:root[data-art-style='diorama'] .side-panel,
+:root[data-art-style='diorama'] .unit-inspector {
+  border-color: #a47043;
+  border-width: 3px;
+  border-radius: 22px;
+  background: #f5ece0;
+}
+
+:root[data-art-style='diorama'] .canvas-frame {
+  border-color: #8f5c34;
+  border-width: 5px;
+  border-radius: 22px;
+  box-shadow: 0 10px 0 #3f2818, 0 18px 36px rgba(12, 6, 2, 0.55);
+}
+
+:root[data-art-style='diorama'] .mode-card,
+:root[data-art-style='diorama'] .stage-card,
+:root[data-art-style='diorama'] .art-style-card,
+:root[data-art-style='diorama'] .tower-card,
+:root[data-art-style='diorama'] .miracle-btn,
+:root[data-art-style='diorama'] .help-item,
+:root[data-art-style='diorama'] .end-stat {
+  background: #fcf6ee;
+  border-color: #ccb398;
+  box-shadow: 0 3px 0 rgba(95, 70, 50, 0.22);
+}
+
+:root[data-art-style='diorama'] .mode-card.active,
+:root[data-art-style='diorama'] .stage-card.active,
+:root[data-art-style='diorama'] .art-style-card.active,
+:root[data-art-style='diorama'] .tower-card.selected {
+  border-color: #c05621;
+  background: #fff2e8;
+}
+
+:root[data-art-style='diorama'] .primary-btn {
+  background: linear-gradient(180deg, #d0652d 0%, #a34315 100%);
+  box-shadow: 0 6px 0 #66290c, 0 10px 20px rgba(102, 41, 12, 0.35);
+}
+
+:root[data-art-style='diorama'] .title-heading,
+:root[data-art-style='diorama'] .panel-heading,
+:root[data-art-style='diorama'] .stage-card-title {
+  color: #3d281a;
+}
+
+/* ==================================================================
+   STYLE G: HUNGARIAN FOLK PRINT (1960s screenprint, linen & vermilion)
+   ================================================================== */
+:root[data-art-style='folk'] {
+  --bg-pine: #1b5e63;
+  --bg-pine-deep: #113b3e;
+  --parchment: #fcf4e3;
+  --parchment-dark: #f2e1be;
+  --mulled: #c83e2b;
+  --mulled-dark: #972a1c;
+  --gold: #dfa12d;
+  --gold-soft: #f7e1a1;
+  --forest: #1b5e63;
+  --ink: #2b221c;
+  --muted: #604c3b;
+  --shadow-soft: 5px 5px 0 rgba(20, 40, 42, 0.55);
+}
+
+:root[data-art-style='folk'] body,
+:root[data-art-style='folk'] #root {
+  background:
+    radial-gradient(circle at 20px 20px, rgba(243, 212, 140, 0.08) 2px, transparent 2px) 0 0 / 32px 32px,
+    linear-gradient(160deg, #1b5e63 0%, #16484c 55%, #0f3235 100%);
+}
+
+:root[data-art-style='folk'] .title-card,
+:root[data-art-style='folk'] .modal-card,
+:root[data-art-style='folk'] .hud-bar,
+:root[data-art-style='folk'] .side-panel,
+:root[data-art-style='folk'] .unit-inspector {
+  background: #fcf4e3;
+  border: 3px solid #c83e2b;
+  border-radius: 12px;
+  box-shadow: 5px 5px 0 #1b3f42;
+}
+
+:root[data-art-style='folk'] .canvas-frame {
+  border: 4px solid #c83e2b;
+  border-radius: 10px;
+  box-shadow: 6px 6px 0 #0e282a;
+}
+
+:root[data-art-style='folk'] .mode-card,
+:root[data-art-style='folk'] .stage-card,
+:root[data-art-style='folk'] .art-style-card,
+:root[data-art-style='folk'] .tower-card,
+:root[data-art-style='folk'] .miracle-btn,
+:root[data-art-style='folk'] .help-item,
+:root[data-art-style='folk'] .end-stat,
+:root[data-art-style='folk'] .stat-chip {
+  background: #fffaf0;
+  border: 2px solid #1b5e63;
+  border-radius: 9px;
+}
+
+:root[data-art-style='folk'] .mode-card.active,
+:root[data-art-style='folk'] .stage-card.active,
+:root[data-art-style='folk'] .art-style-card.active,
+:root[data-art-style='folk'] .tower-card.selected {
+  border-color: #c83e2b;
+  background: #fff1e6;
+  box-shadow: 3px 3px 0 #c83e2b;
+}
+
+:root[data-art-style='folk'] .primary-btn {
+  background: #c83e2b;
+  border: 2px solid #2b221c;
+  border-radius: 10px;
+  box-shadow: 4px 4px 0 #1b3f42;
+}
+
+:root[data-art-style='folk'] .title-heading,
+:root[data-art-style='folk'] .panel-heading,
+:root[data-art-style='folk'] .stage-card-title,
+:root[data-art-style='folk'] .miracle-name,
+:root[data-art-style='folk'] .dilemma-title {
+  color: #1b4b4f;
+}
+
+:root[data-art-style='folk'] .title-kicker {
+  background: #c83e2b;
+  border: 1.5px solid #2b221c;
+}
+
+:root[data-art-style='folk'] .endless-cta-btn {
+  background: #1b5e63;
+  border: 2px solid #dfa12d;
+  border-radius: 10px;
+  box-shadow: 4px 4px 0 #2b221c;
+}
+
+/* ==================================================================
+   STYLE H: STAINED GLASS & GOLD (Cathedral sapphire, jewel glass, gold lead)
+   ================================================================== */
+:root[data-art-style='stained_glass'] {
+  --bg-pine: #0d1a38;
+  --bg-pine-deep: #070e20;
+  --parchment: #122144;
+  --parchment-dark: #1b2f5e;
+  --mulled: #b8294a;
+  --mulled-dark: #841932;
+  --gold: #e6b43a;
+  --gold-soft: #ffe291;
+  --forest: #1f7a64;
+  --ink: #f6eedb;
+  --muted: #c2cde4;
+  --shadow-soft: 0 14px 36px rgba(2, 6, 18, 0.7), inset 0 1px 0 rgba(255, 224, 130, 0.24);
+}
+
+:root[data-art-style='stained_glass'] body,
+:root[data-art-style='stained_glass'] #root {
+  color: #f6eedb;
+  background:
+    radial-gradient(circle at 20% 10%, rgba(230, 180, 58, 0.14), transparent 36%),
+    radial-gradient(circle at 80% 0%, rgba(184, 41, 74, 0.2), transparent 38%),
+    radial-gradient(circle at 50% 90%, rgba(31, 122, 100, 0.22), transparent 42%),
+    linear-gradient(180deg, #0a142d 0%, #0d1a38 52%, #070c1a 100%);
+}
+
+:root[data-art-style='stained_glass'] .title-card,
+:root[data-art-style='stained_glass'] .modal-card,
+:root[data-art-style='stained_glass'] .hud-bar,
+:root[data-art-style='stained_glass'] .side-panel,
+:root[data-art-style='stained_glass'] .unit-inspector {
+  background: linear-gradient(180deg, rgba(20, 36, 74, 0.96) 0%, rgba(13, 24, 52, 0.98) 100%);
+  border: 2.5px solid #e6b43a;
+  color: #f6eedb;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 226, 145, 0.18);
+}
+
+:root[data-art-style='stained_glass'] .canvas-frame {
+  border: 4px solid #e6b43a;
+  box-shadow: 0 0 0 2px #1a1a22, 0 16px 40px rgba(0, 0, 0, 0.72);
+}
+
+:root[data-art-style='stained_glass'] .title-heading,
+:root[data-art-style='stained_glass'] .panel-heading,
+:root[data-art-style='stained_glass'] .stage-card-title,
+:root[data-art-style='stained_glass'] .mode-title,
+:root[data-art-style='stained_glass'] .miracle-name,
+:root[data-art-style='stained_glass'] .dilemma-title,
+:root[data-art-style='stained_glass'] .unit-insp-name,
+:root[data-art-style='stained_glass'] .end-stat-val,
+:root[data-art-style='stained_glass'] .help-item strong,
+:root[data-art-style='stained_glass'] .spec-chooser-title {
+  color: #ffe399;
+}
+
+:root[data-art-style='stained_glass'] .mode-card,
+:root[data-art-style='stained_glass'] .stage-card,
+:root[data-art-style='stained_glass'] .art-style-card,
+:root[data-art-style='stained_glass'] .tower-card,
+:root[data-art-style='stained_glass'] .miracle-btn,
+:root[data-art-style='stained_glass'] .help-item,
+:root[data-art-style='stained_glass'] .end-stat,
+:root[data-art-style='stained_glass'] .dilemma-choice-btn,
+:root[data-art-style='stained_glass'] .inspector-box,
+:root[data-art-style='stained_glass'] .battery-wrap {
+  background: rgba(25, 44, 88, 0.92);
+  border-color: rgba(230, 180, 58, 0.55);
+  color: #f6eedb;
+}
+
+:root[data-art-style='stained_glass'] .mode-card.active,
+:root[data-art-style='stained_glass'] .stage-card.active,
+:root[data-art-style='stained_glass'] .art-style-card.active,
+:root[data-art-style='stained_glass'] .tower-card.selected,
+:root[data-art-style='stained_glass'] .dilemma-choice-btn:hover {
+  background: rgba(94, 28, 52, 0.85);
+  border-color: #ffd86b;
+  box-shadow: 0 0 14px rgba(255, 216, 107, 0.28);
+}
+
+:root[data-art-style='stained_glass'] .tower-preview-box {
+  background: rgba(34, 52, 98, 0.95);
+  border-color: #e6b43a;
+}
+
+:root[data-art-style='stained_glass'] .mode-sample,
+:root[data-art-style='stained_glass'] .inspector-quip,
+:root[data-art-style='stained_glass'] .dilemma-prompt,
+:root[data-art-style='stained_glass'] .inspector-summary {
+  background: rgba(10, 18, 40, 0.72);
+  color: #ede6d4;
+}
+
+:root[data-art-style='stained_glass'] .tower-preview-desc,
+:root[data-art-style='stained_glass'] .help-item p,
+:root[data-art-style='stained_glass'] .unit-insp-desc,
+:root[data-art-style='stained_glass'] .modal-copy,
+:root[data-art-style='stained_glass'] .stage-card-boss,
+:root[data-art-style='stained_glass'] .tower-mini-stats,
+:root[data-art-style='stained_glass'] .end-rank-quip {
+  color: #d6dff2;
+}
+
+:root[data-art-style='stained_glass'] .stat-chip,
+:root[data-art-style='stained_glass'] .ctrl-btn,
+:root[data-art-style='stained_glass'] .secondary-btn,
+:root[data-art-style='stained_glass'] .settings-toggle-btn,
+:root[data-art-style='stained_glass'] .lang-toggle,
+:root[data-art-style='stained_glass'] .mode-select-pill,
+:root[data-art-style='stained_glass'] .help-tab {
+  background: #1a2d5c;
+  border: 1.8px solid rgba(230, 180, 58, 0.6);
+  color: #f6eedb;
+}
+
+:root[data-art-style='stained_glass'] .ctrl-btn.active,
+:root[data-art-style='stained_glass'] .settings-toggle-btn.active,
+:root[data-art-style='stained_glass'] .help-tab.active,
+:root[data-art-style='stained_glass'] .lang-btn.active {
+  background: #b8294a;
+  border-color: #ffd86b;
+  color: #fff9eb;
+}
+
+:root[data-art-style='stained_glass'] .lang-btn {
+  color: #d6dff2;
+}
+
+:root[data-art-style='stained_glass'] .stat-chip.budget {
+  background: rgba(120, 82, 18, 0.55);
+  color: #ffe399;
+}
+
+:root[data-art-style='stained_glass'] .stat-chip.sanity {
+  background: rgba(130, 26, 48, 0.6);
+  color: #ffc2cf;
+}
+
+:root[data-art-style='stained_glass'] .stat-chip.spirit {
+  background: rgba(74, 42, 130, 0.6);
+  color: #e4d4ff;
+}
+
+:root[data-art-style='stained_glass'] .stat-chip.wave,
+:root[data-art-style='stained_glass'] .stat-chip.stage-pill-hud {
+  background: rgba(24, 92, 76, 0.6);
+  color: #c2f5e7;
+}
+
+:root[data-art-style='stained_glass'] .stat-chip.credit-chip {
+  background: rgba(24, 88, 72, 0.6);
+  color: #d6fff0;
+}
+
+:root[data-art-style='stained_glass'] .stat-chip.credit-chip.has-debt {
+  background: rgba(140, 26, 42, 0.72);
+  color: #ffd6dc;
+}
+
+:root[data-art-style='stained_glass'] .ctrl-btn.help-trigger {
+  background: rgba(148, 108, 22, 0.7);
+  border-color: #ffd86b;
+  color: #fff5d6;
+}
+
+:root[data-art-style='stained_glass'] .tower-mini-title,
+:root[data-art-style='stained_glass'] .tower-card-name,
+:root[data-art-style='stained_glass'] .dilemma-choice-label,
+:root[data-art-style='stained_glass'] .style-card-name {
+  color: #f9f0d8;
+}
+
+:root[data-art-style='stained_glass'] .tower-hotkey-pill {
+  background: rgba(255, 224, 130, 0.2);
+  color: #ffe399;
+}
+
+:root[data-art-style='stained_glass'] .tower-cost {
+  background: rgba(230, 180, 58, 0.25);
+  color: #ffe399;
+}
+
+:root[data-art-style='stained_glass'] .miracle-btn.ready {
+  background: rgba(34, 62, 118, 0.96);
+  border-color: #ffd86b;
+  box-shadow: 0 0 12px rgba(255, 216, 107, 0.34);
+}
+
+:root[data-art-style='stained_glass'] .miracle-cost {
+  background: rgba(122, 72, 200, 0.45);
+  color: #f0e6ff;
+}
+
+:root[data-art-style='stained_glass'] .aura-note {
+  color: #8ee6b8;
+}
+
+:root[data-art-style='stained_glass'] .burnout-note {
+  color: #ff99a8;
+}
+
+:root[data-art-style='stained_glass'] .inspector-level-tag,
+:root[data-art-style='stained_glass'] .help-tower-role {
+  color: #ff9db0;
+}
+
+:root[data-art-style='stained_glass'] .reviewer-toggle {
+  background: rgba(94, 58, 152, 0.45);
+  color: #efe2ff;
+}
+
+:root[data-art-style='stained_glass'] .unit-perk-pill {
+  background: rgba(230, 180, 58, 0.2);
+  color: #ffe7a3;
+}
+
+:root[data-art-style='stained_glass'] .unit-inspector.active.walker {
+  background: rgba(20, 74, 56, 0.94);
+  border-color: #5ee6a0;
+}
+
+:root[data-art-style='stained_glass'] .unit-inspector.active.boss {
+  background: rgba(96, 20, 38, 0.94);
+  border-color: #ff6b86;
+}
+
+:root[data-art-style='stained_glass'] .end-rank-banner {
+  background: rgba(28, 46, 92, 0.9);
+  border-color: #e6b43a;
+}
+
+:root[data-art-style='stained_glass'] .end-rank-title {
+  color: #ffe399;
+}
+
+:root[data-art-style='stained_glass'] .primary-btn {
+  background: linear-gradient(180deg, #c92f53 0%, #8e1b37 100%);
+  border: 2px solid #ffd86b;
+  box-shadow: 0 5px 0 #4d0d1d, 0 10px 24px rgba(184, 41, 74, 0.42);
+}
+
+:root[data-art-style='stained_glass'] .unit-close-btn {
+  background: rgba(255, 224, 130, 0.22);
+  color: #ffe399;
+}
+
+:root[data-art-style='stained_glass'] .report-btn {
+  background: rgba(34, 62, 128, 0.85);
+  border-color: #ffd86b;
+  color: #fff3cf;
+}
+
+:root[data-art-style='stained_glass'] .modal-title {
+  color: #ff9eb0;
+}
+
+:root[data-art-style='stained_glass'] .modal-title.victory {
+  color: #7ee8b2;
+}
+
+:root[data-art-style='stained_glass'] .battery-track {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+:root[data-art-style='stained_glass'] .pep-btn {
+  background: rgba(230, 180, 58, 0.28);
+  color: #ffe9ad;
+  border-color: #e6b43a;
+}
+
+:root[data-art-style='stained_glass'] .sell-btn {
+  background: rgba(155, 32, 52, 0.65);
+  color: #ffd9e0;
+}
+
+:root[data-art-style='stained_glass'] .best-endless-pill {
+  background: rgba(156, 108, 16, 0.55);
+  border-color: #ffd86b;
+  color: #fff2c6;
+}
+

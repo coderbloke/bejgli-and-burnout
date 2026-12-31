@@ -1,3 +1,4 @@
+import { ART_STYLES, type ArtStyleId } from '../data/artStyles';
 import { COMEDY_MODES } from '../data/comedy';
 import { ENEMY_DEFS } from '../data/enemies';
 import { STAGES } from '../data/stages';
@@ -7,6 +8,7 @@ import type { ComedyMode } from '../types/game';
 
 interface TitleScreenProps {
   language: Language;
+  artStyle: ArtStyleId;
   comedyMode: ComedyMode;
   selectedStageId: string;
   unlockedStageNumber: number;
@@ -16,6 +18,7 @@ interface TitleScreenProps {
   musicEnabled: boolean;
   sfxEnabled: boolean;
   onSelectLanguage: (lang: Language) => void;
+  onSelectArtStyle: (style: ArtStyleId) => void;
   onSelectMode: (mode: ComedyMode) => void;
   onSelectStage: (stageId: string) => void;
   onToggleReviewerUnlock: (val: boolean) => void;
@@ -28,6 +31,7 @@ interface TitleScreenProps {
 
 export function TitleScreen({
   language,
+  artStyle,
   comedyMode,
   selectedStageId,
   unlockedStageNumber,
@@ -37,6 +41,7 @@ export function TitleScreen({
   musicEnabled,
   sfxEnabled,
   onSelectLanguage,
+  onSelectArtStyle,
   onSelectMode,
   onSelectStage,
   onToggleReviewerUnlock,
@@ -148,6 +153,36 @@ export function TitleScreen({
                 <div className="stage-card-boss">
                   {boss.icon} {loc(boss.name, language)}
                 </div>
+              </button>
+            );
+          })}
+        </div>
+
+        <h2 className="mode-section-label">🎨 {t(language, 'artStyleHeading')}</h2>
+        <div className="art-style-grid">
+          {ART_STYLES.map((style) => {
+            const active = style.id === artStyle;
+            return (
+              <button
+                key={style.id}
+                type="button"
+                className={`art-style-card ${active ? 'active' : ''}`}
+                onClick={() => onSelectArtStyle(style.id)}
+              >
+                <div className="style-card-top">
+                  <span className="style-code-badge">{style.code}</span>
+                  <span className="style-swatches" aria-hidden="true">
+                    {style.swatches.map((hex, idx) => (
+                      <span
+                        key={`${style.id}-${idx}`}
+                        className="style-swatch"
+                        style={{ background: hex }}
+                      />
+                    ))}
+                  </span>
+                </div>
+                <div className="style-card-name">{loc(style.label, language)}</div>
+                <div className="style-card-desc">{loc(style.tagline, language)}</div>
               </button>
             );
           })}

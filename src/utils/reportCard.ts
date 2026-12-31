@@ -103,16 +103,87 @@ export function renderReportCardDataUrl(snap: GameSnapshot): string {
   const hu = lang === 'hu';
   const rank = computeSurvivalRank(snap);
 
-  // Festive midnight pine background
+  const stylePalette = {
+    storybook: {
+      bg0: '#132a3a',
+      bg1: '#1d3c50',
+      bg2: '#2f1c2e',
+      dot: 'rgba(255, 250, 230, 0.25)',
+      card: '#fdf6e9',
+      outerBorder: '#e6a82e',
+      innerBorder: 'rgba(155, 44, 59, 0.35)',
+      kicker: '#9b2c3b',
+      heading: '#1f3b4d',
+      muted: '#6c5b4f',
+      body: '#4f4036',
+      tileBg: '#fffdf8',
+      tileBorder: '#dfd0b6',
+      tileVal: '#1f3b4d',
+      footer: '#8b735f',
+    },
+    diorama: {
+      bg0: '#3c2a1e',
+      bg1: '#523928',
+      bg2: '#2c1f16',
+      dot: 'rgba(255, 238, 210, 0.2)',
+      card: '#f5ece0',
+      outerBorder: '#a86434',
+      innerBorder: 'rgba(95, 70, 50, 0.36)',
+      kicker: '#b84a1b',
+      heading: '#3b281c',
+      muted: '#6e5645',
+      body: '#4a382c',
+      tileBg: '#fbf5ec',
+      tileBorder: '#cfb79d',
+      tileVal: '#3b281c',
+      footer: '#7e634f',
+    },
+    folk: {
+      bg0: '#144448',
+      bg1: '#1b5e63',
+      bg2: '#0f3336',
+      dot: 'rgba(243, 212, 140, 0.28)',
+      card: '#fcf4e3',
+      outerBorder: '#c83e2b',
+      innerBorder: '#1b5e63',
+      kicker: '#c83e2b',
+      heading: '#1b474b',
+      muted: '#5d4a3a',
+      body: '#352a23',
+      tileBg: '#fffaf0',
+      tileBorder: '#c83e2b',
+      tileVal: '#1b474b',
+      footer: '#6d5746',
+    },
+    stained_glass: {
+      bg0: '#070f24',
+      bg1: '#102145',
+      bg2: '#23112b',
+      dot: 'rgba(255, 219, 112, 0.32)',
+      card: '#112042',
+      outerBorder: '#e6b43a',
+      innerBorder: 'rgba(230, 180, 58, 0.48)',
+      kicker: '#f4c74e',
+      heading: '#fdf4df',
+      muted: '#c5cde3',
+      body: '#e5ebf7',
+      tileBg: '#182b57',
+      tileBorder: '#d9a426',
+      tileVal: '#ffe291',
+      footer: '#b8c3dc',
+    },
+  }[snap.artStyle ?? 'storybook'];
+
+  // Style-matched outer background
   const bg = ctx.createLinearGradient(0, 0, w, h);
-  bg.addColorStop(0, '#132a3a');
-  bg.addColorStop(0.55, '#1d3c50');
-  bg.addColorStop(1, '#2f1c2e');
+  bg.addColorStop(0, stylePalette.bg0);
+  bg.addColorStop(0.55, stylePalette.bg1);
+  bg.addColorStop(1, stylePalette.bg2);
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
 
-  // Subtle snow dots
-  ctx.fillStyle = 'rgba(255, 250, 230, 0.25)';
+  // Subtle decorative dots
+  ctx.fillStyle = stylePalette.dot;
   for (let i = 0; i < 48; i++) {
     const sx = (i * 83 + 19) % w;
     const sy = (i * 59 + 11) % h;
@@ -121,21 +192,21 @@ export function renderReportCardDataUrl(snap: GameSnapshot): string {
     ctx.fill();
   }
 
-  // Parchment postcard frame
-  ctx.fillStyle = '#fdf6e9';
-  drawCardRect(ctx, 28, 28, w - 56, h - 56, 24);
+  // Main postcard frame
+  ctx.fillStyle = stylePalette.card;
+  drawCardRect(ctx, 28, 28, w - 56, h - 56, snap.artStyle === 'folk' ? 12 : 24);
   ctx.fill();
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = '#e6a82e';
+  ctx.lineWidth = snap.artStyle === 'stained_glass' ? 5 : 4;
+  ctx.strokeStyle = stylePalette.outerBorder;
   ctx.stroke();
 
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = 'rgba(155, 44, 59, 0.35)';
-  drawCardRect(ctx, 38, 38, w - 76, h - 76, 18);
+  ctx.lineWidth = snap.artStyle === 'folk' ? 2 : 1.5;
+  ctx.strokeStyle = stylePalette.innerBorder;
+  drawCardRect(ctx, 38, 38, w - 76, h - 76, snap.artStyle === 'folk' ? 8 : 18);
   ctx.stroke();
 
   // Header
-  ctx.fillStyle = '#9b2c3b';
+  ctx.fillStyle = stylePalette.kicker;
   ctx.font = "700 16px 'Baloo 2', 'Nunito', sans-serif";
   ctx.textAlign = 'left';
   ctx.fillText(
@@ -144,7 +215,7 @@ export function renderReportCardDataUrl(snap: GameSnapshot): string {
     78,
   );
 
-  ctx.fillStyle = '#1f3b4d';
+  ctx.fillStyle = stylePalette.heading;
   ctx.font = "800 34px 'Baloo 2', 'Nunito', sans-serif";
   ctx.fillText(
     hu ? 'Bejgli és Kiégés' : 'Bejgli & Burnout',
@@ -157,12 +228,12 @@ export function renderReportCardDataUrl(snap: GameSnapshot): string {
       ? `♾️ Végtelen ${snap.endlessYear}. Év · #${snap.stageNumber}: ${snap.stageName}`
       : `♾️ Endless Year ${snap.endlessYear} · #${snap.stageNumber}: ${snap.stageName}`
     : `#${snap.stageNumber}: ${snap.stageName}`;
-  ctx.fillStyle = '#6c5b4f';
+  ctx.fillStyle = stylePalette.muted;
   ctx.font = "700 17px 'Nunito', sans-serif";
   ctx.fillText(stageLine, 62, 146, 560);
 
   if (snap.activeModifier) {
-    ctx.fillStyle = '#861942';
+    ctx.fillStyle = snap.artStyle === 'stained_glass' ? '#ff9bb3' : '#861942';
     ctx.font = "700 15px 'Nunito', sans-serif";
     ctx.fillText(
       `${snap.activeModifier.icon} ${snap.activeModifier.name} — ${snap.activeModifier.description}`,
@@ -179,7 +250,7 @@ export function renderReportCardDataUrl(snap: GameSnapshot): string {
   ctx.arc(w - 135, 118, 56, 0, Math.PI * 2);
   ctx.fill();
   ctx.lineWidth = 4;
-  ctx.strokeStyle = '#ffd43b';
+  ctx.strokeStyle = stylePalette.outerBorder;
   ctx.stroke();
   ctx.fillStyle = '#fff9eb';
   ctx.font = "800 44px 'Baloo 2', 'Nunito', sans-serif";
@@ -188,12 +259,12 @@ export function renderReportCardDataUrl(snap: GameSnapshot): string {
   ctx.restore();
 
   // Rank title & quip
-  ctx.fillStyle = rank.accent;
+  ctx.fillStyle = snap.artStyle === 'stained_glass' ? '#ffd875' : rank.accent;
   ctx.font = "800 22px 'Baloo 2', 'Nunito', sans-serif";
   ctx.textAlign = 'left';
   ctx.fillText(`${rank.title[lang]}`, 62, 212);
 
-  ctx.fillStyle = '#4f4036';
+  ctx.fillStyle = stylePalette.body;
   ctx.font = "italic 600 16px 'Nunito', sans-serif";
   ctx.fillText(`“${rank.quip[lang]}”`, 62, 238, w - 124);
 
@@ -226,30 +297,31 @@ export function renderReportCardDataUrl(snap: GameSnapshot): string {
     const tx = startX + col * (tileW + gap);
     const ty = startY + row * (tileH + gap);
 
-    ctx.fillStyle = '#fffdf8';
-    drawCardRect(ctx, tx, ty, tileW, tileH, 14);
+    ctx.fillStyle = stylePalette.tileBg;
+    drawCardRect(ctx, tx, ty, tileW, tileH, snap.artStyle === 'folk' ? 8 : 14);
     ctx.fill();
     ctx.lineWidth = 1.8;
-    ctx.strokeStyle = '#dfd0b6';
+    ctx.strokeStyle = stylePalette.tileBorder;
     ctx.stroke();
 
-    ctx.fillStyle = '#1f3b4d';
+    ctx.fillStyle = stylePalette.tileVal;
     ctx.font = "800 26px 'Baloo 2', 'Nunito', sans-serif";
     ctx.textAlign = 'center';
     ctx.fillText(tile.val, tx + tileW / 2, ty + 38, tileW - 14);
 
-    ctx.fillStyle = '#6c5b4f';
+    ctx.fillStyle = stylePalette.muted;
     ctx.font = "700 12px 'Nunito', sans-serif";
     ctx.fillText(tile.label, tx + tileW / 2, ty + 59, tileW - 14);
   });
 
   // Footer
-  ctx.fillStyle = '#8b735f';
+  ctx.fillStyle = stylePalette.footer;
   ctx.font = "700 13px 'Nunito', sans-serif";
   ctx.textAlign = 'center';
   const modeStr = snap.comedyMode.toUpperCase();
+  const styleStr = (snap.artStyle ?? 'storybook').replace('_', ' ').toUpperCase();
   ctx.fillText(
-    `${hu ? 'Bejgli és Kiégés: Ünnepi Toronyvédelem' : 'Bejgli & Burnout: Holiday Defense'} · ${modeStr} · ${new Date().toISOString().slice(0, 10)}`,
+    `${hu ? 'Bejgli és Kiégés: Ünnepi Toronyvédelem' : 'Bejgli & Burnout: Holiday Defense'} · ${styleStr} · ${modeStr} · ${new Date().toISOString().slice(0, 10)}`,
     w / 2,
     h - 52,
   );

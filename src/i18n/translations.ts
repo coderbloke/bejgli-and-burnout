@@ -175,8 +175,8 @@ export const UI_STRINGS = {
   fxExtraWalker: { en: 'Extra friend', hu: 'Extra barát' },
   fxMiracleCd: { en: 'Miracle CDs', hu: 'Csoda újratöltés' },
   titleKicker: {
-    en: 'Holiday Calendar · Stages 1–10 + Endless · v0.6',
-    hu: 'Ünnepi Naptár · 1–10. pálya + Végtelen · v0.6',
+    en: 'Stages 1–10 + Endless · 4 Art Styles · v0.7',
+    hu: '1–10. pálya + Végtelen · 4 Stílus · v0.7',
   },
   stageSelectHeading: {
     en: 'Select Holiday Stage',
@@ -253,6 +253,22 @@ export const UI_STRINGS = {
   notEnoughBudget: { en: 'Not enough €', hu: 'Nincs elég €' },
   cardMaxed: { en: 'Card limit reached!', hu: 'Hitelkeret betelt!' },
   needSpirit: { en: 'Need Spirit', hu: 'Kell Varázs' },
+  artStyleHeading: {
+    en: 'Visual Art Style (switchable anytime)',
+    hu: 'Vizuális stílus (bármikor váltható)',
+  },
+  settingsBtnLabel: { en: 'Settings', hu: 'Beállítások' },
+  settingsModalTitle: { en: 'Game Settings', hu: 'Játékbeállítások' },
+  settingsPausedNote: {
+    en: 'Paused while open — pick a style to transform the whole game live!',
+    hu: 'Szüneteltetve — válassz stílust, és az egész játék élőben átalakul!',
+  },
+  audioHeading: { en: 'Audio', hu: 'Hangok' },
+  musicLabel: { en: 'Music', hu: 'Zene' },
+  sfxLabel: { en: 'SFX', hu: 'Effektek' },
+  languageHeading: { en: 'Language', hu: 'Nyelv' },
+  comedyHeading: { en: 'Comedy Mode', hu: 'Humorstílus' },
+  styleActiveBadge: { en: '✓ Active', hu: '✓ Aktív' },
 } satisfies Record<string, LocalizedText>;
 
 export type UiStringKey = keyof typeof UI_STRINGS;

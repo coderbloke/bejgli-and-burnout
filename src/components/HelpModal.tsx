@@ -1,17 +1,49 @@
 import { useState } from 'react';
+import type { ArtStyleId } from '../data/artStyles';
 import { TOWER_DEFS, TOWER_ORDER } from '../data/towers';
 import { loc, t } from '../i18n/translations';
 import type { Language } from '../i18n/types';
+import { spriteManager } from '../renderer/SpriteManager';
+import type { TowerType } from '../types/game';
 
 interface HelpModalProps {
   language: Language;
+  artStyle: ArtStyleId;
   onChangeLanguage: (lang: Language) => void;
   onClose: () => void;
 }
 
 type HelpTab = 'basics' | 'resources' | 'stats' | 'towers' | 'friends';
 
-export function HelpModal({ language, onChangeLanguage, onClose }: HelpModalProps) {
+function HelpTowerIcon({
+  styleId,
+  type,
+  icon,
+  alt,
+}: {
+  styleId: ArtStyleId;
+  type: TowerType;
+  icon: string;
+  alt: string;
+}) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const src = spriteManager.getTowerPortraitUrl(styleId, type);
+  if (failedSrc === src) {
+    return <span className="help-tower-portrait portrait-fallback">{icon}</span>;
+  }
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className="help-tower-portrait"
+      loading="lazy"
+      decoding="async"
+      onError={() => setFailedSrc(src)}
+    />
+  );
+}
+
+export function HelpModal({ language, artStyle, onChangeLanguage, onClose }: HelpModalProps) {
   const [tab, setTab] = useState<HelpTab>('basics');
   const hu = language === 'hu';
 
@@ -277,14 +309,22 @@ export function HelpModal({ language, onChangeLanguage, onClose }: HelpModalProp
                 const def = TOWER_DEFS[type];
                 const base = def.levels[0];
                 return (
-                  <div className="help-item" key={type}>
-                    <strong>
-                      {def.icon} {def.hotkey}. {loc(def.name, language)} ({base.upgradeCost}€)
-                    </strong>
-                    <p style={{ fontWeight: 800, color: '#9b2c3b', fontSize: '0.73rem', marginBottom: 2 }}>
-                      {loc(def.role, language)}
-                    </p>
-                    <p>{loc(base.summary, language)}</p>
+                  <div className="help-item help-tower-row" key={type}>
+                    <HelpTowerIcon
+                      styleId={artStyle}
+                      type={type}
+                      icon={def.icon}
+                      alt={loc(def.name, language)}
+                    />
+                    <div className="help-tower-copy">
+                      <strong>
+                        {def.hotkey}. {loc(def.name, language)} ({base.upgradeCost}€)
+                      </strong>
+                      <p className="help-tower-role">
+                        {loc(def.role, language)}
+                      </p>
+                      <p>{loc(base.summary, language)}</p>
+                    </div>
                   </div>
                 );
               })}

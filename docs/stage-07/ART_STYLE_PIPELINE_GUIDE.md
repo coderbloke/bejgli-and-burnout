@@ -27,7 +27,7 @@ This guide preserves the exact repeatable workflow used in **Stage 7** to genera
 | `folk` (Hungarian Folk Print) | **G** | **Done** (`8/8`) | **Done** (`5/5`) | **Done** (`9/9`) | Queued (quota reset ~4h19m) | Queued |
 | `stained_glass` (Stained Glass & Gold) | **H** | **Done** (`8/8`) | **Done** (`5/5`) | **Done** (`9/9`) | Queued (quota reset ~4h19m) | Queued |
 
-Total shipped so far: **88 crisp transparent AI PNG sprites** across 4 styles (`22` per style — all Towers, all Friendly Walkers, and all 9 Stages 1–5 enemies!). Full prompts for `bosses` and `enemies_2` are saved in `scripts/art-pipeline/manifest.json`.
+Total shipped so far: **88 crisp transparent AI PNG sprites** across 4 styles (`22` per style — all Towers, all Friendly Walkers, and all 9 Stages 1–5 enemies!). Full prompts for `bosses` and `enemies_2` are saved in `scripts/art-pipeline/manifest.json`, and per-sheet progress is tracked in [`IMAGE_GENERATION_TODO.md`](./IMAGE_GENERATION_TODO.md).
 
 ---
 

@@ -29,4 +29,4 @@ Welcome to the engineering workspace for **Bejgli & Burnout: Holiday Defense** �
 - [x] **Smooth, rounded path visuals**: quadratic corner-filleted, uniformly resampled splines shared by renderer and enemy/walker movement.
 - [x] **Direct mid-game `🎨` Art Style selector** right in the gameplay HUD (plus auto-paused `⚙️` Settings modal & Title Screen).
 - [x] **Wave 1 + Wave 3A AI sticker sheets**: **88/88** transparent PNG cutouts (`8` towers + `5` walkers + `9` Stages 1–5 enemies × `4` styles).
-- [ ] *(Queued after ~4h19m quota reset)*: Wave 2 (`10` Bosses × `4` styles) + Wave 3B (`9` Stages 6–10 enemies × `4` styles) using saved prompts in `scripts/art-pipeline/manifest.json`.
+- [ ] *(Queued after ~4h19m quota reset)*: Wave 2 (`10` Bosses × `4` styles) + Wave 3B (`9` Stages 6–10 enemies × `4` styles) — tracked in [`docs/stage-07/IMAGE_GENERATION_TODO.md`](./stage-07/IMAGE_GENERATION_TODO.md) and `scripts/art-pipeline/manifest.json`.

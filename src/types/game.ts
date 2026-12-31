@@ -448,6 +448,7 @@ export interface StageDef {
 export interface SelectedUnitSnapshot {
   id: string;
   kind: 'enemy' | 'walker';
+  unitType: string;
   icon: string;
   name: string;
   description: string;

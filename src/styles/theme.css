@@ -2255,3 +2255,37 @@ button {
   color: #fff2c6;
 }
 
+/* ===== v0.7.1: MID-GAME STYLE SELECTOR & INSPECTOR PORTRAITS ===== */
+.mode-select-pill.style-select-pill {
+  background: #fff3d6;
+  border-color: #d9a426;
+  color: #3d2a18;
+  max-width: 196px;
+}
+
+:root[data-art-style='diorama'] .mode-select-pill.style-select-pill {
+  background: #fbf0e3;
+  border-color: #b86f3b;
+  color: #3d281a;
+}
+
+:root[data-art-style='folk'] .mode-select-pill.style-select-pill {
+  background: #fff7e6;
+  border: 2px solid #c83e2b;
+  color: #1b4b4f;
+}
+
+:root[data-art-style='stained_glass'] .mode-select-pill.style-select-pill {
+  background: rgba(34, 56, 112, 0.96);
+  border: 1.8px solid #ffd86b;
+  color: #ffe399;
+}
+
+.unit-insp-portrait {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+}
+

@@ -852,11 +852,19 @@ export class StorybookRenderer {
     if (e.luckyTimer > 0) { ctx.beginPath(); ctx.arc(0, 0, def.radius + 7, 0, Math.PI * 2); ctx.strokeStyle = '#69db7c'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]); }
     if (e.burnTimer > 0) { ctx.beginPath(); ctx.arc(0, 0, def.radius + 6, 0, Math.PI * 2); ctx.strokeStyle = '#ff922b'; ctx.lineWidth = 2; ctx.stroke(); }
 
-    // Ready for Wave 2 AI Boss/Enemy sprites automatically!
+    // Transparent AI cutout sprite (auto-uses Wave 2 bosses & Wave 3 enemies when present!)
     const aiSprite = spriteManager.getSprite(style.id, e.isBoss ? 'bosses' : 'enemies', e.type);
     if (aiSprite) {
-      const sz = e.isBoss ? 82 : 46;
-      ctx.drawImage(aiSprite, -sz / 2, -sz + def.radius, sz, sz);
+      const sz = (e.isBoss ? 86 : 52) * style.spriteScale;
+      if (e.hitFlash > 0.2) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.52)';
+        ctx.beginPath(); ctx.arc(0, -sz * 0.34, sz * 0.38, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.drawImage(aiSprite, -sz / 2, -sz + def.radius * 0.9, sz, sz);
+      if (e.hitFlash > 0.2) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.beginPath(); ctx.arc(0, -sz * 0.34, sz * 0.34, 0, Math.PI * 2); ctx.fill();
+      }
     } else if (e.isBoss) {
       const bossColor =
         e.type === 'pop_diva_boss' ? '#d00000' :
@@ -913,7 +921,7 @@ export class StorybookRenderer {
     const barW = e.isBoss ? 58 : 30;
     const barH = e.isBoss ? 6 : 4;
     const bx = e.x - barW / 2;
-    const by = e.y - def.radius - (e.isBoss ? 18 : 11);
+    const by = e.y - (aiSprite ? (e.isBoss ? 68 : 40) : def.radius + (e.isBoss ? 18 : 11));
     const ratio = Math.max(0, e.hp / e.maxHp);
     ctx.fillStyle = 'rgba(15, 23, 42, 0.72)'; ctx.fillRect(bx, by, barW, barH);
     ctx.fillStyle = e.isBoss ? '#ff6b6b' : ratio > 0.5 ? '#51cf66' : ratio > 0.25 ? '#fcc419' : '#ff6b6b';

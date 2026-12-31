@@ -14,7 +14,7 @@ app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
     stage: 7,
-    version: '0.7.0-stage7',
+    version: '0.7.1-stage7',
   });
 });
 

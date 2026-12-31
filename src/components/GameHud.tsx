@@ -1,3 +1,4 @@
+import { ART_STYLES, type ArtStyleId } from '../data/artStyles';
 import { COMEDY_MODES } from '../data/comedy';
 import { loc, t } from '../i18n/translations';
 import type { Language } from '../i18n/types';
@@ -8,6 +9,7 @@ interface GameHudProps {
   musicEnabled: boolean;
   sfxEnabled: boolean;
   onChangeLanguage: (lang: Language) => void;
+  onChangeArtStyle: (style: ArtStyleId) => void;
   onChangeMode: (mode: ComedyMode) => void;
   onTogglePause: () => void;
   onSetSpeed: (speed: GameSpeed) => void;
@@ -25,6 +27,7 @@ export function GameHud({
   musicEnabled,
   sfxEnabled,
   onChangeLanguage,
+  onChangeArtStyle,
   onChangeMode,
   onTogglePause,
   onSetSpeed,
@@ -162,6 +165,20 @@ export function GameHud({
             HU
           </button>
         </div>
+
+        <select
+          className="mode-select-pill style-select-pill"
+          aria-label={t(snap.language, 'artStyleHeading')}
+          title={t(snap.language, 'artStyleHeading')}
+          value={snap.artStyle}
+          onChange={(e) => onChangeArtStyle(e.target.value as ArtStyleId)}
+        >
+          {ART_STYLES.map((s) => (
+            <option key={s.id} value={s.id}>
+              🎨 {s.code}: {loc(s.label, snap.language)}
+            </option>
+          ))}
+        </select>
 
         <select
           className="mode-select-pill"

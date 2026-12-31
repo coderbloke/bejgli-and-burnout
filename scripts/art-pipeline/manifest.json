@@ -51,7 +51,45 @@
         "twixmas_void_boss",
         "midnight_clock_boss"
       ],
-      "slotPrompt": "WAVE 2 QUEUE — 5 columns by 2 rows grid of all 10 funny holiday Stage Bosses isolated on pure #FFFFFF white."
+      "slotPrompt": "Strict 5 columns by 2 rows grid layout (10 separate isolated comical holiday Stage Boss characters on a pure solid #FFFFFF white background, generous wide pure white empty margins between every single character, ZERO grid lines, ZERO frames, ZERO borders, ZERO text, ZERO labels, ZERO numbers, ZERO drop shadows touching cell edges). Top row left to right: (1) dramatic glamorous Christmas pop diva emerging from a cracking ice block holding a sparkling microphone, (2) boastful craft-market vendor in winter cloak holding giant carved wooden spoons, (3) towering furry horned Grand Krampus with spectacles holding a clipboard and birch bundle, (4) exuberant office party karaoke overlord in Santa hat with booming megaphone microphone, (5) angry walking unfolded flat-pack furniture manual brandishing an allen wrench. Bottom row left to right: (6) stern aproned baking critic holding a magnifying glass and giant rolling pin, (7) giant crooked decorated pine Christmas tree leaning dramatically with ornaments, (8) dramatic swirling storm-cloud of holiday dinner argument gestures and forks, (9) sleepy purple-robed winter phantom holding a melting calendar, (10) monumental ornate golden New Year's Eve midnight clockwork colossus with glowing clock face and fireworks."
+    },
+    "enemies_1": {
+      "cols": 3,
+      "rows": 3,
+      "size": 192,
+      "aspectRatio": "1:1",
+      "outCategory": "enemies",
+      "ids": [
+        "feral_cart",
+        "early_shopper",
+        "coupon_karen",
+        "selfie_tourist",
+        "overpriced_gluhwein",
+        "coal_imp",
+        "smalltalk_coworker",
+        "secret_santa_mug",
+        "tangled_parcel"
+      ],
+      "slotPrompt": "Strict 3 columns by 3 rows grid layout (9 separate isolated funny cute holiday enemy characters on a pure solid #FFFFFF white background, generous wide pure white empty margins between every single character, ZERO grid lines, ZERO frames, ZERO borders, ZERO text, ZERO labels, ZERO numbers, ZERO drop shadows touching cell edges). Top row left to right: (1) squeaky runaway metal shopping cart filled with discounted holiday gift boxes on speeding wheels, (2) frantic holiday shopper balancing a wobbling tower of wrapped gift boxes, (3) stern shopper waving a giant glowing expired coupon receipt. Middle row left to right: (4) bundled winter tourist holding a glowing smartphone selfie stick, (5) steaming paper cup of overpriced mulled wine with cinnamon stick and dangling price tag, (6) tiny grinning soot-black Krampus coal imp holding a little birch switch. Bottom row left to right: (7) overly chatty office coworker holding a takeaway coffee cup and lanyard, (8) sturdy walking ceramic coffee mug decorated with a festive ribbon bow, (9) battered cardboard delivery parcel wrapped heavily in criss-crossed packing tape."
+    },
+    "enemies_2": {
+      "cols": 3,
+      "rows": 3,
+      "size": 192,
+      "aspectRatio": "1:1",
+      "outCategory": "enemies",
+      "ids": [
+        "missing_screw",
+        "cracked_bejgli",
+        "burnt_cookie",
+        "tangled_garland",
+        "nosy_relative",
+        "cold_halaszle",
+        "calendar_fog",
+        "couch_leftover",
+        "champagne_cork"
+      ],
+      "slotPrompt": "Strict 3 columns by 3 rows grid layout (9 separate isolated funny cute holiday enemy characters on a pure solid #FFFFFF white background, generous wide pure white empty margins between every single character, ZERO grid lines, ZERO frames, ZERO borders, ZERO text, ZERO labels, ZERO numbers, ZERO drop shadows touching cell edges). Top row left to right: (1) tiny cheeky bouncing silver furniture screw with wide eyes, (2) comical runaway rolled walnut-and-poppy bejgli pastry log with dramatic crack down its crust, (3) grumpy charred dark-brown gingerbread man cookie. Middle row left to right: (4) sentient tangled green pine-garland ball wrapped in chaotic red ribbons, (5) curious bespectacled dinner relative leaning forward with a raised eyebrow, (6) heavy simmering red paprika fish-soup enamel cauldron pot. Bottom row left to right: (7) wispy dreamy lavender winter-fog ghost clutching a torn calendar page, (8) wobbling stacked plastic leftover food container with festive gravy, (9) rocket-like zooming champagne cork trailing golden bubbles."
     }
   },
   "styles": {
@@ -65,7 +103,9 @@
       "waves": {
         "towers": "done",
         "walkers": "done",
-        "bosses": "queued_wave_2"
+        "enemies_1": "done",
+        "bosses": "queued_quota_reset",
+        "enemies_2": "queued_quota_reset"
       }
     },
     "diorama": {
@@ -78,7 +118,9 @@
       "waves": {
         "towers": "done",
         "walkers": "done",
-        "bosses": "queued_wave_2"
+        "enemies_1": "done",
+        "bosses": "queued_quota_reset",
+        "enemies_2": "queued_quota_reset"
       }
     },
     "folk": {
@@ -91,7 +133,9 @@
       "waves": {
         "towers": "done",
         "walkers": "done",
-        "bosses": "queued_wave_2"
+        "enemies_1": "done",
+        "bosses": "queued_quota_reset",
+        "enemies_2": "queued_quota_reset"
       }
     },
     "stained_glass": {
@@ -104,7 +148,9 @@
       "waves": {
         "towers": "done",
         "walkers": "done",
-        "bosses": "queued_wave_2"
+        "enemies_1": "done",
+        "bosses": "queued_quota_reset",
+        "enemies_2": "queued_quota_reset"
       }
     },
     "_template_new_style": {
@@ -117,7 +163,9 @@
       "waves": {
         "towers": "template",
         "walkers": "template",
-        "bosses": "template"
+        "enemies_1": "template",
+        "bosses": "template",
+        "enemies_2": "template"
       }
     }
   }

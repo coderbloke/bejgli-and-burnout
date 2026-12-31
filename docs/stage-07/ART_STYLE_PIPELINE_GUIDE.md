@@ -18,16 +18,16 @@ This guide preserves the exact repeatable workflow used in **Stage 7** to genera
 
 ---
 
-## Current Wave Status (Stage 7)
+## Current Wave Status (Stage 7 · `v0.7.1-stage7`)
 
-| Style | Code | `towers` (8×) | `walkers` (5×) | `bosses` (10×) |
-| --- | --- | --- | --- | --- |
-| `storybook` (Watercolor Storybook) | **A** | **Done** (`8/8`) | **Done** (`5/5`) | Queued Wave 2 |
-| `diorama` (Clay & Felt Diorama) | **C** | **Done** (`8/8`) | **Done** (`5/5`) | Queued Wave 2 |
-| `folk` (Hungarian Folk Print) | **G** | **Done** (`8/8`) | **Done** (`5/5`) | Queued Wave 2 |
-| `stained_glass` (Stained Glass & Gold) | **H** | **Done** (`8/8`) | **Done** (`5/5`) | Queued Wave 2 |
+| Style | Code | `towers` (8×) | `walkers` (5×) | `enemies_1` (9×) | `bosses` (10×) | `enemies_2` (9×) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `storybook` (Watercolor Storybook) | **A** | **Done** (`8/8`) | **Done** (`5/5`) | **Done** (`9/9`) | Queued (quota reset ~4h19m) | Queued |
+| `diorama` (Clay & Felt Diorama) | **C** | **Done** (`8/8`) | **Done** (`5/5`) | **Done** (`9/9`) | Queued (quota reset ~4h19m) | Queued |
+| `folk` (Hungarian Folk Print) | **G** | **Done** (`8/8`) | **Done** (`5/5`) | **Done** (`9/9`) | Queued (quota reset ~4h19m) | Queued |
+| `stained_glass` (Stained Glass & Gold) | **H** | **Done** (`8/8`) | **Done** (`5/5`) | **Done** (`9/9`) | Queued (quota reset ~4h19m) | Queued |
 
-Total shipped in Wave 1: **52 crisp transparent AI PNG sprites** across 4 styles.
+Total shipped so far: **88 crisp transparent AI PNG sprites** across 4 styles (`22` per style — all Towers, all Friendly Walkers, and all 9 Stages 1–5 enemies!). Full prompts for `bosses` and `enemies_2` are saved in `scripts/art-pipeline/manifest.json`.
 
 ---
 

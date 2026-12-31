@@ -273,6 +273,7 @@ export function App() {
         musicEnabled={musicEnabled}
         sfxEnabled={sfxEnabled}
         onChangeLanguage={handleSelectLanguage}
+        onChangeArtStyle={handleSelectArtStyle}
         onChangeMode={handleSelectMode}
         onTogglePause={handleTogglePause}
         onSetSpeed={handleSetSpeed}
@@ -329,6 +330,7 @@ export function App() {
 
           <UnitInspectorBar
             language={snap.language}
+            artStyle={snap.artStyle}
             unit={snap.selectedUnit}
             onClear={() => engineRef.current?.clearSelectedUnit()}
           />

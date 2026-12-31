@@ -1,14 +1,20 @@
+import { useState } from 'react';
+import type { ArtStyleId } from '../data/artStyles';
 import { t } from '../i18n/translations';
 import type { Language } from '../i18n/types';
+import { spriteManager } from '../renderer/SpriteManager';
 import type { SelectedUnitSnapshot } from '../types/game';
 
 interface UnitInspectorBarProps {
   language: Language;
+  artStyle: ArtStyleId;
   unit: SelectedUnitSnapshot | null;
   onClear: () => void;
 }
 
-export function UnitInspectorBar({ language, unit, onClear }: UnitInspectorBarProps) {
+export function UnitInspectorBar({ language, artStyle, unit, onClear }: UnitInspectorBarProps) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+
   if (!unit) {
     return (
       <div className="unit-inspector idle">
@@ -24,12 +30,24 @@ export function UnitInspectorBar({ language, unit, onClear }: UnitInspectorBarPr
       ? t(language, 'unitKindBoss')
       : t(language, 'unitKindEnemy');
   const pct = Math.max(0, Math.min(100, (unit.currentBar / Math.max(1, unit.maxBar)) * 100));
+  const category = isWalker ? 'walkers' : unit.isBoss ? 'bosses' : 'enemies';
+  const portraitSrc = spriteManager.getUrl(artStyle, category, unit.unitType);
 
   return (
     <div className={`unit-inspector active ${isWalker ? 'walker' : unit.isBoss ? 'boss' : 'enemy'}`}>
       <div className="unit-insp-top">
         <div className="unit-insp-title-row">
-          <span className="unit-insp-icon">{unit.icon}</span>
+          {failedSrc === portraitSrc ? (
+            <span className="unit-insp-icon">{unit.icon}</span>
+          ) : (
+            <img
+              src={portraitSrc}
+              alt={unit.name}
+              className="unit-insp-portrait"
+              decoding="async"
+              onError={() => setFailedSrc(portraitSrc)}
+            />
+          )}
           <strong className="unit-insp-name">{unit.name}</strong>
           <span className={`unit-kind-badge ${isWalker ? 'walker' : unit.isBoss ? 'boss' : 'enemy'}`}>
             {kindLabel}

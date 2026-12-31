@@ -2172,7 +2172,7 @@ export class GameEngine {
       if (e.earwormBoostTimer > 0 && e.silenceTimer <= 0) statuses.push(t(this.language, 'statusBoosted'));
 
       return {
-        id: e.id, kind: 'enemy', icon: def.icon,
+        id: e.id, kind: 'enemy', unitType: e.type, icon: def.icon,
         name: loc(def.name, this.language),
         description: loc(def.description, this.language),
         perks: def.perks.map((p) => loc(p, this.language)),
@@ -2190,7 +2190,7 @@ export class GameEngine {
     if (!w) return null;
     const def = WALKER_DEFS[w.type];
     return {
-      id: w.id, kind: 'walker', icon: def.icon,
+      id: w.id, kind: 'walker', unitType: w.type, icon: def.icon,
       name: loc(def.name, this.language),
       description: loc(def.description, this.language),
       perks: def.perks.map((p) => loc(p, this.language)),
